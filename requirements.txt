@@ -1,7 +1,6 @@
-streamlit
-pandas
-openpyxl
-requests
-xlsxwriter
-beautifulsoup4
-fpdf2
+streamlit>=1.50,<2
+pandas>=2.2,<4
+openpyxl>=3.1,<4
+requests>=2.32,<3
+xlsxwriter>=3.2,<4
+fpdf2>=2.8,<3

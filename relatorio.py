@@ -89,8 +89,7 @@ class PDFAuditoria(FPDF):
         self.set_fill_color(245, 245, 245)
         
         fill = False
-        # Aumentei o limite para 200 itens para testar paginação
-        for _, row in df.head(200).iterrows():
+        for _, row in df.iterrows():
             
             # --- LÓGICA DE PAGINAÇÃO ---
             # Se estiver perto do fim da página (270mm), cria nova e repete cabeçalho
@@ -124,7 +123,7 @@ class PDFAuditoria(FPDF):
             
         self.ln(5)
         self.set_font('Helvetica', 'I', 8)
-        self.cell(0, 5, '* Listagem de itens limitada para otimização do documento.', ln=True)
+        self.cell(0, 5, f'* Total de itens apresentados: {len(df)}.', ln=True)
 
 def gerar_pdf_bytes(empresa, df_vendas, df_compras):
     pdf = PDFAuditoria(empresa)

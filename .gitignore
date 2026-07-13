@@ -1,0 +1,38 @@
+.venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+~$*.xlsx
+
+# Fix #15: excluir arquivos de dados grandes do versionamento
+# (tipi.xlsx, AnexoVIII*.xlsx, etc. devem ser distribuídos externamente)
+tipi.xlsx
+AnexoVIII*.xlsx
+*.csv
+
+# Arquivos temporários Windows
+Thumbs.db
+desktop.ini
+
+# Arquivos gerados pelo app
+Laudo_Auditoria.pdf
+Auditoria_Dados_Completos.xlsx
+Resultado_Classificacao.xlsx
+Resultado_Calculadora_RTC.xlsx
+Resumo_Saneamento_Cadastro.xlsx
+Relatorio_Validacao_XML.xlsx
+calculadora.zip
+calculadora_api/calculadora.tar.gz
+calculadora_api/codigo-fonte-backend.zip
+rtc_cache.db
+repo_temp/
+
+calculadora.zip
+calculadora_api/calculadora.tar.gz
+calculadora_api/codigo-fonte-backend.zip
+rtc_cache.db
+repo_temp/
