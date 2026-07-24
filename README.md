@@ -4,9 +4,20 @@ Aplicação Streamlit para leitura de XML/SPED, classificação tributária, sim
 
 ## Execução local
 
-1. Crie e ative um ambiente virtual.
-2. Instale as dependências com `pip install -r requirements.txt`.
-3. Execute `streamlit run app.py`.
+No Windows, execute `iniciar.bat` com duplo clique. O inicializador:
+
+1. Cria ou reutiliza o ambiente virtual `.venv`.
+2. Instala as dependências.
+3. Executa os testes automatizados.
+4. Abre a aplicação em `http://127.0.0.1:8501`.
+
+Para executar somente os testes, sem iniciar o Streamlit:
+
+```text
+iniciar.bat --test-only
+```
+
+Para usar outra porta, defina `CCLASS_PORT` antes da execução.
 
 ## Credenciais da API RTC
 

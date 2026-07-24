@@ -74,6 +74,123 @@ EXCECOES_LC214 = {
     # Adicione mais exceções aqui conforme a Reforma avança
 }
 
+CFOPS_BONIFICACAO = {'1910', '2910', '5910', '6910'}
+CFOPS_AMOSTRA = {'1911', '2911', '5911', '6911'}
+CFOPS_INDUSTRIALIZACAO = {
+    '1901', '2901', '5901', '6901',
+    '1902', '2902', '5902', '6902',
+    '1903', '2903', '5903', '6903',
+}
+CFOPS_ARMAZENAGEM = {
+    '1905', '2905', '5905', '6905',
+    '1906', '2906', '5906', '6906',
+}
+CFOPS_COMODATO = {
+    '1908', '2908', '5908', '6908',
+    '1909', '2909', '5909', '6909',
+}
+CFOPS_DEMONSTRACAO = {
+    '1912', '2912', '5912', '6912',
+    '1913', '2913', '5913', '6913',
+}
+CFOPS_EXPOSICAO = {'1914', '2914', '5914', '6914'}
+CFOPS_CONSERTO = {
+    '1915', '2915', '5915', '6915',
+    '1916', '2916', '5916', '6916',
+}
+CFOPS_REMESSA_NAO_ONEROSA = (
+    CFOPS_INDUSTRIALIZACAO
+    | CFOPS_ARMAZENAGEM
+    | CFOPS_COMODATO
+    | CFOPS_DEMONSTRACAO
+    | CFOPS_EXPOSICAO
+    | CFOPS_CONSERTO
+)
+CFOPS_ZFM = {'5109', '6109', '5110', '6110'}
+CFOPS_EXPORTACAO = {'7101', '7102', '7127', '7501', '7930', '7949'}
+
+
+def normalizar_cfop(valor):
+    """Retorna somente os quatro dígitos do CFOP, ou uma string vazia."""
+    if valor is None or pd.isna(valor):
+        return ''
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+    cfop = re.sub(r'[^0-9]', '', str(valor))
+    return cfop if len(cfop) == 4 else ''
+
+
+def identificar_operacao_cfop(cfop):
+    """Identifica direção, alcance e natureza da operação representada pelo CFOP."""
+    cfop = normalizar_cfop(cfop)
+    if not cfop:
+        return {
+            'tipo': 'INDEFINIDA',
+            'descricao': 'CFOP ausente ou inválido',
+            'natureza': 'Operação não identificada',
+        }
+
+    tipos = {
+        '1': ('ENTRADA', 'Entrada estadual'),
+        '2': ('ENTRADA', 'Entrada interestadual'),
+        '3': ('ENTRADA', 'Entrada do exterior'),
+        '5': ('SAIDA', 'Saída estadual'),
+        '6': ('SAIDA', 'Saída interestadual'),
+        '7': ('SAIDA', 'Saída para o exterior'),
+    }
+    tipo, alcance = tipos.get(cfop[0], ('INDEFINIDA', 'Operação não identificada'))
+
+    if cfop in CFOPS_ZFM:
+        natureza = 'Venda incentivada para ZFM'
+    elif cfop.startswith('7') or cfop in CFOPS_EXPORTACAO:
+        natureza = 'Exportação'
+    elif cfop in CFOPS_BONIFICACAO:
+        natureza = 'Bonificação'
+    elif cfop in CFOPS_AMOSTRA:
+        natureza = 'Amostra grátis ou brinde'
+    elif cfop in CFOPS_INDUSTRIALIZACAO:
+        natureza = 'Remessa/retorno para industrialização'
+    elif cfop in CFOPS_ARMAZENAGEM:
+        natureza = 'Remessa/retorno de armazenagem'
+    elif cfop in CFOPS_COMODATO:
+        natureza = 'Remessa/retorno de comodato'
+    elif cfop in CFOPS_DEMONSTRACAO:
+        natureza = 'Remessa/retorno de demonstração'
+    elif cfop in CFOPS_EXPOSICAO:
+        natureza = 'Remessa/retorno de exposição ou feira'
+    elif cfop in CFOPS_CONSERTO:
+        natureza = 'Remessa/retorno para conserto'
+    else:
+        natureza = 'Operação regular'
+
+    return {
+        'tipo': tipo,
+        'descricao': f'{alcance} — {natureza}',
+        'natureza': natureza,
+    }
+
+
+def validar_cclasstrib_operacao(cfop, cclass_xml, cclass_esperado):
+    """Compara o cClassTrib informado com o esperado para NCM e operação/CFOP."""
+    operacao = identificar_operacao_cfop(cfop)
+    informado = '' if cclass_xml is None or pd.isna(cclass_xml) else str(cclass_xml).strip()
+    esperado = '' if cclass_esperado is None or pd.isna(cclass_esperado) else str(cclass_esperado).strip()
+
+    if operacao['tipo'] == 'INDEFINIDA':
+        return False, operacao['descricao'], 'CFOP válido é obrigatório para validar a operação'
+    if not informado:
+        return False, operacao['descricao'], f'cClassTrib ausente; esperado {esperado or "não identificado"}'
+    if not esperado:
+        return False, operacao['descricao'], 'Não foi possível determinar o cClassTrib esperado'
+    if informado != esperado:
+        return (
+            False,
+            operacao['descricao'],
+            f'cClassTrib {informado} incompatível com a operação; esperado {esperado}',
+        )
+    return True, operacao['descricao'], f'cClassTrib {informado} compatível com a operação'
+
+
 def to_float(val):
     if val is None:
         return 0.0
@@ -175,8 +292,7 @@ def obter_cst_final(c_class_trib, df_json):
 
 def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt="3"):
     ncm = str(row['NCM']).replace('.', '')
-    cfop_raw = str(row['CFOP']).replace('.', '') if 'CFOP' in row else '0000'
-    cfop = cfop_raw
+    cfop = normalizar_cfop(row.get('CFOP')) or '0000'
     valor_prod = float(row.get('Valor', 0.0))
     tipo_op = row.get('Tipo', 'SAIDA')
     
@@ -203,12 +319,6 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         elif ncm[:4] in df_tipi.index: validacao = "✅ Posição Válida"
 
     # Definição de Grupos CFOP
-    cfops_bonificacao = ['1910', '2910', '5910', '6910']
-    cfops_amostra = ['1911', '2911', '5911', '6911', '5912', '6912', '5913', '6913']
-    cfops_suspensao = ['5901', '6901', '5902', '6902', '5915', '6915', '5916', '6916']
-    cfops_zfm = ['5109', '6109', '5110', '6110']
-    cfops_export = ['7101', '7102', '7127', '7501', '7930', '7949'] 
-
     # Variáveis Padrão
     cClassTrib = '000001'
     desc_final = 'Padrão - Tributação Integral'
@@ -241,7 +351,7 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         cst_final = obter_cst_final(cClassTrib, df_json)
 
     # Passo 2: Sobrescrita CFOP
-    if cfop in cfops_zfm:
+    if cfop in CFOPS_ZFM:
         cClassTrib = '200022' 
         desc_final = f"Venda Incentivada ZFM (Lei Comp. 214/2025)"
         status_final = 'REDUZIDA 100% (ZFM) *Se ALC: Usar CST 550 / cClass 550020' 
@@ -250,7 +360,7 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         v_ibs_final = 0.0
         v_cbs_final = 0.0
 
-    elif cfop.startswith('7') or cfop in cfops_export:
+    elif cfop.startswith('7') or cfop in CFOPS_EXPORTACAO:
         cClassTrib = '410004'
         desc_final = "Exportação de Bens e Serviços"
         status_final = 'IMUNE (EXP)'
@@ -259,7 +369,7 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         v_ibs_final = 0.0
         v_cbs_final = 0.0
 
-    elif cfop in cfops_bonificacao:
+    elif cfop in CFOPS_BONIFICACAO:
         cClassTrib = '410001'
         desc_final = f"Bonificação (CFOP {cfop})"
         status_final = 'NÃO INCIDÊNCIA'
@@ -268,7 +378,7 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         v_ibs_final = 0.0
         v_cbs_final = 0.0
 
-    elif cfop in cfops_amostra:
+    elif cfop in CFOPS_AMOSTRA:
         cClassTrib = '410999'
         desc_final = f"Op. Não Onerosa (Amostra/Brinde)"
         status_final = 'ZERO (Genérico)'
@@ -277,12 +387,13 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         v_ibs_final = 0.0
         v_cbs_final = 0.0
 
-    elif cfop in cfops_suspensao:
+    elif cfop in CFOPS_REMESSA_NAO_ONEROSA:
         cClassTrib = '410999' 
-        desc_final = f"Suspensão/Retorno (CFOP {cfop})"
-        status_final = 'ZERO (Suspensão)'
+        natureza = identificar_operacao_cfop(cfop)['natureza']
+        desc_final = f"{natureza} (CFOP {cfop})"
+        status_final = 'NÃO INCIDÊNCIA (OPERAÇÃO NÃO ONEROSA)'
         cst_final = '410' 
-        origem_final = "Regra CFOP"
+        origem_final = "LC 214/2025, arts. 4º e 5º / cClassTrib 410999"
         v_ibs_final = 0.0
         v_cbs_final = 0.0
 
@@ -292,7 +403,7 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
     if tipo_op == 'ENTRADA' and eh_uso_consumo:
          return '000001', 'Crédito de Uso/Consumo ou Ativo', 'CREDITO PERMITIDO', '000', f'CFOP {cfop}', validacao, 0.0, ibs_padrao+cbs_padrao, ibs_padrao, cbs_padrao
 
-    if verificar_seletivo(ncm):
+    if verificar_seletivo(ncm) and cfop not in CFOPS_REMESSA_NAO_ONEROSA:
         return '000001', 'Produto sujeito a Seletivo', 'ALERTA SELETIVO', '002', 'Trava Seletivo', validacao, imposto_atual, v_ibs_final+v_cbs_final, v_ibs_final, v_cbs_final
 
     imposto_futuro = v_ibs_final + v_cbs_final
@@ -357,6 +468,9 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
         ncm = prod.find('ns:NCM', ns).text
         xProd = prod.find('ns:xProd', ns).text
         cfop = prod.find('ns:CFOP', ns).text
+        tipo_item = tipo_op
+        if tipo_op == 'AUTO':
+            tipo_item = identificar_operacao_cfop(cfop)['tipo']
         valor = float(prod.find('ns:vProd', ns).text)
         
         v_icms = 0.0
@@ -409,7 +523,7 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
             'XML_cClass': xml_cClass,
             'XML_vIBS': xml_vIBS,
             'XML_vCBS': xml_vCBS,
-            'Tipo': tipo_op
+            'Tipo': tipo_item
         })
     return lista
 
