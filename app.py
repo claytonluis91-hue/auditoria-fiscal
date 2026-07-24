@@ -752,7 +752,7 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
     if uploaded_xmls:
         fingerprint_validador = calcular_fingerprint_uploads(uploaded_xmls)
         if st.session_state.get('last_validador_upload') != fingerprint_validador:
-            st.session_state.df_validador = pd.DataFrame(processar_arquivos_com_barra(uploaded_xmls, 'SAIDA'))
+            st.session_state.df_validador = pd.DataFrame(processar_arquivos_com_barra(uploaded_xmls, 'AUTO'))
             st.session_state.last_validador_upload = fingerprint_validador
             st.rerun()
     if not st.session_state.df_validador.empty:
@@ -773,8 +773,13 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
                 sys_class = str(row.get('cClassTrib', '')).strip()
                 xml_cbs = row.get('XML_vCBS', 0.0)
                 sys_cbs = row.get('vCBS', 0.0)
+                cfop = motor.normalizar_cfop(row.get('CFOP'))
+                operacao_ok, descricao_operacao, detalhe_operacao = motor.validar_cclasstrib_operacao(
+                    cfop, xml_class, sys_class
+                )
 
                 status_class = "✅ OK" if xml_class == sys_class else "❌ Divergente"
+                status_operacao = "✅ Compatível" if operacao_ok else "❌ Incompatível"
                 diff_ibs = abs(xml_ibs - sys_ibs)
                 diff_cbs = abs(xml_cbs - sys_cbs)
                 status_ibs = "✅ OK" if diff_ibs < 0.05 else "❌ Divergente"
@@ -783,19 +788,23 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
 
                 item = {
                     'Chave NFe': row['Chave NFe'], 'Num NFe': row['Num NFe'],
-                    'Produto': row['Produto'], 'NCM': row['NCM'],
+                    'Produto': row['Produto'], 'NCM': row['NCM'], 'CFOP': cfop,
+                    'Operação CFOP': descricao_operacao,
                     'Valor Produto': row.get('Valor', 0.0),
                     'cClass XML': xml_class, 'cClass Sistema': sys_class,
                     'vIBS XML': xml_ibs, 'vIBS Sistema': sys_ibs,
                     'vCBS XML': xml_cbs, 'vCBS Sistema': sys_cbs,
-                    'Status Classif.': status_class, 'Status IBS': status_ibs,
+                    'Status Classif.': status_class, 'Status Operação': status_operacao,
+                    'Análise da Operação': detalhe_operacao, 'Status IBS': status_ibs,
                     'Status CBS': status_cbs, 'Status Valor': status_valor
                 }
 
-                if status_class == "❌ Divergente" or status_valor == "❌ Valor Diferente":
+                if not operacao_ok or status_valor == "❌ Valor Diferente":
                     sugestoes = []
                     if status_class == "❌ Divergente":
                         sugestoes.append(f"Alterar cClass de '{xml_class}' para '{sys_class}'")
+                    elif not operacao_ok:
+                        sugestoes.append(detalhe_operacao)
                     if status_valor == "❌ Valor Diferente":
                         sugestoes.append(f"Ajustar IBS p/ {sys_ibs:.2f} e CBS p/ {sys_cbs:.2f}")
                     item['Recomendação / Esperado'] = " | ".join(sugestoes)
@@ -824,10 +833,10 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
         with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
             if not df_div.empty:
                 df_div.to_excel(writer, index=False, sheet_name='Divergentes')
-                writer.sheets['Divergentes'].set_column('A:N', 18)
+                writer.sheets['Divergentes'].set_column('A:T', 18)
             if not df_corr.empty:
                 df_corr.to_excel(writer, index=False, sheet_name='Corretos')
-                writer.sheets['Corretos'].set_column('A:N', 18)
+                writer.sheets['Corretos'].set_column('A:T', 18)
         st.download_button("📥 Baixar Relatório de Validação XML", output.getvalue(), "Relatorio_Validacao_XML.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 # ==============================================================================
@@ -921,6 +930,4 @@ elif modo_app == "🧮 Calculadora Online RTC":
                         file_name="Resultado_Calculadora_RTC.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     )
-
-
 

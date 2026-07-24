@@ -13,6 +13,7 @@ Mantidos os 4 testes originais.
 import io
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
 
 import pandas as pd
 
@@ -198,11 +199,41 @@ class TestClassificarItemCFOPs(unittest.TestCase):
         self.assertIn("ZERO", status)
         self.assertAlmostEqual(0.0, v_ibs)
 
-    def test_suspensao_cfop_5901_zero(self):
+    def test_remessa_cfop_5901_nao_incide(self):
         result = self._classificar("84714100", "5901")
-        _, _, status, _, _, _, _, _, v_ibs, v_cbs = result
-        self.assertIn("Suspensão", status)
+        cclass, _, status, cst, _, _, _, _, v_ibs, v_cbs = result
+        self.assertEqual("410999", cclass)
+        self.assertEqual("410", cst)
+        self.assertIn("NÃO INCIDÊNCIA", status)
         self.assertAlmostEqual(0.0, v_ibs)
+        self.assertAlmostEqual(0.0, v_cbs)
+
+    def test_remessa_5901_de_autopeca_nao_e_sobrescrita_pelo_seletivo(self):
+        result = self._classificar("87081000", "5901")
+        cclass, desc, status, cst, origem, _, _, _, v_ibs, v_cbs = result
+        self.assertEqual("410999", cclass)
+        self.assertEqual("410", cst)
+        self.assertIn("industrialização", desc)
+        self.assertIn("NÃO INCIDÊNCIA", status)
+        self.assertIn("410999", origem)
+        self.assertAlmostEqual(0.0, v_ibs)
+        self.assertAlmostEqual(0.0, v_cbs)
+
+    def test_entrada_1901_para_industrializacao_nao_incide(self):
+        result = self._classificar("87081000", "1901", tipo="ENTRADA")
+        self.assertEqual("410999", result[0])
+        self.assertEqual("410", result[3])
+        self.assertAlmostEqual(0.0, result[8])
+        self.assertAlmostEqual(0.0, result[9])
+
+    def test_remessas_temporarias_sao_nao_onerosas(self):
+        for cfop in ("5905", "5908", "5912", "5914", "5915"):
+            with self.subTest(cfop=cfop):
+                result = self._classificar("87081000", cfop)
+                self.assertEqual("410999", result[0])
+                self.assertEqual("410", result[3])
+                self.assertAlmostEqual(0.0, result[8])
+                self.assertAlmostEqual(0.0, result[9])
 
     def test_seletivo_bebida_alerta(self):
         # NCM 2203 = cerveja — sujeita ao Imposto Seletivo
@@ -210,6 +241,51 @@ class TestClassificarItemCFOPs(unittest.TestCase):
         _, _, status, cst, _, _, _, _, _, _ = result
         self.assertEqual("ALERTA SELETIVO", status)
         self.assertEqual("002", cst)
+
+
+class TestValidacaoOperacaoCFOP(unittest.TestCase):
+    def test_identifica_exportacao(self):
+        operacao = motor.identificar_operacao_cfop("7.102")
+        self.assertEqual("SAIDA", operacao["tipo"])
+        self.assertEqual("Exportação", operacao["natureza"])
+
+    def test_cclass_exportacao_compativel(self):
+        ok, descricao, detalhe = motor.validar_cclasstrib_operacao(
+            "7102", "410004", "410004")
+        self.assertTrue(ok)
+        self.assertIn("Exportação", descricao)
+        self.assertIn("compatível", detalhe)
+
+    def test_cclass_bonificacao_incompativel(self):
+        ok, descricao, detalhe = motor.validar_cclasstrib_operacao(
+            "5910", "000001", "410001")
+        self.assertFalse(ok)
+        self.assertIn("Bonificação", descricao)
+        self.assertIn("esperado 410001", detalhe)
+
+    def test_identifica_remessa_para_industrializacao(self):
+        operacao = motor.identificar_operacao_cfop("5901")
+        self.assertEqual("SAIDA", operacao["tipo"])
+        self.assertIn("industrialização", operacao["natureza"])
+
+    def test_cclass_remessa_nao_onerosa_compativel(self):
+        ok, descricao, detalhe = motor.validar_cclasstrib_operacao(
+            "5901", "410999", "410999")
+        self.assertTrue(ok)
+        self.assertIn("industrialização", descricao)
+        self.assertIn("compatível", detalhe)
+
+    def test_cfop_invalido_impede_validacao(self):
+        ok, descricao, detalhe = motor.validar_cclasstrib_operacao(
+            "", "000001", "000001")
+        self.assertFalse(ok)
+        self.assertIn("inválido", descricao)
+        self.assertIn("obrigatório", detalhe)
+
+    def test_leitor_auto_infere_entrada_pelo_cfop(self):
+        tree = ET.parse(io.BytesIO(criar_xml_nfe(cfop="1102")))
+        itens = motor.processar_xml_detalhado(tree, NAMESPACE, "AUTO")
+        self.assertEqual("ENTRADA", itens[0]["Tipo"])
 
 
 # ===========================================================================
