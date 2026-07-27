@@ -591,13 +591,14 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         self.assertIn("ZERO", status)
 
     def test_boundary_f2_cfop_group_matching_bonificacao(self):
-        # CFOP 5910 is bonificacao -> forces Zero IBS/CBS
+        # O CFOP 5910 pode ser bonificação, doação ou brinde: sem contexto,
+        # a correlação é apenas provisória e exige revisão fiscal.
         row = {"NCM": "99999999", "CFOP": "5.9.1.0", "Valor": 100.0}
         cclass, _, status, cst, _, _, _, _, v_ibs, v_cbs = motor.classificar_item(
             row, self.mapa_regras, self.df_json, self.df_tipi, self.aliq_ibs, self.aliq_cbs
         )
         self.assertEqual(cclass, "410001")
-        self.assertEqual(status, "NÃO INCIDÊNCIA")
+        self.assertIn("REVISÃO FISCAL", status)
         self.assertEqual(cst, "410")
         self.assertEqual(v_ibs, 0.0)
         self.assertEqual(v_cbs, 0.0)
