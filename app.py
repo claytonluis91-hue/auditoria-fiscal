@@ -241,14 +241,28 @@ def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL):
                 xml_cclass = row.get('XML_cClass', None)
                 xml_vibs = row.get('XML_vIBS', 0.0)
                 xml_vcbs = row.get('XML_vCBS', 0.0)
-                alerta = motor.verificar_obrigatoriedade_ibs_cbs(dh_emi, xml_cclass, xml_vibs, xml_vcbs)
+                alerta = motor.verificar_obrigatoriedade_ibs_cbs(
+                    dh_emi, xml_cclass, xml_vibs, xml_vcbs,
+                    row.get('CFOP'), cst, crt_code, contexto=row,
+                )
+                decisao_calculo = motor.avaliar_calculo_ibs_cbs(
+                    row.get('CFOP'), cst, crt_code, contexto=row)
+                if decisao_calculo['calcula'] is True:
+                    tratamento = 'CALCULAR IBS/CBS'
+                elif decisao_calculo['calcula'] is False:
+                    tratamento = 'NÃO CALCULAR IBS/CBS'
+                else:
+                    tratamento = 'REVISÃO FISCAL OBRIGATÓRIA'
                 resultados.append({
                     'cClassTrib': cClassTrib, 'DescRegra': desc, 'Status': status, 'Novo CST': cst, 
                     'Origem Legal': origem, 'Fonte Classificação': "Offline (JSON Local)", 'Validação TIPI': val_tipi, 
                     'Carga Atual': imposto_atual, 'Carga Projetada': imposto_futuro, 
                     'vIBS': v_ibs, 'vCBS': v_cbs, 
                     'Split Retido': split_retido, 'Recolher Destino': imposto_futuro - split_retido,
-                    'Alerta Obrigatoriedade': alerta
+                    'Alerta Obrigatoriedade': alerta,
+                    'Tratamento IBS/CBS': tratamento,
+                    'Requer Revisão Fiscal': decisao_calculo['requer_revisao'],
+                    'Motivo Fiscal': decisao_calculo['motivo'],
                 })
             res_df = pd.DataFrame(resultados, index=df.index)
             return pd.concat([df, res_df], axis=1)
@@ -258,7 +272,9 @@ def preparar_exibicao(df):
         'Cód. Produto', 'Descrição Produto', 'NCM', 'CFOP', 'dhEmi', 'Alerta Obrigatoriedade',
         'Novo CST', 'cClassTrib', 'DescRegra', 'Fonte Classificação', 'Status', 
         'Valor', 'vICMS', 'vPIS', 'vCOFINS', 'Carga Atual', 
-        'vIBS', 'vCBS', 'Carga Projetada', 'Split Retido', 'Recolher Destino', 'Validação TIPI'
+        'vIBS', 'vCBS', 'Carga Projetada', 'Split Retido', 'Recolher Destino',
+        'Tratamento IBS/CBS', 'Requer Revisão Fiscal', 'Motivo Fiscal',
+        'Validação TIPI'
     ]
     if df.empty: return df
     cols_existentes = [c for c in cols_ordenadas if c in df.columns or c == 'Descrição Produto']
@@ -758,6 +774,7 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
     if not st.session_state.df_validador.empty:
         df_auditado = auditar_df(st.session_state.df_validador.copy(), aliq_ibs/100, aliq_cbs/100, regime_tributario)
         divergencias = []
+        revisoes = []
         corretos = []
         total_rows = len(df_auditado)
         # Fix #4: guard para total_rows == 0
@@ -768,45 +785,104 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
             # Fix #4: usa enumerate para índice sequencial seguro
             for i, (_, row) in enumerate(df_auditado.iterrows()):
                 xml_ibs = row.get('XML_vIBS', 0.0)
-                xml_class = str(row.get('XML_cClass', '')).strip()
+                xml_class_raw = row.get('XML_cClass', '')
+                xml_class = (
+                    '' if xml_class_raw is None or pd.isna(xml_class_raw)
+                    else str(xml_class_raw).strip()
+                )
                 sys_ibs = row.get('vIBS', 0.0)
-                sys_class = str(row.get('cClassTrib', '')).strip()
+                sys_class_raw = row.get('cClassTrib', '')
+                sys_class = (
+                    '' if sys_class_raw is None or pd.isna(sys_class_raw)
+                    else str(sys_class_raw).strip()
+                )
                 xml_cbs = row.get('XML_vCBS', 0.0)
                 sys_cbs = row.get('vCBS', 0.0)
                 cfop = motor.normalizar_cfop(row.get('CFOP'))
                 operacao_ok, descricao_operacao, detalhe_operacao = motor.validar_cclasstrib_operacao(
-                    cfop, xml_class, sys_class
+                    cfop, xml_class, sys_class, contexto=row
                 )
 
-                status_class = "✅ OK" if xml_class == sys_class else "❌ Divergente"
+                if not xml_class:
+                    status_class = "❌ Ausente"
+                else:
+                    status_class = "✅ OK" if xml_class == sys_class else "❌ Divergente"
                 status_operacao = "✅ Compatível" if operacao_ok else "❌ Incompatível"
-                diff_ibs = abs(xml_ibs - sys_ibs)
-                diff_cbs = abs(xml_cbs - sys_cbs)
-                status_ibs = "✅ OK" if diff_ibs < 0.05 else "❌ Divergente"
-                status_cbs = "✅ OK" if diff_cbs < 0.05 else "❌ Divergente"
-                status_valor = "✅ OK" if status_ibs == "✅ OK" and status_cbs == "✅ OK" else "❌ Valor Diferente"
+                validacao_valores = motor.validar_valores_ibs_cbs(
+                    cfop, row.get('Novo CST', ''), xml_ibs, xml_cbs,
+                    sys_ibs, sys_cbs, regime_tributario, contexto=row
+                )
+                base_xml = row.get('XML_vBC')
+                base_sistema = row.get(
+                    'Base IBS/CBS Sistema',
+                    motor.calcular_base_ibs_cbs(row)['base_calculo'],
+                )
+                validacao_base = motor.validar_base_ibs_cbs(
+                    base_xml, base_sistema, validacao_valores['calcula'],
+                    tolerancia=validacao_valores['tolerancia'],
+                )
+                requer_revisao = (
+                    validacao_valores.get('requer_revisao', False)
+                    or validacao_base.get('requer_revisao', False)
+                )
+                if requer_revisao:
+                    status_class = "⚠️ Revisão necessária"
+                    status_operacao = "⚠️ Condições não comprovadas"
+                status_ibs = validacao_valores['status_ibs']
+                status_cbs = validacao_valores['status_cbs']
+                status_valor = validacao_valores['status_valor']
+                diferenca_ibs = validacao_valores['diferenca_ibs']
+                diferenca_cbs = validacao_valores['diferenca_cbs']
+                tolerancia = validacao_valores['tolerancia']
+                if validacao_valores['calcula'] is True:
+                    tratamento_calculo = 'Calcular e confrontar IBS/CBS'
+                elif validacao_valores['calcula'] is False:
+                    tratamento_calculo = 'Não calcular IBS/CBS'
+                else:
+                    tratamento_calculo = 'Revisar documentos antes de calcular'
 
                 item = {
                     'Chave NFe': row['Chave NFe'], 'Num NFe': row['Num NFe'],
                     'Produto': row['Produto'], 'NCM': row['NCM'], 'CFOP': cfop,
                     'Operação CFOP': descricao_operacao,
                     'Valor Produto': row.get('Valor', 0.0),
+                    'Base IBS/CBS XML': base_xml,
+                    'Base IBS/CBS Sistema': base_sistema,
+                    'Diferença Base': validacao_base['diferenca_base'],
+                    'Status Base': validacao_base['status_base'],
+                    'Composição da Base': row.get('Composição da Base', ''),
                     'cClass XML': xml_class, 'cClass Sistema': sys_class,
                     'vIBS XML': xml_ibs, 'vIBS Sistema': sys_ibs,
+                    'Diferença IBS': diferenca_ibs,
                     'vCBS XML': xml_cbs, 'vCBS Sistema': sys_cbs,
+                    'Diferença CBS': diferenca_cbs,
+                    'Tolerância': tolerancia,
                     'Status Classif.': status_class, 'Status Operação': status_operacao,
                     'Análise da Operação': detalhe_operacao, 'Status IBS': status_ibs,
-                    'Status CBS': status_cbs, 'Status Valor': status_valor
+                    'Status CBS': status_cbs, 'Status Valor': status_valor,
+                    'Tratamento do Cálculo': tratamento_calculo
                 }
 
-                if not operacao_ok or status_valor == "❌ Valor Diferente":
+                if requer_revisao:
+                    recomendacoes_revisao = [validacao_valores['recomendacao']]
+                    if validacao_base.get('recomendacao'):
+                        recomendacoes_revisao.append(validacao_base['recomendacao'])
+                    item['Recomendação / Esperado'] = " | ".join(
+                        dict.fromkeys(recomendacoes_revisao))
+                    revisoes.append(item)
+                elif (
+                        not operacao_ok
+                        or not validacao_valores['correto']
+                        or not validacao_base['correto']):
                     sugestoes = []
                     if status_class == "❌ Divergente":
                         sugestoes.append(f"Alterar cClass de '{xml_class}' para '{sys_class}'")
                     elif not operacao_ok:
                         sugestoes.append(detalhe_operacao)
-                    if status_valor == "❌ Valor Diferente":
-                        sugestoes.append(f"Ajustar IBS p/ {sys_ibs:.2f} e CBS p/ {sys_cbs:.2f}")
+                    if not validacao_valores['correto']:
+                        sugestoes.append(validacao_valores['recomendacao'])
+                    if not validacao_base['correto']:
+                        sugestoes.append(validacao_base['recomendacao'])
                     item['Recomendação / Esperado'] = " | ".join(sugestoes)
                     divergencias.append(item)
                 else:
@@ -817,27 +893,30 @@ elif modo_app == "🛡️ Validador XML (Reforma)":
                     prog_bar.progress((i + 1) / total_rows)
             prog_bar.empty()
         st.divider()
-        k1, k2, k3 = st.columns(3)
-        k1.metric("Total Notas Analisadas", total_rows); k2.metric("XMLs Corretos", len(corretos)); k3.metric("Com Divergência", len(divergencias), delta_color="inverse")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Itens Analisados", total_rows)
+        k2.metric("Conformes", len(corretos))
+        k3.metric("Com Divergência", len(divergencias), delta_color="inverse")
+        k4.metric("Revisão Fiscal", len(revisoes), delta_color="off")
         
         df_div = pd.DataFrame(divergencias) if divergencias else pd.DataFrame()
+        df_rev = pd.DataFrame(revisoes) if revisoes else pd.DataFrame()
         df_corr = pd.DataFrame(corretos) if corretos else pd.DataFrame()
         
         if not df_div.empty:
             st.error(f"🚨 Encontramos {len(divergencias)} itens com divergência na tag de Reforma!")
             exibir_dataframe_paginado(df_div, "validador_divergencias")
-        else: 
+        if not df_rev.empty:
+            st.warning(
+                f"⚠️ {len(revisoes)} itens dependem de documentação complementar "
+                "e não foram aprovados automaticamente."
+            )
+            exibir_dataframe_paginado(df_rev, "validador_revisoes")
+        if df_div.empty and df_rev.empty:
             st.success("🎉 Parabéns! Todos os XMLs analisados estão em conformidade com as regras do sistema.")
             
-        output = io.BytesIO()
-        with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-            if not df_div.empty:
-                df_div.to_excel(writer, index=False, sheet_name='Divergentes')
-                writer.sheets['Divergentes'].set_column('A:T', 18)
-            if not df_corr.empty:
-                df_corr.to_excel(writer, index=False, sheet_name='Corretos')
-                writer.sheets['Corretos'].set_column('A:T', 18)
-        st.download_button("📥 Baixar Relatório de Validação XML", output.getvalue(), "Relatorio_Validacao_XML.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        excel_validacao = utils.gerar_excel_validacao_xml(df_div, df_corr, df_rev)
+        st.download_button("📥 Baixar Relatório de Validação XML", excel_validacao, "Relatorio_Validacao_XML.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 # ==============================================================================
 # MODO 4: CALCULADORA ONLINE RTC
@@ -930,4 +1009,3 @@ elif modo_app == "🧮 Calculadora Online RTC":
                         file_name="Resultado_Calculadora_RTC.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     )
-

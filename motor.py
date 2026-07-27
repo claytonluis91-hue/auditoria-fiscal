@@ -7,8 +7,10 @@ import os
 import re
 import io
 import zipfile
+import unicodedata
 import streamlit as st
 from datetime import datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -29,10 +31,12 @@ MAPA_CST_CORRETO = {
     "200010": "200", "200014": "200",
     "200022": "200", "200030": "200", "200032": "200",
     "200034": "200", "200035": "200",
-    "000001": "000", "410004": "410",
+    "000001": "000", "410002": "410", "410003": "410", "410004": "410",
     "000002": "000", "000003": "000", "010001": "010", "011001": "011",
     "200001": "200", "200002": "200", "400001": "400", "410001": "410",
+    "410026": "410", "410029": "410", "410030": "410", "410999": "410",
     "550001": "550", "550020": "550",
+    "550018": "550",
     "510001": "510", "620001": "620"
 }
 
@@ -84,6 +88,10 @@ CFOPS_INDUSTRIALIZACAO = {
 CFOPS_ARMAZENAGEM = {
     '1905', '2905', '5905', '6905',
     '1906', '2906', '5906', '6906',
+    '1907', '2907', '5907', '6907',
+}
+CFOPS_OUTRAS_OPERACOES = {
+    '1949', '2949', '5949', '6949',
 }
 CFOPS_COMODATO = {
     '1908', '2908', '5908', '6908',
@@ -98,6 +106,16 @@ CFOPS_CONSERTO = {
     '1915', '2915', '5915', '6915',
     '1916', '2916', '5916', '6916',
 }
+CFOPS_TRANSFERENCIA_MESMA_TITULARIDADE = {
+    '1151', '2151', '5151', '6151',
+    '1152', '2152', '5152', '6152',
+    '1155', '2155', '5155', '6155',
+    '1156', '2156', '5156', '6156',
+    '1408', '2408', '5408', '6408',
+    '1409', '2409', '5409', '6409',
+}
+CFOPS_AQUISICAO_ATIVO = {'1406', '2406', '1551', '2551', '3551'}
+CFOPS_USO_CONSUMO = {'1407', '2407', '1556', '2556', '3556'}
 CFOPS_REMESSA_NAO_ONEROSA = (
     CFOPS_INDUSTRIALIZACAO
     | CFOPS_ARMAZENAGEM
@@ -108,6 +126,12 @@ CFOPS_REMESSA_NAO_ONEROSA = (
 )
 CFOPS_ZFM = {'5109', '6109', '5110', '6110'}
 CFOPS_EXPORTACAO = {'7101', '7102', '7127', '7501', '7930', '7949'}
+CFOPS_NAO_ONEROSOS = (
+    CFOPS_BONIFICACAO
+    | CFOPS_AMOSTRA
+    | CFOPS_REMESSA_NAO_ONEROSA
+    | CFOPS_TRANSFERENCIA_MESMA_TITULARIDADE
+)
 
 
 def normalizar_cfop(valor):
@@ -120,7 +144,491 @@ def normalizar_cfop(valor):
     return cfop if len(cfop) == 4 else ''
 
 
-def identificar_operacao_cfop(cfop):
+def _normalizar_texto(valor):
+    """Normaliza texto para inferências simples, sem substituir a revisão fiscal."""
+    if valor is None or pd.isna(valor):
+        return ''
+    texto = unicodedata.normalize('NFKD', str(valor))
+    return ''.join(ch for ch in texto if not unicodedata.combining(ch)).lower().strip()
+
+
+def _booleano_opcional(valor):
+    """Converte indicadores usuais para True/False e preserva ausência como None."""
+    if valor is None or pd.isna(valor):
+        return None
+    if isinstance(valor, bool):
+        return valor
+    if isinstance(valor, (int, float)):
+        return bool(valor)
+    texto = _normalizar_texto(valor)
+    if texto in {'sim', 's', 'true', 'verdadeiro', '1', 'yes', 'y'}:
+        return True
+    if texto in {'nao', 'n', 'false', 'falso', '0', 'no'}:
+        return False
+    return None
+
+
+def _valor_contexto(row, *nomes):
+    """Obtém o primeiro campo contextual preenchido de uma Series/dict."""
+    for nome in nomes:
+        try:
+            valor = row.get(nome)
+        except AttributeError:
+            return None
+        if valor is not None and not pd.isna(valor) and str(valor).strip():
+            return valor
+    return None
+
+
+def _texto_contexto_operacao(row):
+    campos = (
+        'Natureza Operacao', 'Natureza da Operação', 'Nat Operacao', 'natOp',
+        'Informacao Complementar NFe', 'Informação Complementar NFe', 'infCpl',
+        'Informacao Adicional Fisco', 'Informação Adicional Fisco', 'infAdFisco',
+        'Informacao Adicional Item', 'Informação Adicional Item', 'infAdProd',
+        'Produto',
+    )
+    return ' '.join(
+        _normalizar_texto(_valor_contexto(row, campo))
+        for campo in campos
+        if _valor_contexto(row, campo) is not None
+    )
+
+
+def inferir_operacao_cfop_949(row):
+    """
+    Infere a natureza de CFOPs 949 apenas quando o texto contém evidência forte.
+
+    O retorno nunca substitui silenciosamente o CFOP original: a inferência é
+    usada pela árvore fiscal e permanece identificada na origem da decisão.
+    """
+    cfop = normalizar_cfop(_valor_contexto(row, 'CFOP'))
+    if cfop not in CFOPS_OUTRAS_OPERACOES:
+        return {
+            'aplicavel': False, 'cfop_inferido': None, 'natureza': '',
+            'onerosa': False, 'sem_onus': False, 'conflitante': False,
+            'motivo': '',
+        }
+
+    texto = _texto_contexto_operacao(row)
+    sem_onus = any(indicador in texto for indicador in (
+        'sem valor comercial', 'sem onus', 'sem contraprestacao',
+        'sem transferencia de titularidade', 'nao onerosa', 'nao oneroso',
+        'simples remessa',
+    ))
+    onerosa = any(indicador in texto for indicador in (
+        'venda', 'faturamento', 'cobranca', 'com valor comercial',
+        'alienacao', 'receita de venda', 'prestacao de servico',
+        'servico de armazenagem', 'taxa de armazenagem',
+        'remuneracao', 'tarifa de armazenagem',
+    ))
+    conflitante = sem_onus and onerosa
+
+    if onerosa and not conflitante:
+        return {
+            'aplicavel': True, 'cfop_inferido': None,
+            'natureza': 'Operação onerosa identificada no texto',
+            'onerosa': True, 'sem_onus': False, 'conflitante': False,
+            'motivo': 'Natureza/informações complementares indicam venda, faturamento ou cobrança.',
+        }
+
+    prefixo = cfop[0]
+    if prefixo not in {'1', '2', '5', '6'}:
+        return {
+            'aplicavel': True, 'cfop_inferido': None,
+            'natureza': 'Outra operação sem correlação segura',
+            'onerosa': onerosa, 'sem_onus': sem_onus,
+            'conflitante': conflitante,
+            'motivo': 'O alcance do CFOP não permite inferir uma remessa interna com segurança.',
+        }
+
+    def cfop_virtual(sufixo):
+        return f'{prefixo}{sufixo}'
+
+    retorno = 'retorno' in texto
+    simbolico = 'simbolic' in texto
+    inferido = None
+    natureza = ''
+
+    contexto_movimentacao = any(termo in texto for termo in (
+        'remessa', 'retorno', 'depositad', 'movimentacao',
+        'entrada de mercadoria', 'saida de mercadoria', 'envio',
+    ))
+    if (
+            contexto_movimentacao
+            and any(termo in texto for termo in (
+                'deposito fechado', 'armazem geral', 'armazenagem'))):
+        inferido = cfop_virtual(
+            '907' if retorno and simbolico else '906' if retorno else '905')
+        natureza = 'Remessa/retorno de armazenagem'
+    elif 'industrializ' in texto:
+        inferido = cfop_virtual('902' if retorno else '901')
+        natureza = 'Remessa/retorno para industrialização'
+    elif any(termo in texto for termo in ('comodato', 'locacao')):
+        inferido = cfop_virtual('909' if retorno else '908')
+        natureza = 'Remessa/retorno de comodato ou locação'
+    elif any(termo in texto for termo in (
+            'demonstracao', 'mostruario', 'treinamento')):
+        inferido = cfop_virtual('913' if retorno else '912')
+        natureza = 'Remessa/retorno de demonstração'
+    elif any(termo in texto for termo in ('exposicao', 'feira')):
+        inferido = cfop_virtual('914')
+        natureza = 'Remessa/retorno de exposição ou feira'
+    elif any(termo in texto for termo in ('conserto', 'reparo')):
+        inferido = cfop_virtual('916' if retorno else '915')
+        natureza = 'Remessa/retorno para conserto'
+    elif 'amostra gratis' in texto or 'amostra gratuita' in texto:
+        inferido = cfop_virtual('911')
+        natureza = 'Amostra grátis'
+    elif any(termo in texto for termo in ('bonificacao', 'doacao', 'brinde')):
+        inferido = cfop_virtual('910')
+        natureza = 'Bonificação, doação ou brinde'
+    elif 'transferencia' in texto:
+        inferido = cfop_virtual('152')
+        natureza = 'Transferência entre estabelecimentos'
+
+    return {
+        'aplicavel': True,
+        'cfop_inferido': inferido,
+        'natureza': natureza or 'Outra operação sem correlação segura',
+        'onerosa': onerosa,
+        'sem_onus': sem_onus,
+        'conflitante': conflitante,
+        'motivo': (
+            f'CFOP {cfop} correlacionado a {inferido} pela natureza e informações complementares.'
+            if inferido else
+            'Natureza e informações complementares insuficientes para determinar a operação.'
+        ),
+    }
+
+
+def mesma_titularidade_cnpj(cnpj_emitente, cnpj_destinatario):
+    """Compara a raiz dos CNPJs; retorna None quando os dados são insuficientes."""
+    emitente = re.sub(r'[^0-9]', '', str(cnpj_emitente or ''))
+    destinatario = re.sub(r'[^0-9]', '', str(cnpj_destinatario or ''))
+    if len(emitente) != 14 or len(destinatario) != 14:
+        return None
+    return emitente[:8] == destinatario[:8]
+
+
+def _resultado_operacional(
+        natureza, decisao, justificativa, cclass=None, cst=None,
+        descricao=None, status=None, origem=None):
+    return {
+        'aplicavel': True,
+        'natureza': natureza,
+        'decisao': decisao,
+        'calcula': {'CALCULAR': True, 'NAO_CALCULAR': False}.get(decisao),
+        'requer_revisao': decisao == 'REVISAR',
+        'justificativa': justificativa,
+        'cClassTrib': cclass,
+        'CST': cst,
+        'descricao': descricao,
+        'status': status,
+        'origem': origem,
+    }
+
+
+def avaliar_operacao_nao_onerosa(row):
+    """
+    Avalia operações potencialmente não onerosas sem presumir não incidência.
+
+    Campos contextuais opcionais reconhecidos:
+    - AmostraAtendeRequisitos
+    - CreditoAnterior / PermitiuCredito
+    - CancelaCredito
+    - BonificacaoMesmoDocumento
+    - BonificacaoEventoPosterior
+    - TributacaoPorUnidade
+    - DocumentoSomenteICMS
+    - Contraprestacao
+    - MesmaTitularidade
+    """
+    cfop = normalizar_cfop(_valor_contexto(row, 'CFOP'))
+    texto_operacao = _texto_contexto_operacao(row)
+
+    if cfop in CFOPS_OUTRAS_OPERACOES:
+        inferencia = inferir_operacao_cfop_949(row)
+        if inferencia['onerosa'] and not inferencia['conflitante']:
+            return _resultado_operacional(
+                'Outra operação onerosa', 'CALCULAR',
+                inferencia['motivo'],
+                status='TRIBUTADA — OPERAÇÃO ONEROSA IDENTIFICADA',
+                origem='CFOP 949; natureza e informações complementares da NF-e',
+            )
+        if inferencia['conflitante']:
+            return _resultado_operacional(
+                'Outra operação com informações conflitantes', 'REVISAR',
+                'O texto contém simultaneamente indicadores de operação onerosa e sem ônus.',
+                '410999', '410', 'CFOP 949 — informações conflitantes',
+                'REVISÃO FISCAL — INFORMAÇÕES CONTRADITÓRIAS',
+                'CFOP 949; natureza e informações complementares da NF-e',
+            )
+        if inferencia['cfop_inferido']:
+            contexto_inferido = dict(row)
+            contexto_inferido['CFOP'] = inferencia['cfop_inferido']
+            if inferencia['sem_onus']:
+                contexto_inferido.setdefault('Contraprestacao', False)
+                contexto_inferido.setdefault('TransfereTitularidade', False)
+            resultado = avaliar_operacao_nao_onerosa(contexto_inferido)
+            resultado = dict(resultado)
+            resultado['natureza'] = inferencia['natureza']
+            resultado['justificativa'] = (
+                f"{resultado['justificativa']} {inferencia['motivo']}"
+            ).strip()
+            resultado['origem'] = (
+                f"{resultado.get('origem') or ''}; inferência controlada do CFOP 949"
+            ).strip('; ')
+            return resultado
+        return _resultado_operacional(
+            'Outra operação não identificada', 'REVISAR',
+            inferencia['motivo'],
+            '410999', '410', 'CFOP 949 — natureza não comprovada',
+            'REVISÃO FISCAL — CLASSIFICAÇÃO NÃO INFERIDA',
+            'CFOP 949; validar natureza e informações complementares',
+        )
+
+    if cfop in CFOPS_AMOSTRA:
+        atende = _booleano_opcional(_valor_contexto(
+            row, 'AmostraAtendeRequisitos', 'Amostra Atende Requisitos'))
+        credito = _booleano_opcional(_valor_contexto(
+            row, 'CreditoAnterior', 'Crédito Anterior', 'PermitiuCredito'))
+        cancela = _booleano_opcional(_valor_contexto(
+            row, 'CancelaCredito', 'Cancela Crédito'))
+
+        if atende is False:
+            return _resultado_operacional(
+                'Amostra fora dos requisitos', 'CALCULAR',
+                'A amostra não atende aos requisitos regulamentares; tributar pelo valor de mercado.',
+                status='TRIBUTADA — AMOSTRA FORA DOS REQUISITOS',
+                origem='LC 214/2025, arts. 4º e 6º; RIBS/RCBS',
+            )
+        if atende is True and credito is False:
+            return _resultado_operacional(
+                'Amostra grátis', 'NAO_CALCULAR',
+                'Amostra regulamentar sem crédito anterior.',
+                '410003', '410', 'Amostra grátis sem crédito anterior',
+                'NÃO INCIDÊNCIA — AMOSTRA GRÁTIS COMPROVADA',
+                'LC 214/2025, art. 6º, VIII; cClassTrib 410003',
+            )
+        if atende is True and credito is True and cancela is True:
+            return _resultado_operacional(
+                'Amostra grátis', 'NAO_CALCULAR',
+                'Amostra regulamentar com cancelamento dos créditos anteriores.',
+                '410026', '410', 'Amostra grátis com cancelamento de créditos',
+                'NÃO INCIDÊNCIA — CRÉDITOS CANCELADOS',
+                'LC 214/2025, art. 6º, § 1º; cClassTrib 410026',
+            )
+        if atende is True and credito is True and cancela is False:
+            return _resultado_operacional(
+                'Amostra grátis tributada', 'CALCULAR',
+                'Os créditos anteriores foram mantidos; tributar a entrega pelo valor de mercado.',
+                status='TRIBUTADA — CRÉDITOS MANTIDOS',
+                origem='LC 214/2025, art. 6º, § 1º; RIBS/RCBS',
+            )
+        return _resultado_operacional(
+            'Amostra grátis', 'REVISAR',
+            'Confirmar os requisitos de amostra e se houve crédito anterior ou seu cancelamento.',
+            '410003', '410', 'Amostra grátis — enquadramento condicionado',
+            'REVISÃO FISCAL — AMOSTRA CONDICIONAL',
+            'LC 214/2025, art. 6º, VIII; RIBS/RCBS',
+        )
+
+    if cfop in CFOPS_BONIFICACAO:
+        credito = _booleano_opcional(_valor_contexto(
+            row, 'CreditoAnterior', 'Crédito Anterior', 'PermitiuCredito'))
+        cancela = _booleano_opcional(_valor_contexto(
+            row, 'CancelaCredito', 'Cancela Crédito'))
+
+        natureza_brinde_inequivoca = (
+            'brinde' in texto_operacao
+            and 'bonificacao' not in texto_operacao
+            and 'doacao' not in texto_operacao
+        )
+        natureza_doacao_inequivoca = (
+            'doacao' in texto_operacao
+            and 'bonificacao' not in texto_operacao
+            and 'brinde' not in texto_operacao
+        )
+
+        if natureza_brinde_inequivoca:
+            return _resultado_operacional(
+                'Brinde', 'CALCULAR',
+                'Brindes são fornecimentos tributados; utilizar a classificação regular do produto.',
+                status='TRIBUTADA — BRINDE',
+                origem='LC 214/2025, art. 5º, II; RIBS/RCBS',
+            )
+
+        if natureza_doacao_inequivoca:
+            if credito is False:
+                return _resultado_operacional(
+                    'Doação', 'NAO_CALCULAR',
+                    'Doação sem contraprestação e sem crédito anterior.',
+                    '410003', '410', 'Doação sem crédito anterior',
+                    'NÃO INCIDÊNCIA — DOAÇÃO SEM CRÉDITO',
+                    'LC 214/2025, art. 6º, VIII; cClassTrib 410003',
+                )
+            if credito is True and cancela is True:
+                return _resultado_operacional(
+                    'Doação', 'NAO_CALCULAR',
+                    'Doação com cancelamento dos créditos anteriores.',
+                    '410026', '410', 'Doação com cancelamento de créditos',
+                    'NÃO INCIDÊNCIA — CRÉDITOS CANCELADOS',
+                    'LC 214/2025, art. 6º, § 1º; cClassTrib 410026',
+                )
+            if credito is True and cancela is False:
+                return _resultado_operacional(
+                    'Doação tributada', 'CALCULAR',
+                    'Os créditos anteriores foram mantidos; tributar a doação pelo valor de mercado.',
+                    status='TRIBUTADA — DOAÇÃO COM CRÉDITOS MANTIDOS',
+                    origem='LC 214/2025, art. 6º, § 1º; RIBS/RCBS',
+                )
+            return _resultado_operacional(
+                'Doação', 'REVISAR',
+                'Confirmar a inexistência de contraprestação e o tratamento dos créditos anteriores.',
+                '410003', '410', 'Doação — enquadramento condicionado',
+                'REVISÃO FISCAL — DOAÇÃO CONDICIONAL',
+                'LC 214/2025, art. 6º, VIII; RIBS/RCBS',
+            )
+
+        mesmo_documento = _booleano_opcional(_valor_contexto(
+            row, 'BonificacaoMesmoDocumento', 'Bonificação Mesmo Documento'))
+        evento_posterior = _booleano_opcional(_valor_contexto(
+            row, 'BonificacaoEventoPosterior', 'Bonificação Evento Posterior'))
+        por_unidade = _booleano_opcional(_valor_contexto(
+            row, 'TributacaoPorUnidade', 'Tributação por Unidade'))
+
+        if mesmo_documento is True and evento_posterior is False and por_unidade is False:
+            return _resultado_operacional(
+                'Bonificação', 'NAO_CALCULAR',
+                'Bonificação incondicional no mesmo documento e sem tributação específica por unidade.',
+                '410001', '410', 'Bonificação incondicional',
+                'NÃO INCIDÊNCIA — BONIFICAÇÃO COMPROVADA',
+                'LC 214/2025, art. 5º, § 1º; cClassTrib 410001',
+            )
+        if mesmo_documento is False or evento_posterior is True or por_unidade is True:
+            return _resultado_operacional(
+                'Bonificação tributada', 'CALCULAR',
+                'A bonificação não atende às condições de exclusão da incidência.',
+                status='TRIBUTADA — BONIFICAÇÃO FORA DAS CONDIÇÕES',
+                origem='LC 214/2025, art. 5º, II e § 1º',
+            )
+        return _resultado_operacional(
+            'Bonificação/doação/brinde', 'REVISAR',
+            'O CFOP 5910/6910 não distingue bonificação, doação e brinde; confirmar a natureza e as condições.',
+            '410001', '410', 'Bonificação — enquadramento condicionado',
+            'REVISÃO FISCAL — NATUREZA NÃO COMPROVADA',
+            'LC 214/2025, arts. 5º e 6º; RIBS/RCBS',
+        )
+
+    if cfop in CFOPS_TRANSFERENCIA_MESMA_TITULARIDADE:
+        mesma_titularidade = _booleano_opcional(_valor_contexto(
+            row, 'MesmaTitularidade', 'Mesma Titularidade'))
+        if mesma_titularidade is None:
+            mesma_titularidade = mesma_titularidade_cnpj(
+                _valor_contexto(row, 'CNPJ Emitente'),
+                _valor_contexto(row, 'CNPJ Destinatario', 'CNPJ Destinatário'),
+            )
+        if mesma_titularidade is True:
+            return _resultado_operacional(
+                'Transferência entre estabelecimentos', 'NAO_CALCULAR',
+                'Transferência entre estabelecimentos do mesmo contribuinte.',
+                '410002', '410', 'Transferência entre estabelecimentos do mesmo contribuinte',
+                'NÃO INCIDÊNCIA — MESMA TITULARIDADE',
+                'LC 214/2025, art. 6º, II; cClassTrib 410002',
+            )
+        if mesma_titularidade is False:
+            return _resultado_operacional(
+                'Transferência para outra titularidade', 'CALCULAR',
+                'Os CNPJs não possuem a mesma raiz; não aplicar a não incidência de transferência.',
+                status='TRIBUTADA — TITULARIDADE DIVERSA',
+                origem='LC 214/2025, arts. 4º e 6º, II',
+            )
+        return _resultado_operacional(
+            'Transferência entre estabelecimentos', 'REVISAR',
+            'Confirmar a mesma titularidade pela raiz dos CNPJs antes de aplicar a não incidência.',
+            '410002', '410', 'Transferência — titularidade não comprovada',
+            'REVISÃO FISCAL — TITULARIDADE NÃO COMPROVADA',
+            'LC 214/2025, art. 6º, II',
+        )
+
+    if cfop in CFOPS_ARMAZENAGEM:
+        contraprestacao = _booleano_opcional(_valor_contexto(
+            row, 'Contraprestacao', 'Contraprestação'))
+        transfere_titularidade = _booleano_opcional(_valor_contexto(
+            row, 'TransfereTitularidade', 'Transfere Titularidade'))
+        if contraprestacao is True or transfere_titularidade is True:
+            return _resultado_operacional(
+                'Remessa/retorno de armazenagem', 'CALCULAR',
+                'O contexto informa contraprestação ou transferência de titularidade, incompatível com a movimentação de depósito.',
+                status='TRIBUTADA — COMPONENTE ONEROSO',
+                origem='LC 214/2025, art. 4º',
+            )
+        return _resultado_operacional(
+            'Remessa/retorno de armazenagem', 'NAO_CALCULAR',
+            'Movimentação de depósito fechado/armazém geral documentada para obrigação acessória, sem fornecimento autônomo.',
+            '410029', '410',
+            'Operação de depósito fechado/armazém geral alcançada apenas por obrigação acessória do ICMS',
+            'NÃO INCIDÊNCIA — DEPÓSITO FECHADO/ARMAZÉM GERAL',
+            'cClassTrib 410029; LC 214/2025, art. 4º',
+        )
+
+    if cfop in CFOPS_REMESSA_NAO_ONEROSA:
+        contraprestacao = _booleano_opcional(_valor_contexto(
+            row, 'Contraprestacao', 'Contraprestação'))
+        somente_icms = _booleano_opcional(_valor_contexto(
+            row, 'DocumentoSomenteICMS', 'Documento Somente ICMS'))
+        transfere_titularidade = _booleano_opcional(_valor_contexto(
+            row, 'TransfereTitularidade', 'Transfere Titularidade'))
+        natureza = identificar_operacao_cfop(cfop)['natureza']
+
+        if contraprestacao is True or transfere_titularidade is True:
+            return _resultado_operacional(
+                natureza, 'CALCULAR',
+                'Há contraprestação ou transferência de titularidade; tributar os componentes onerosos.',
+                status='TRIBUTADA — COMPONENTE ONEROSO',
+                origem='LC 214/2025, art. 4º',
+            )
+        if somente_icms is True:
+            return _resultado_operacional(
+                natureza, 'NAO_CALCULAR',
+                'Documento emitido somente para obrigação acessória do ICMS.',
+                '410029', '410', f'{natureza} acobertada somente pelo ICMS',
+                'NÃO INCIDÊNCIA — OBRIGAÇÃO ACESSÓRIA ICMS',
+                'cClassTrib 410029; LC 214/2025, arts. 4º e 6º',
+            )
+        if contraprestacao is False and transfere_titularidade is False:
+            return _resultado_operacional(
+                natureza, 'NAO_CALCULAR',
+                'Movimentação física sem contraprestação e sem transferência de titularidade.',
+                '410999', '410', natureza,
+                'NÃO INCIDÊNCIA — REMESSA COMPROVADA',
+                'LC 214/2025, arts. 4º e 6º; cClassTrib 410999',
+            )
+        return _resultado_operacional(
+            natureza, 'REVISAR',
+            'Confirmar ausência de contraprestação/titularidade e se o documento atende somente ao ICMS.',
+            '410999', '410', f'{natureza} — enquadramento condicionado',
+            'REVISÃO FISCAL — REMESSA CONDICIONAL',
+            'LC 214/2025, arts. 4º e 6º; cClassTrib 410029/410999',
+        )
+
+    return {
+        'aplicavel': False,
+        'natureza': '',
+        'decisao': 'NAO_APLICAVEL',
+        'calcula': None,
+        'requer_revisao': False,
+        'justificativa': '',
+        'cClassTrib': None,
+        'CST': None,
+        'descricao': None,
+        'status': None,
+        'origem': None,
+    }
+
+
+def identificar_operacao_cfop(cfop, contexto=None):
     """Identifica direção, alcance e natureza da operação representada pelo CFOP."""
     cfop = normalizar_cfop(cfop)
     if not cfop:
@@ -145,9 +653,11 @@ def identificar_operacao_cfop(cfop):
     elif cfop.startswith('7') or cfop in CFOPS_EXPORTACAO:
         natureza = 'Exportação'
     elif cfop in CFOPS_BONIFICACAO:
-        natureza = 'Bonificação'
+        natureza = 'Bonificação, doação ou brinde'
     elif cfop in CFOPS_AMOSTRA:
-        natureza = 'Amostra grátis ou brinde'
+        natureza = 'Amostra grátis'
+    elif cfop in CFOPS_TRANSFERENCIA_MESMA_TITULARIDADE:
+        natureza = 'Transferência entre estabelecimentos'
     elif cfop in CFOPS_INDUSTRIALIZACAO:
         natureza = 'Remessa/retorno para industrialização'
     elif cfop in CFOPS_ARMAZENAGEM:
@@ -160,6 +670,14 @@ def identificar_operacao_cfop(cfop):
         natureza = 'Remessa/retorno de exposição ou feira'
     elif cfop in CFOPS_CONSERTO:
         natureza = 'Remessa/retorno para conserto'
+    elif cfop in CFOPS_OUTRAS_OPERACOES:
+        inferencia = inferir_operacao_cfop_949(
+            contexto if contexto is not None else {'CFOP': cfop})
+        natureza = (
+            f"{inferencia['natureza']} — inferida pelo texto"
+            if inferencia.get('cfop_inferido') else
+            'Outra operação não especificada'
+        )
     else:
         natureza = 'Operação regular'
 
@@ -170,9 +688,10 @@ def identificar_operacao_cfop(cfop):
     }
 
 
-def validar_cclasstrib_operacao(cfop, cclass_xml, cclass_esperado):
+def validar_cclasstrib_operacao(
+        cfop, cclass_xml, cclass_esperado, contexto=None):
     """Compara o cClassTrib informado com o esperado para NCM e operação/CFOP."""
-    operacao = identificar_operacao_cfop(cfop)
+    operacao = identificar_operacao_cfop(cfop, contexto)
     informado = '' if cclass_xml is None or pd.isna(cclass_xml) else str(cclass_xml).strip()
     esperado = '' if cclass_esperado is None or pd.isna(cclass_esperado) else str(cclass_esperado).strip()
 
@@ -191,6 +710,137 @@ def validar_cclasstrib_operacao(cfop, cclass_xml, cclass_esperado):
     return True, operacao['descricao'], f'cClassTrib {informado} compatível com a operação'
 
 
+def avaliar_calculo_ibs_cbs(cfop, cst='', crt='3', contexto=None):
+    """Retorna uma decisão fundamentada: calcular, não calcular ou revisar."""
+    cfop = normalizar_cfop(cfop)
+    cst = '' if cst is None or pd.isna(cst) else str(cst).strip()
+
+    if "1" in str(crt):
+        return {
+            'calcula': False,
+            'requer_revisao': False,
+            'motivo': 'CRT=1: cálculo de IBS/CBS não aplicável nesta rotina.',
+        }
+
+    contexto_operacao = contexto if contexto is not None else {'CFOP': cfop}
+    avaliacao_operacional = avaliar_operacao_nao_onerosa(contexto_operacao)
+    if avaliacao_operacional['aplicavel']:
+        return {
+            'calcula': avaliacao_operacional['calcula'],
+            'requer_revisao': avaliacao_operacional['requer_revisao'],
+            'motivo': avaliacao_operacional['justificativa'],
+            'natureza': avaliacao_operacional['natureza'],
+        }
+
+    if cfop.startswith('7') or cfop in CFOPS_EXPORTACAO:
+        return {
+            'calcula': False,
+            'requer_revisao': False,
+            'motivo': 'Exportação/imunidade: não calcular IBS/CBS.',
+        }
+    if cst in {'400', '410', '550'}:
+        return {
+            'calcula': False,
+            'requer_revisao': False,
+            'motivo': f'CST {cst}: operação sem recolhimento nesta rotina.',
+        }
+    return {
+        'calcula': True,
+        'requer_revisao': False,
+        'motivo': 'Operação tributada: calcular e confrontar IBS/CBS.',
+    }
+
+
+def deve_calcular_ibs_cbs(cfop, cst='', crt='3', contexto=None):
+    """
+    Compatibilidade com chamadas existentes.
+
+    Retorna False em casos inconclusivos; use avaliar_calculo_ibs_cbs() quando
+    for necessário distinguir "não calcular" de "revisão fiscal".
+    """
+    return avaliar_calculo_ibs_cbs(cfop, cst, crt, contexto)['calcula'] is True
+
+
+def validar_valores_ibs_cbs(
+        cfop, cst, xml_ibs, xml_cbs, sistema_ibs, sistema_cbs,
+        crt='3', tolerancia=0.01, contexto=None):
+    """Valida IBS/CBS sem aprovar valores em operações que não admitem cálculo."""
+    xml_ibs = to_float(xml_ibs)
+    xml_cbs = to_float(xml_cbs)
+    sistema_ibs = to_float(sistema_ibs)
+    sistema_cbs = to_float(sistema_cbs)
+    diff_ibs = round(abs(xml_ibs - sistema_ibs), 2)
+    diff_cbs = round(abs(xml_cbs - sistema_cbs), 2)
+    decisao = avaliar_calculo_ibs_cbs(cfop, cst, crt, contexto)
+    calcula = decisao['calcula']
+
+    if calcula is None:
+        possui_valor = (
+            round(abs(xml_ibs), 2) >= tolerancia
+            or round(abs(xml_cbs), 2) >= tolerancia
+        )
+        detalhe_valor = (
+            'Há valores no XML, mas o enquadramento depende de comprovação fiscal.'
+            if possui_valor else
+            'A ausência de valores não comprova, sozinha, a não incidência.'
+        )
+        return {
+            'calcula': None,
+            'requer_revisao': True,
+            'status_ibs': '⚠️ Revisão necessária',
+            'status_cbs': '⚠️ Revisão necessária',
+            'status_valor': '⚠️ Não conclusivo — revisar operação',
+            'correto': False,
+            'diferenca_ibs': diff_ibs,
+            'diferenca_cbs': diff_cbs,
+            'tolerancia': tolerancia,
+            'recomendacao': f"{decisao['motivo']} {detalhe_valor}",
+        }
+
+    if not calcula:
+        ibs_indev = round(abs(xml_ibs), 2) >= tolerancia
+        cbs_indev = round(abs(xml_cbs), 2) >= tolerancia
+        return {
+            'calcula': False,
+            'status_ibs': '❌ Informado indevidamente' if ibs_indev else '➖ Não se aplica',
+            'status_cbs': '❌ Informado indevidamente' if cbs_indev else '➖ Não se aplica',
+            'status_valor': (
+                '❌ Valor indevido em operação sem cálculo'
+                if ibs_indev or cbs_indev else
+                '➖ Não se aplica — operação sem cálculo'
+            ),
+            'correto': not (ibs_indev or cbs_indev),
+            'requer_revisao': False,
+            'diferenca_ibs': diff_ibs,
+            'diferenca_cbs': diff_cbs,
+            'tolerancia': tolerancia,
+            'recomendacao': (
+                'Remover os valores de IBS/CBS: esta operação não deve calcular os tributos'
+                if ibs_indev or cbs_indev else
+                'Operação sem cálculo de IBS/CBS'
+            ),
+        }
+
+    ibs_ok = diff_ibs < tolerancia
+    cbs_ok = diff_cbs < tolerancia
+    return {
+        'calcula': True,
+        'status_ibs': '✅ OK' if ibs_ok else '❌ Divergente',
+        'status_cbs': '✅ OK' if cbs_ok else '❌ Divergente',
+        'status_valor': '✅ OK' if ibs_ok and cbs_ok else '❌ Valor diferente',
+        'correto': ibs_ok and cbs_ok,
+        'requer_revisao': False,
+        'diferenca_ibs': diff_ibs,
+        'diferenca_cbs': diff_cbs,
+        'tolerancia': tolerancia,
+        'recomendacao': (
+            'Nenhum ajuste de valores necessário'
+            if ibs_ok and cbs_ok else
+            f'Ajustar IBS para {sistema_ibs:.2f} e CBS para {sistema_cbs:.2f}'
+        ),
+    }
+
+
 def to_float(val):
     if val is None:
         return 0.0
@@ -205,6 +855,163 @@ def to_float(val):
         return float(val_str)
     except (ValueError, TypeError):
         return 0.0
+
+
+def _valor_linha(row, *nomes):
+    """Retorna o primeiro valor numérico disponível entre aliases de coluna."""
+    for nome in nomes:
+        if nome not in row:
+            continue
+        valor = row.get(nome)
+        if valor is None:
+            continue
+        try:
+            if pd.isna(valor):
+                continue
+        except (TypeError, ValueError):
+            pass
+        if str(valor).strip() == '':
+            continue
+        return to_float(valor)
+    return 0.0
+
+
+def _arredondar_moeda(valor):
+    try:
+        return float(Decimal(str(valor)).quantize(
+            Decimal('0.01'), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError, TypeError):
+        return 0.0
+
+
+def calcular_base_ibs_cbs(row):
+    """
+    Calcula a base do IBS/CBS conforme a regra UB16-10 da NT 2025.002-RTC.
+
+    Fórmula para NF-e/NFC-e:
+      vProd + vServ + vFrete + vSeg + vOutro + vII + vIS
+      - vDesc - vPIS - vCOFINS - vICMS - vICMSUFDest
+      - vFCP - vFCPUFDest - vICMSMono - vISSQN
+
+    IPI, ICMS-ST e FCP-ST não entram como parcelas autônomas nessa validação.
+    """
+    componentes = {
+        'vProd': _valor_linha(row, 'vProd', 'Valor'),
+        'vServ': _valor_linha(row, 'vServ'),
+        'vFrete': _valor_linha(row, 'vFrete'),
+        'vSeg': _valor_linha(row, 'vSeg'),
+        'vOutro': _valor_linha(row, 'vOutro'),
+        'vII': _valor_linha(row, 'vII'),
+        'vIS': _valor_linha(row, 'vIS'),
+        'vDesc': _valor_linha(row, 'vDesc'),
+        'vPIS': _valor_linha(row, 'vPIS'),
+        'vCOFINS': _valor_linha(row, 'vCOFINS'),
+        'vICMS': _valor_linha(row, 'vICMS'),
+        'vICMSUFDest': _valor_linha(row, 'vICMSUFDest'),
+        'vFCP': _valor_linha(row, 'vFCP'),
+        'vFCPUFDest': _valor_linha(row, 'vFCPUFDest'),
+        'vICMSMono': _valor_linha(row, 'vICMSMono'),
+        'vISSQN': _valor_linha(row, 'vISSQN', 'vISS'),
+    }
+    adicoes = (
+        componentes['vProd'] + componentes['vServ']
+        + componentes['vFrete'] + componentes['vSeg']
+        + componentes['vOutro'] + componentes['vII']
+        + componentes['vIS']
+    )
+    exclusoes = (
+        componentes['vDesc'] + componentes['vPIS']
+        + componentes['vCOFINS'] + componentes['vICMS']
+        + componentes['vICMSUFDest'] + componentes['vFCP']
+        + componentes['vFCPUFDest'] + componentes['vICMSMono']
+        + componentes['vISSQN']
+    )
+    base = _arredondar_moeda(max(0.0, adicoes - exclusoes))
+    nomes_adicoes = (
+        'vProd', 'vServ', 'vFrete', 'vSeg', 'vOutro', 'vII', 'vIS')
+    nomes_exclusoes = (
+        'vDesc', 'vPIS', 'vCOFINS', 'vICMS', 'vICMSUFDest', 'vFCP',
+        'vFCPUFDest', 'vICMSMono', 'vISSQN')
+    partes = [
+        f"{nome} R$ {componentes[nome]:.2f}"
+        for nome in nomes_adicoes if componentes[nome]
+    ]
+    partes.extend(
+        f"- {nome} R$ {componentes[nome]:.2f}"
+        for nome in nomes_exclusoes if componentes[nome]
+    )
+    composicao = (
+        (" + ".join(partes).replace("+ -", "-") if partes else "Sem componentes")
+        + f" = R$ {base:.2f}"
+    )
+    return {
+        'base_calculo': base,
+        'total_adicoes': _arredondar_moeda(adicoes),
+        'total_exclusoes': _arredondar_moeda(exclusoes),
+        'componentes': componentes,
+        'composicao': composicao,
+        'fundamento': 'NT 2025.002-RTC, regra UB16-10',
+    }
+
+
+def validar_base_ibs_cbs(xml_base, sistema_base, calcula=True, tolerancia=0.01):
+    """Compara a vBC do grupo gIBSCBS com a base recomposta pelo sistema."""
+    ausente = (
+        xml_base is None
+        or str(xml_base).strip() == ''
+        or (isinstance(xml_base, float) and pd.isna(xml_base))
+    )
+    base_sistema = _arredondar_moeda(sistema_base)
+
+    if calcula is None:
+        return {
+            'status_base': '⚠️ Revisão necessária',
+            'correto': False,
+            'requer_revisao': True,
+            'diferenca_base': None if ausente else _arredondar_moeda(
+                abs(to_float(xml_base) - base_sistema)),
+            'recomendacao': 'Confirmar as condições fiscais antes de validar a base',
+        }
+
+    if calcula is False:
+        base_xml = 0.0 if ausente else _arredondar_moeda(xml_base)
+        indevida = abs(base_xml) >= tolerancia
+        return {
+            'status_base': (
+                '❌ Base indevida em operação sem cálculo'
+                if indevida else '➖ Não se aplica'
+            ),
+            'correto': not indevida,
+            'requer_revisao': False,
+            'diferenca_base': abs(base_xml) if indevida else 0.0,
+            'recomendacao': (
+                'Remover a base de IBS/CBS desta operação'
+                if indevida else 'Operação sem base de IBS/CBS'
+            ),
+        }
+
+    if ausente:
+        return {
+            'status_base': '❌ Ausente',
+            'correto': False,
+            'requer_revisao': False,
+            'diferenca_base': None,
+            'recomendacao': f'Informar vBC de R$ {base_sistema:.2f} no grupo gIBSCBS',
+        }
+
+    base_xml = _arredondar_moeda(xml_base)
+    diferenca = _arredondar_moeda(abs(base_xml - base_sistema))
+    correto = diferenca < tolerancia
+    return {
+        'status_base': '✅ OK' if correto else '❌ Divergente',
+        'correto': correto,
+        'requer_revisao': False,
+        'diferenca_base': diferenca,
+        'recomendacao': (
+            'Nenhum ajuste de base necessário'
+            if correto else f'Ajustar vBC do IBS/CBS para R$ {base_sistema:.2f}'
+        ),
+    }
 
 def carregar_tipi(uploaded_file=None):
     """Carrega a tabela TIPI de arquivo Excel ou CSV."""
@@ -293,20 +1100,19 @@ def obter_cst_final(c_class_trib, df_json):
 def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt="3"):
     ncm = str(row['NCM']).replace('.', '')
     cfop = normalizar_cfop(row.get('CFOP')) or '0000'
-    valor_prod = float(row.get('Valor', 0.0))
     tipo_op = row.get('Tipo', 'SAIDA')
     
     # Carga Atual
-    v_icms = float(row.get('vICMS', 0))
-    v_pis = float(row.get('vPIS', 0))
-    v_cofins = float(row.get('vCOFINS', 0))
+    v_icms = to_float(row.get('vICMS', 0))
+    v_pis = to_float(row.get('vPIS', 0))
+    v_cofins = to_float(row.get('vCOFINS', 0))
     imposto_atual = v_icms + v_pis + v_cofins
 
     if "1" in str(crt):
         return '200020', 'Simples Nacional (CRT=1)', 'SIMPLES NACIONAL', '000', 'Regime Tributário', '✅ CRT=1', imposto_atual, 0.0, 0.0, 0.0
     
     # Base Padrão
-    base_liquida = max(0, valor_prod - imposto_atual)
+    base_liquida = calcular_base_ibs_cbs(row)['base_calculo']
     ibs_padrao = base_liquida * aliq_ibs
     cbs_padrao = base_liquida * aliq_cbs
     v_ibs = ibs_padrao
@@ -350,6 +1156,17 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         v_cbs_final = cbs_padrao * (1 - fator)
         cst_final = obter_cst_final(cClassTrib, df_json)
 
+    classificacao_regular = {
+        'cClassTrib': cClassTrib,
+        'descricao': desc_final,
+        'status': status_final,
+        'CST': cst_final,
+        'origem': origem_final,
+        'vIBS': v_ibs_final,
+        'vCBS': v_cbs_final,
+    }
+    avaliacao_operacional = avaliar_operacao_nao_onerosa(row)
+
     # Passo 2: Sobrescrita CFOP
     if cfop in CFOPS_ZFM:
         cClassTrib = '200022' 
@@ -369,41 +1186,63 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         v_ibs_final = 0.0
         v_cbs_final = 0.0
 
-    elif cfop in CFOPS_BONIFICACAO:
-        cClassTrib = '410001'
-        desc_final = f"Bonificação (CFOP {cfop})"
-        status_final = 'NÃO INCIDÊNCIA'
-        cst_final = '410'
-        origem_final = "Regra Bonificação/JSON"
-        v_ibs_final = 0.0
-        v_cbs_final = 0.0
+    elif avaliacao_operacional['aplicavel']:
+        desc_final = avaliacao_operacional['descricao'] or classificacao_regular['descricao']
+        status_final = avaliacao_operacional['status'] or classificacao_regular['status']
+        origem_final = avaliacao_operacional['origem'] or classificacao_regular['origem']
 
-    elif cfop in CFOPS_AMOSTRA:
-        cClassTrib = '410999'
-        desc_final = f"Op. Não Onerosa (Amostra/Brinde)"
-        status_final = 'ZERO (Genérico)'
-        cst_final = '410'
-        origem_final = "Regra CFOP"
-        v_ibs_final = 0.0
-        v_cbs_final = 0.0
+        if avaliacao_operacional['calcula'] is True:
+            cClassTrib = classificacao_regular['cClassTrib']
+            cst_final = classificacao_regular['CST']
+            v_ibs_final = classificacao_regular['vIBS']
+            v_cbs_final = classificacao_regular['vCBS']
+        else:
+            # Em decisão inconclusiva, mantém-se a correlação mais provável,
+            # porém o item será obrigatoriamente enviado para revisão fiscal.
+            cClassTrib = avaliacao_operacional['cClassTrib'] or classificacao_regular['cClassTrib']
+            cst_final = avaliacao_operacional['CST'] or classificacao_regular['CST']
+            v_ibs_final = 0.0
+            v_cbs_final = 0.0
 
-    elif cfop in CFOPS_REMESSA_NAO_ONEROSA:
-        cClassTrib = '410999' 
-        natureza = identificar_operacao_cfop(cfop)['natureza']
-        desc_final = f"{natureza} (CFOP {cfop})"
-        status_final = 'NÃO INCIDÊNCIA (OPERAÇÃO NÃO ONEROSA)'
-        cst_final = '410' 
-        origem_final = "LC 214/2025, arts. 4º e 5º / cClassTrib 410999"
-        v_ibs_final = 0.0
-        v_cbs_final = 0.0
+    # Entradas de ativo não usam a apropriação 1/48 do CIAP no IBS/CBS.
+    if tipo_op == 'ENTRADA' and cfop in CFOPS_AQUISICAO_ATIVO:
+        art_109 = _booleano_opcional(_valor_contexto(
+            row, 'BemCapitalArt109', 'Bem Capital Art. 109'))
+        if art_109 is True:
+            return (
+                '550018', 'Aquisição de bem de capital elegível ao art. 109',
+                'SUSPENSÃO — BEM DE CAPITAL ART. 109', '550',
+                'LC 214/2025, art. 109; cClassTrib 550018',
+                validacao, imposto_atual, 0.0, 0.0, 0.0,
+            )
+        return (
+            classificacao_regular['cClassTrib'],
+            'Aquisição de ativo imobilizado — crédito integral conforme regras do IBS/CBS',
+            'CRÉDITO INTEGRAL — NÃO É CIAP 1/48',
+            classificacao_regular['CST'],
+            'LC 214/2025, art. 108; classificação regular do fornecedor',
+            validacao, imposto_atual,
+            classificacao_regular['vIBS'] + classificacao_regular['vCBS'],
+            classificacao_regular['vIBS'], classificacao_regular['vCBS'],
+        )
 
-    # Crédito Entrada
-    cfop_base = cfop[1:]
-    eh_uso_consumo = cfop_base in ['556', '407', '551', '406']
-    if tipo_op == 'ENTRADA' and eh_uso_consumo:
-         return '000001', 'Crédito de Uso/Consumo ou Ativo', 'CREDITO PERMITIDO', '000', f'CFOP {cfop}', validacao, 0.0, ibs_padrao+cbs_padrao, ibs_padrao, cbs_padrao
+    if tipo_op == 'ENTRADA' and cfop in CFOPS_USO_CONSUMO:
+        return (
+            classificacao_regular['cClassTrib'],
+            'Aquisição para uso ou consumo',
+            'CRÉDITO SUJEITO ÀS REGRAS GERAIS',
+            classificacao_regular['CST'],
+            'LC 214/2025 — regras gerais de creditamento',
+            validacao, imposto_atual,
+            classificacao_regular['vIBS'] + classificacao_regular['vCBS'],
+            classificacao_regular['vIBS'], classificacao_regular['vCBS'],
+        )
 
-    if verificar_seletivo(ncm) and cfop not in CFOPS_REMESSA_NAO_ONEROSA:
+    operacao_sem_seletivo = (
+        avaliacao_operacional['aplicavel']
+        and avaliacao_operacional['calcula'] is not True
+    )
+    if verificar_seletivo(ncm) and not operacao_sem_seletivo:
         return '000001', 'Produto sujeito a Seletivo', 'ALERTA SELETIVO', '002', 'Trava Seletivo', validacao, imposto_atual, v_ibs_final+v_cbs_final, v_ibs_final, v_cbs_final
 
     imposto_futuro = v_ibs_final + v_cbs_final
@@ -419,16 +1258,18 @@ def extrair_nome_empresa_xml(tree, ns):
 
 def calcular_split_payment(v_ibs, v_cbs, cst):
     cst = str(cst).strip()
-    if cst in ['400', '410']: return 0.0, 0.0
+    if cst in ['400', '410', '550']: return 0.0, 0.0
     return v_ibs + v_cbs, 0.0
 
-def verificar_obrigatoriedade_ibs_cbs(dh_emi, xml_cClass, xml_vIBS, xml_vCBS):
+def verificar_obrigatoriedade_ibs_cbs(
+        dh_emi, xml_cClass, xml_vIBS, xml_vCBS,
+        cfop='', cst='', crt='3', contexto=None):
     if not dh_emi: return "🟢 Antes da Reforma"
     try:
         from datetime import datetime
         dt_emi = datetime.fromisoformat(dh_emi[:19])
         corte = datetime(2026, 8, 3)
-    except Exception:
+    except (ValueError, TypeError):
         return "⚠️ Data Inválida"
         
     if dt_emi >= corte:
@@ -436,12 +1277,55 @@ def verificar_obrigatoriedade_ibs_cbs(dh_emi, xml_cClass, xml_vIBS, xml_vCBS):
             vibs_val = float(xml_vIBS) if xml_vIBS is not None and str(xml_vIBS).strip() != "" else 0.0
         except (ValueError, TypeError):
             vibs_val = 0.0
-        if not xml_cClass or vibs_val == 0.0:
+        if not xml_cClass:
+            return "🚨 Faltam Tags IBS/CBS (NT 2025.002)"
+        if contexto is not None:
+            decisao = avaliar_calculo_ibs_cbs(cfop, cst, crt, contexto)
+            if decisao['calcula'] is None:
+                return "⚠️ Obrigatoriedade depende de revisão fiscal"
+            if decisao['calcula'] is False:
+                return "✅ Classificação presente — operação sem cálculo"
+        if vibs_val == 0.0:
             return "🚨 Faltam Tags IBS/CBS (NT 2025.002)"
         return "✅ Tags Presentes"
     return "🟢 Antes da Reforma"
 
 # --- LEITURA DE XML (COM TAGS DA REFORMA) ---
+def _nome_local_xml(elemento):
+    return elemento.tag.split('}')[-1]
+
+
+def _float_xml(elemento):
+    if elemento is None:
+        return 0.0
+    try:
+        return float(elemento.text or 0)
+    except (ValueError, TypeError):
+        logger.debug(
+            "Tag %s com valor inválido: %r",
+            _nome_local_xml(elemento), elemento.text,
+        )
+        return 0.0
+
+
+def _filho_float_xml(elemento, caminho, ns):
+    return _float_xml(elemento.find(caminho, ns)) if elemento is not None else 0.0
+
+
+def _somar_tag_xml(elemento, nome_tag, mapa_pais=None, pais_ignorados=None):
+    total = 0.0
+    pais_ignorados = set(pais_ignorados or ())
+    for filho in elemento.iter() if elemento is not None else ():
+        if _nome_local_xml(filho) != nome_tag:
+            continue
+        if mapa_pais is not None:
+            pai = mapa_pais.get(filho)
+            if pai is not None and _nome_local_xml(pai) in pais_ignorados:
+                continue
+        total += _float_xml(filho)
+    return total
+
+
 def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
     lista = []
     root = tree.getroot()
@@ -449,6 +1333,11 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
     chave = 'N/A'
     num_nfe = 'N/A'
     dhEmi = None
+    natureza_operacao = ''
+    informacao_complementar = ''
+    informacao_fisco = ''
+    cnpj_emitente = ''
+    cnpj_destinatario = ''
     
     if infNFe is not None:
         chave = infNFe.attrib.get('Id', '')[3:]
@@ -459,10 +1348,40 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
             dhEmi_node = ide.find('ns:dhEmi', ns)
             if dhEmi_node is not None:
                 dhEmi = dhEmi_node.text
+            nat_op_node = ide.find('ns:natOp', ns)
+            if nat_op_node is not None:
+                natureza_operacao = nat_op_node.text or ''
+        inf_cpl_node = infNFe.find('ns:infAdic/ns:infCpl', ns)
+        if inf_cpl_node is not None:
+            informacao_complementar = inf_cpl_node.text or ''
+        inf_fisco_node = infNFe.find('ns:infAdic/ns:infAdFisco', ns)
+        if inf_fisco_node is not None:
+            informacao_fisco = inf_fisco_node.text or ''
+
+    emit_cnpj = root.find('.//ns:emit/ns:CNPJ', ns)
+    dest_cnpj = root.find('.//ns:dest/ns:CNPJ', ns)
+    if emit_cnpj is not None:
+        cnpj_emitente = emit_cnpj.text or ''
+    if dest_cnpj is not None:
+        cnpj_destinatario = dest_cnpj.text or ''
+
+    ind_soma_pis_st = any(
+        _nome_local_xml(elem) == 'indSomaPISST'
+        and str(elem.text or '').strip() == '1'
+        for elem in root.iter()
+    )
+    ind_soma_cofins_st = any(
+        _nome_local_xml(elem) == 'indSomaCOFINSST'
+        and str(elem.text or '').strip() == '1'
+        for elem in root.iter()
+    )
 
     for det in root.findall('.//ns:det', ns):
         prod = det.find('ns:prod', ns)
         imposto = det.find('ns:imposto', ns)
+        mapa_pais = {
+            filho: pai for pai in det.iter() for filho in list(pai)
+        }
         
         c_prod = prod.find('ns:cProd', ns).text
         ncm = prod.find('ns:NCM', ns).text
@@ -471,7 +1390,13 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
         tipo_item = tipo_op
         if tipo_op == 'AUTO':
             tipo_item = identificar_operacao_cfop(cfop)['tipo']
-        valor = float(prod.find('ns:vProd', ns).text)
+        valor = _filho_float_xml(prod, 'ns:vProd', ns)
+        v_serv = _somar_tag_xml(det, 'vServ')
+        v_frete = _filho_float_xml(prod, 'ns:vFrete', ns)
+        v_seg = _filho_float_xml(prod, 'ns:vSeg', ns)
+        v_desc = _filho_float_xml(prod, 'ns:vDesc', ns)
+        v_outro = _filho_float_xml(prod, 'ns:vOutro', ns)
+        inf_ad_prod = det.find('ns:infAdProd', ns)
         
         v_icms = 0.0
         v_pis = 0.0
@@ -490,11 +1415,48 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
                 except (ValueError, TypeError):
                     logger.debug("Tag %s com valor inválido: %r", tag_name, child.text)
         
+        # Recompõe os campos exatamente como a validação UB16-10 da NF-e.
+        v_icms = (
+            _somar_tag_xml(imposto, 'vICMS')
+            + _somar_tag_xml(imposto, 'vICMSSN')
+        )
+        v_pis = _somar_tag_xml(
+            imposto, 'vPIS', mapa_pais,
+            {'PISST'} if ind_soma_pis_st else (),
+        )
+        v_cofins = _somar_tag_xml(
+            imposto, 'vCOFINS', mapa_pais,
+            {'COFINSST'} if ind_soma_cofins_st else (),
+        )
+        v_ii = _somar_tag_xml(imposto, 'vII')
+        v_icms_uf_dest = _somar_tag_xml(imposto, 'vICMSUFDest')
+        v_fcp = _somar_tag_xml(imposto, 'vFCP')
+        v_fcp_uf_dest = _somar_tag_xml(imposto, 'vFCPUFDest')
+        v_icms_mono = _somar_tag_xml(imposto, 'vICMSMono')
+        v_issqn = _somar_tag_xml(imposto, 'vISSQN')
+        v_is = _somar_tag_xml(imposto, 'vIS')
+        v_ipi = _somar_tag_xml(imposto, 'vIPI')
+        v_icms_st = (
+            _somar_tag_xml(imposto, 'vICMSST')
+            + _somar_tag_xml(imposto, 'vICMSSTRet')
+        )
+
         xml_cClass = None
         xml_vIBS = 0.0
         xml_vCBS = 0.0
+        xml_vBC = None
+        grupo_ibs_cbs = next(
+            (elem for elem in det.iter()
+             if _nome_local_xml(elem) == 'gIBSCBS'),
+            None,
+        )
+        if grupo_ibs_cbs is not None:
+            for elem in list(grupo_ibs_cbs):
+                if _nome_local_xml(elem) == 'vBC':
+                    xml_vBC = _float_xml(elem)
+                    break
         for elem in det.iter():
-            tag_limpa = elem.tag.split('}')[-1].lower()
+            tag_limpa = _nome_local_xml(elem).lower()
             if tag_limpa == 'cclasstrib':
                 xml_cClass = elem.text
             elif tag_limpa == 'vibs':
@@ -513,14 +1475,37 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA'):
             'Chave NFe': chave,
             'Num NFe': num_nfe,
             'dhEmi': dhEmi,
+            'Natureza Operacao': natureza_operacao,
+            'Informacao Complementar NFe': informacao_complementar,
+            'Informacao Adicional Fisco': informacao_fisco,
+            'Informacao Adicional Item': inf_ad_prod.text if inf_ad_prod is not None else '',
+            'CNPJ Emitente': cnpj_emitente,
+            'CNPJ Destinatario': cnpj_destinatario,
+            'MesmaTitularidade': mesma_titularidade_cnpj(cnpj_emitente, cnpj_destinatario),
             'Produto': xProd,
             'NCM': ncm,
             'CFOP': cfop,
             'Valor': valor,
+            'vProd': valor,
+            'vServ': v_serv,
+            'vFrete': v_frete,
+            'vSeg': v_seg,
+            'vDesc': v_desc,
+            'vOutro': v_outro,
+            'vII': v_ii,
             'vICMS': v_icms,
+            'vICMSUFDest': v_icms_uf_dest,
+            'vFCP': v_fcp,
+            'vFCPUFDest': v_fcp_uf_dest,
+            'vICMSMono': v_icms_mono,
+            'vISSQN': v_issqn,
+            'vIS': v_is,
+            'vIPI': v_ipi,
+            'vICMSST': v_icms_st,
             'vPIS': v_pis,
             'vCOFINS': v_cofins,
             'XML_cClass': xml_cClass,
+            'XML_vBC': xml_vBC,
             'XML_vIBS': xml_vIBS,
             'XML_vCBS': xml_vCBS,
             'Tipo': tipo_item
@@ -747,7 +1732,7 @@ def validar_url_api_rtc(url_api):
     )
 
 
-def simular_calculadora_rtc(ncm, cfop, valor, url_api=URL_API_RTC_OFICIAL,
+def simular_calculadora_rtc(ncm, cfop, base_calculo, url_api=URL_API_RTC_OFICIAL,
                             municipio=4314902, uf="RS"):
     """
     Faz uma chamada HTTP para a Calculadora Online RTC da Receita Federal.
@@ -755,7 +1740,7 @@ def simular_calculadora_rtc(ncm, cfop, valor, url_api=URL_API_RTC_OFICIAL,
     Args:
         ncm: Código NCM do produto.
         cfop: CFOP da operação.
-        valor: Base de cálculo.
+        base_calculo: Base recomposta conforme a NT 2025.002-RTC.
         url_api: URL da API RTC (apenas domínios autorizados).
         municipio: Código IBGE do município de destino (Fix #7).
         uf: UF do município de destino (Fix #7).
@@ -785,7 +1770,6 @@ def simular_calculadora_rtc(ncm, cfop, valor, url_api=URL_API_RTC_OFICIAL,
         # Fix #7: municipio e uf agora são parâmetros configuráveis
         "municipio": municipio,
         "uf": uf,
-        "uf": uf,
         "itens": [
             {
                 "numero": 1,
@@ -794,7 +1778,9 @@ def simular_calculadora_rtc(ncm, cfop, valor, url_api=URL_API_RTC_OFICIAL,
                 "quantidade": 1,
                 "unidade": "UN",
                 "cst": "000",
-                "baseCalculo": float(valor) if pd.notna(valor) else 0.0
+                "baseCalculo": (
+                    float(base_calculo) if pd.notna(base_calculo) else 0.0
+                )
             }
         ]
     }
@@ -845,7 +1831,8 @@ async def simular_calculadora_rtc_lote(itens: list, url_api: str = URL_API_RTC_O
                                         municipio: int = 4314902, uf: str = "RS") -> list[dict]:
     """
     Processa uma lista de itens em lotes e de forma assíncrona.
-    Cada item deve ser um dicionário com: 'ncm', 'cfop', 'valor'.
+    Cada item deve conter 'ncm', 'cfop' e 'base_calculo'. A chave legada
+    'valor' continua aceita para compatibilidade.
     """
     import asyncio
     if not itens:
@@ -882,7 +1869,7 @@ async def simular_calculadora_rtc_lote(itens: list, url_api: str = URL_API_RTC_O
         for idx, item in enumerate(sub_lote):
             num = offset + idx + 1
             try:
-                val_raw = item.get('valor')
+                val_raw = item.get('base_calculo', item.get('valor'))
                 if val_raw is None:
                     raise ValueError("Valor is None")
                 val_str = str(val_raw).strip()
@@ -1002,6 +1989,23 @@ def inicializar_cache_db():
             PRIMARY KEY (ncm, cfop, valor, municipio, uf)
         )
     """)
+    # Nova chave inclui a base efetivamente enviada à API. A tabela legada é
+    # preservada para não eliminar o cache existente do usuário.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS api_cache_base (
+            ncm TEXT,
+            cfop TEXT,
+            base_calculo REAL,
+            municipio INTEGER,
+            uf TEXT,
+            cclass_trib TEXT,
+            v_ibs REAL,
+            v_cbs REAL,
+            status_api TEXT,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (ncm, cfop, base_calculo, municipio, uf)
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -1028,6 +2032,8 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
     lote_pendente = {}
 
     for idx, row in df.iterrows():
+        info_base = calcular_base_ibs_cbs(row)
+        base_calculo = info_base['base_calculo']
         cClassTrib, desc, status, cst, origem, val_tipi, imposto_atual, imposto_futuro, v_ibs, v_cbs = classificar_item(
             row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
         )
@@ -1036,10 +2042,21 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
         xml_cclass = row.get('XML_cClass', None)
         xml_vibs = row.get('XML_vIBS', 0.0)
         xml_vcbs = row.get('XML_vCBS', 0.0)
-        alerta = verificar_obrigatoriedade_ibs_cbs(dh_emi, xml_cclass, xml_vibs, xml_vcbs)
+        alerta = verificar_obrigatoriedade_ibs_cbs(
+            dh_emi, xml_cclass, xml_vibs, xml_vcbs,
+            row.get('CFOP'), cst, crt, contexto=row,
+        )
 
         split_retido, _ = calcular_split_payment(v_ibs, v_cbs, cst)
         recolher_destino = imposto_futuro - split_retido
+        decisao_calculo = avaliar_calculo_ibs_cbs(
+            row.get('CFOP'), cst, crt, contexto=row)
+        if decisao_calculo['calcula'] is True:
+            tratamento_calculo = 'CALCULAR IBS/CBS'
+        elif decisao_calculo['calcula'] is False:
+            tratamento_calculo = 'NÃO CALCULAR IBS/CBS'
+        else:
+            tratamento_calculo = 'REVISÃO FISCAL OBRIGATÓRIA'
 
         res_item = {
             'cClassTrib': cClassTrib, 'DescRegra': desc, 'Status': status, 'Novo CST': cst,
@@ -1047,7 +2064,16 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
             'Carga Atual': imposto_atual, 'Carga Projetada': imposto_futuro,
             'vIBS': v_ibs, 'vCBS': v_cbs,
             'Split Retido': split_retido, 'Recolher Destino': recolher_destino,
-            'Alerta Obrigatoriedade': alerta
+            'Alerta Obrigatoriedade': alerta,
+            'Tratamento IBS/CBS': tratamento_calculo,
+            'Requer Revisão Fiscal': decisao_calculo['requer_revisao'],
+            'Motivo Fiscal': decisao_calculo['motivo'],
+            'Base IBS/CBS Sistema': base_calculo,
+            'Base IBS/CBS XML': row.get('XML_vBC'),
+            'Adições à Base': info_base['total_adicoes'],
+            'Exclusões da Base': info_base['total_exclusoes'],
+            'Composição da Base': info_base['composicao'],
+            'Fundamento da Base': info_base['fundamento'],
         }
 
         if "1" in str(crt):
@@ -1055,15 +2081,37 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
             continue
 
         ncm = str(row['NCM']).replace('.', '').strip()
-        cfop = str(row.get('CFOP', '5102')).replace('.', '').strip()
-        valor = float(row.get('Valor', 0.0))
+        cfop = normalizar_cfop(row.get('CFOP')) or '5102'
+        valor = to_float(row.get('Valor', 0.0))
+
+        # Regras operacionais determinadas pelo CFOP não podem ser substituídas
+        # por uma classificação genérica retornada pelo cache/API.
+        if (
+                cfop in (CFOPS_NAO_ONEROSOS | CFOPS_OUTRAS_OPERACOES)
+                and decisao_calculo['calcula'] is not True):
+            res_item['Fonte Classificação'] = (
+                "Regra operacional condicionada"
+                if decisao_calculo['requer_revisao'] else
+                "Regra operacional comprovada"
+            )
+            resultados.append(res_item)
+            continue
 
         cursor.execute("""
             SELECT cclass_trib, v_ibs, v_cbs, status_api
-            FROM api_cache
-            WHERE ncm = ? AND cfop = ? AND valor = ? AND municipio = ? AND uf = ?
-        """, (ncm, cfop, valor, int(municipio), str(uf)))
+            FROM api_cache_base
+            WHERE ncm = ? AND cfop = ? AND base_calculo = ?
+              AND municipio = ? AND uf = ?
+        """, (ncm, cfop, base_calculo, int(municipio), str(uf)))
         cached = cursor.fetchone()
+        if cached is None and abs(base_calculo - valor) < 0.005:
+            cursor.execute("""
+                SELECT cclass_trib, v_ibs, v_cbs, status_api
+                FROM api_cache
+                WHERE ncm = ? AND cfop = ? AND valor = ?
+                  AND municipio = ? AND uf = ?
+            """, (ncm, cfop, valor, int(municipio), str(uf)))
+            cached = cursor.fetchone()
 
         if cached:
             cclass_cached, vibs_cached, vcbs_cached, status_cached = cached
@@ -1091,12 +2139,16 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
             resultados.append(res_item)
         else:
             resultados.append(res_item)
-            key = (ncm, cfop, valor)
+            key = (ncm, cfop, base_calculo)
             if key in lote_pendente:
                 lote_pendente[key].append(len(resultados) - 1)
             else:
                 lote_pendente[key] = [len(resultados) - 1]
-                itens_para_api.append({'ncm': ncm, 'cfop': cfop, 'valor': valor})
+                itens_para_api.append({
+                    'ncm': ncm,
+                    'cfop': cfop,
+                    'base_calculo': base_calculo,
+                })
 
     conn.close()
 
@@ -1116,8 +2168,8 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
 
             ncm_s = item_solicitado['ncm']
             cfop_s = item_solicitado['cfop']
-            val_s = item_solicitado['valor']
-            key = (ncm_s, cfop_s, val_s)
+            base_s = item_solicitado['base_calculo']
+            key = (ncm_s, cfop_s, base_s)
             orig_indices = lote_pendente[key]
 
             if res_api['cClassTrib_API'] and "Erro" not in res_api['Status_API']:
@@ -1165,9 +2217,15 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
                     })
 
                 cursor.execute("""
-                    INSERT OR REPLACE INTO api_cache (ncm, cfop, valor, municipio, uf, cclass_trib, v_ibs, v_cbs, status_api)
+                    INSERT OR REPLACE INTO api_cache_base (
+                        ncm, cfop, base_calculo, municipio, uf,
+                        cclass_trib, v_ibs, v_cbs, status_api
+                    )
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (ncm_s, cfop_s, val_s, int(municipio), str(uf), cclass, v_ibs, v_cbs, status_api))
+                """, (
+                    ncm_s, cfop_s, base_s, int(municipio), str(uf),
+                    cclass, v_ibs, v_cbs, status_api,
+                ))
         conn.commit()
         conn.close()
 

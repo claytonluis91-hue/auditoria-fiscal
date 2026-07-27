@@ -25,6 +25,30 @@ Use variáveis de ambiente `RTC_CLIENT_ID` e `RTC_CLIENT_SECRET` ou configure as
 
 A aplicação envia credenciais apenas para o domínio oficial `consumo.tributos.gov.br`.
 
+## Operações não onerosas e bens do ativo
+
+O CFOP, isoladamente, não comprova a não incidência de IBS/CBS. Para amostras,
+bonificações, doações, transferências e remessas, o sistema pode retornar
+**Revisão Fiscal Obrigatória** quando o XML não contiver elementos suficientes.
+Esses itens não são contabilizados como corretos no relatório.
+
+Quando os dados estiverem disponíveis em uma importação estruturada, o motor
+reconhece os seguintes campos contextuais:
+
+- `AmostraAtendeRequisitos`, `CreditoAnterior` e `CancelaCredito`;
+- `BonificacaoMesmoDocumento`, `BonificacaoEventoPosterior` e
+  `TributacaoPorUnidade`;
+- `DocumentoSomenteICMS`, `Contraprestacao` e `TransfereTitularidade`;
+- `MesmaTitularidade` ou os campos `CNPJ Emitente` e `CNPJ Destinatario`;
+- `BemCapitalArt109`, para aplicação específica do `cClassTrib 550018`.
+
+Aquisições normais de ativo não utilizam CIAP em 1/48 para IBS/CBS. O sistema
+mantém a classificação regular e sinaliza o crédito integral sujeito às regras
+gerais; `550018` é reservado aos bens de capital elegíveis ao art. 109.
+
+Na validação dos valores, diferenças arredondadas a partir de R$ 0,01 são
+tratadas como divergência e aparecem em colunas próprias no relatório.
+
 ## Testes
 
 Execute:
