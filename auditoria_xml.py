@@ -199,6 +199,26 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         alertas, avisos = conferir_vinculo(cfop, ncm, row.get("XML_CST_RTC"), codigo, dia,
                                            row.get("Modelo DF-e"), tipi, row.get("tpNF"))
         alertas.extend(rtc_validacao.conferir_item(row))
+        if row.get("Requer Revisão Fiscal"):
+            avisos.append(row["Motivo Fiscal"])
+        decisao = row.get("Decisão de cálculo")
+        calcula = None if pd.isna(decisao) else bool(decisao)
+        if row.get("XML_gIBSCBSMono") or row.get("XML_gRedBC") or not dia or dia.year < 2026:
+            calcula = None
+        if row.get("CRT XML") == "1" and row.get("Regime IBS/CBS") == "CRT 1":
+            calcula = None
+        if not row.get("XML_grupo_IBSCBS") or not codigo:
+            calcula = None
+        base = motor.validar_base_ibs_cbs(row.get("XML_vBC_RTC"), row["Base IBS/CBS Sistema"], calcula)
+        if calcula is None:
+            avisos.append("Base sem comparação conclusiva")
+        elif not base["correto"]:
+            alertas.append("Base de cálculo · " + base["status_base"])
+        if calcula is False:
+            valores = motor.validar_valores_ibs_cbs(cfop, row.get("Novo CST"), row.get("XML_vIBS"),
+                                                     row.get("XML_vCBS"), 0, 0, contexto=row)
+            if not valores["correto"]:
+                alertas.append(valores["status_valor"])
         if pd.isna(row.get("Carga Projetada")):
             avisos.append(row["Critério local"])
         for campo in ("Alertas RTC do DF-e", "Detalhe XSD"):
@@ -245,7 +265,7 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         codigo_consultado = row.get("cClassTrib enviado ao RTC")
         calculado = fonte.startswith("API Primária")
         comparavel = (
-            calculado and codigo and codigo == codigo_consultado
+            calcula is True and calculado and codigo and codigo == codigo_consultado
             and row.get("Origem da base consultada") == "vBC declarada no XML"
         )
         if calculado and codigo_consultado != row.get("cClassTrib"):
@@ -255,7 +275,7 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
             if row.get("XML_gIBSCBSMono"):
                 break
             esperado = row.get(f"v{tributo}") if comparavel else None
-            status, _ = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.01"))
+            status, _ = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.00"))
             if status == "Divergente":
                 alertas.append(f"{tributo} difere do retorno RTC")
 
@@ -285,7 +305,7 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         }
         for tributo in ("IBS", "CBS"):
             esperado = row.get(f"v{tributo}") if comparavel and not row.get("XML_gIBSCBSMono") else None
-            _, diferenca = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.01"))
+            _, diferenca = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.00"))
             item[f"{tributo} esperado (RTC)"] = esperado
             item[f"Diferença {tributo}"] = diferenca
         comparado = (
@@ -295,6 +315,11 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         if not comparado:
             avisos.append("Sem cálculo comparável")
         item.update({
+            "Status Base": base["status_base"], "Diferença Base": base["diferenca_base"],
+            "Recomendação / Esperado": " | ".join(dict.fromkeys(alertas + avisos + [base["recomendacao"]])),
+            **{k: row.get(k) for k in ("Base IBS/CBS XML", "Base IBS/CBS Sistema", "Adições à Base",
+                "Exclusões da Base", "Composição da Base", "Fundamento da Base", "Tratamento IBS/CBS",
+                "Requer Revisão Fiscal", "Motivo Fiscal", "Hipótese para revisão")},
             "Arquivo": row.get("Arquivo XML"), "Fluxo": row.get("Tipo"), "Emitente": row.get("Emitente"),
             "CNPJ/CPF emitente": row.get("CNPJ/CPF emitente"),
             "Descrição CFOP": referencia()["cfop"].get(cfop, {}).get("titulo"),

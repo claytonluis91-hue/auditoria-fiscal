@@ -33,6 +33,10 @@ Todos os documentos gerados são **simulações sem valor fiscal**. O aplicativo
 
 ## Execução local
 
+No Windows, abra `iniciar.bat`. O lançador usa o uv quando disponível e recorre ao ambiente virtual local nos demais casos. Ele executa os testes antes de abrir o servidor. Para testar sem iniciar a interface, use `iniciar.bat --test-only`. A porta padrão é 8501 e pode ser definida por `CCLASS_PORT`. Defina `CCLASS_NO_PAUSE=1` para evitar pausas.
+
+Para iniciar manualmente:
+
 1. Crie e ative um ambiente virtual.
 2. Instale as dependências com `pip install -r requirements.txt`.
 3. Execute `streamlit run app.py`.
@@ -57,6 +61,30 @@ A consulta de IPI usa a base fixa de 10.516 códigos da TIPI em `tipi.csv`. O ar
 - **Simples híbrido.** Nos parâmetros fiscais, informe o CNPJ do emitente sem pontuação, o ano e o semestre e confirme a opção com base no comprovante. A aplicação abrange as saídas do CRT 1 com chave correspondente. Compras e outros emitentes exigem análise própria. O sistema não calcula o DAS.
 - **Validador.** A conferência do IS usa a base e a taxa percentual declaradas e soma a parcela específica quando informada. Verifique separadamente a incidência, a base legal e as unidades.
 - **Split payment.** Em Simulador DF-e & Apuração → Apuração Assistida, importe os XMLs e baixe o modelo CSV. Use UTF-8, chave de 44 caracteres como texto, ambiente 1 ou 2, referência única por nota, data AAAA-MM-DD e valores com até duas casas decimais. O lote é aplicado integralmente ou recusado. A conciliação afeta apenas o simulador e requer conferência dos comprovantes. O arquivo não autentica pagamentos.
+
+## Operações não onerosas e bens do ativo
+
+O CFOP, isoladamente, não comprova a não incidência de IBS/CBS. Para amostras,
+bonificações, doações, transferências e remessas, o sistema pode retornar
+**Revisão Fiscal Obrigatória** quando o XML não contiver elementos suficientes.
+Esses itens não são contabilizados como corretos no relatório.
+
+Quando os dados estiverem disponíveis em uma importação estruturada, o motor
+reconhece os seguintes campos contextuais:
+
+- `AmostraAtendeRequisitos`, `CreditoAnterior` e `CancelaCredito`;
+- `BonificacaoMesmoDocumento`, `BonificacaoEventoPosterior` e
+  `TributacaoPorUnidade`;
+- `DocumentoSomenteICMS`, `Contraprestacao` e `TransfereTitularidade`;
+- `MesmaTitularidade` ou os campos `CNPJ Emitente` e `CNPJ Destinatario`;
+- `BemCapitalArt109`, para aplicação específica do `cClassTrib 550018`.
+
+Aquisições normais de ativo não utilizam CIAP em 1/48 para IBS/CBS. O sistema
+mantém a classificação regular e sinaliza o crédito integral sujeito às regras
+gerais. O código `550018` é reservado aos bens de capital elegíveis ao art. 109.
+
+Na validação dos valores, diferenças arredondadas a partir de R$ 0,01 são
+tratadas como divergência e aparecem em colunas próprias no relatório.
 
 ## Testes
 

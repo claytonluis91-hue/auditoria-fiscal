@@ -233,23 +233,23 @@ def processar_arquivos_com_barra(arquivos, tipo, is_zip=False, *, pacote_schema=
 
 def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL, versao_api=None, aliquotas_nominais=None):
     if df.empty: return df
-    
+
     if "NCM" not in df.columns:
         import logging
         logging.error("Erro: A coluna 'NCM' não está presente no DataFrame.")
         st.error("❌ O arquivo não possui a coluna obrigatória 'NCM'. A auditoria foi cancelada.")
         return df
-        
+
     crt_code = "1" if str(crt).startswith(("1", "CRT=1", "Simples Híbrido")) else "3"
     opcoes = dict(personalizado=cenario == "Cenário personalizado", semestre_hibrido=semestre_hibrido)
-    
+
     with st.spinner("Analisando os itens fiscais..."):
         try:
             res_df = motor.classificar_itens_lote(
                 df, mapa_lei, df_regras_json, df_tipi, a_ibs, a_cbs, crt_code, int(municipio_rtc), str(uf_rtc),
                 url_api, versao_api, aliquotas_nominais, **opcoes
             )
-            
+
             # Verify if any API errors or warnings occurred during simulation
             if url_api and 'Fonte Classificação' in res_df.columns:
                 offline_count = (res_df['Fonte Classificação'] == "Offline (JSON Local)").sum()
@@ -258,14 +258,14 @@ def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL, ver
                     msg = f"{offline_count} item(ns) ficaram com estimativas locais. Consulte a situação da consulta no relatório por item."
                     logging.warning(msg)
                     st.warning(msg)
-                    
+
             return res_df
-            
+
         except (requests.exceptions.RequestException, sqlite3.Error, ValueError, TypeError, KeyError) as exc:
             import logging
             logging.warning("Falha durante execução de classificar_itens_lote: %s", exc)
             st.error(f"❌ Erro na consulta da API RTC em lote: {str(exc)}")
-            
+
             st.warning("Consulta indisponível. A estimativa local respeita as vigências cadastradas.")
             return motor.classificar_itens_lote(
                 df, mapa_lei, df_regras_json, df_tipi, a_ibs, a_cbs, crt_code, int(municipio_rtc),
@@ -328,11 +328,13 @@ def editar_aliquotas_nominais_rtc():
 def preparar_exibicao(df):
     cols_ordenadas = [
         'Chave NFe', 'Item do DF-e', 'CNPJ/CPF emitente', 'Cód. Produto', 'Descrição Produto', 'NCM', 'CFOP', 'dhEmi', 'Alerta Obrigatoriedade',
-        'Novo CST', 'cClassTrib', 'DescRegra', 'Fonte Classificação', 'Status', 
-        'Valor', 'vICMS', 'vPIS', 'vCOFINS', 'Carga Atual', 
+        'Novo CST', 'cClassTrib', 'DescRegra', 'Fonte Classificação', 'Status',
+        'Valor', 'vICMS', 'vPIS', 'vCOFINS', 'Carga Atual',
         'vIBS', 'vCBS', 'Carga Projetada', 'Split simulado', 'Saldo após split simulado', 'Validação TIPI',
         'Data usada no cálculo RTC', 'Município usado no cálculo RTC', 'Origem do município consultado',
         'Situação da consulta RTC', 'Condições legais a conferir', *CAMPOS_ALIQUOTAS_RTC,
+        'Tratamento IBS/CBS', 'Motivo Fiscal', 'Hipótese para revisão', 'Base IBS/CBS XML',
+        'Base IBS/CBS Sistema', 'Adições à Base', 'Exclusões da Base', 'Composição da Base',
     ]
     if df.empty: return df
     cols_existentes = [c for c in cols_ordenadas if c in df.columns or c == 'Descrição Produto']
@@ -392,11 +394,11 @@ def exibir_dataframe_paginado(df, key, page_size_default=50, **kwargs):
             f"Exibindo {inicio + 1}–{fim} de {len(df)} registros "
             f"(página {pagina} de {total_paginas})."
         )
-    
+
     # Aplica formatação de badges se houver colunas de status
     cols_status = [c for c in df.columns if 'Status' in c or 'Validação' in c or 'Alerta' in c]
     df_page = df.iloc[inicio:fim]
-    
+
     if cols_status:
         def color_status(val):
             if not isinstance(val, str): return ""
@@ -410,7 +412,7 @@ def exibir_dataframe_paginado(df, key, page_size_default=50, **kwargs):
             if 'ZERO' in v or 'IMUNE' in v or 'NÃO INCIDÊNCIA' in v or 'SIMPLES' in v:
                 return 'background-color: #EBF5FB; color: #2874A6; font-weight: bold; text-align: center;'
             return ""
-        
+
         st.dataframe(df_page.style.map(color_status, subset=cols_status), width='stretch', **kwargs)
     else:
         st.dataframe(df_page, width='stretch', **kwargs)
@@ -451,11 +453,11 @@ with st.sidebar:
             modo_app = st.selectbox("Abrir", ["Bases e preferências", "🧾 Emissão de NF-e", "🧮 Simulador DF-e & Apuração"])
     st.divider()
     cenario = "Referência de teste 2026"
-    uploaded_tipi = None 
-    
+    uploaded_tipi = None
+
     if st.session_state.empresa_nome != "Nenhuma Empresa" and modo_app == "📊 Auditoria & Reforma":
         st.success(f"🏢 {st.session_state.empresa_nome}")
-        
+
     semestre_hibrido = None
     regime_tributario = "CRT=3 (Regime Normal)"
     aliq_ibs, aliq_cbs = 0.1, 0.9
@@ -864,7 +866,7 @@ elif modo_app == "📊 Auditoria & Reforma":
             else:
                 exibir_dataframe_paginado(ranking, "ranking")
         elif painel == "Relatórios":
-            formato = st.selectbox("Arquivo", ["Auditoria completa · Excel", "Resumo executivo · PDF", "Saneamento de cadastro · Excel"])
+            formato = st.selectbox("Arquivo", ["Auditoria completa · Excel", "Validação por status · Excel", "Resumo executivo · PDF", "Saneamento de cadastro · Excel"])
             if st.button("Gerar relatório", type="primary"):
                 if formato.startswith("Auditoria"):
                     abas = {"Validação": revisao, "Saídas": preparar_exibicao(df_final_v), "Entradas": preparar_exibicao(df_final_c),
@@ -877,6 +879,16 @@ elif modo_app == "📊 Auditoria & Reforma":
                     if not revisao.empty:
                         abas["Fornecedores"] = auditoria.fornecedores(revisao)
                     st.download_button("Baixar Excel", auditoria.planilha(abas), "Nascel_Auditoria.xlsx")
+                elif formato.startswith("Validação"):
+                    if revisao.empty:
+                        st.info("Importe XMLs ativos para gerar a validação por status.")
+                    else:
+                        excel = utils.gerar_excel_validacao_xml(
+                            revisao[revisao["Resultado"].eq("Divergência")],
+                            revisao[revisao["Resultado"].eq("Conferido")],
+                            revisao[revisao["Resultado"].eq("Atenção")],
+                        )
+                        st.download_button("Baixar validação", excel, "Nascel_Validacao.xlsx")
                 elif not tem_dados:
                     st.info("Não há itens ativos para este relatório.")
                 elif formato.startswith("Resumo"):
@@ -915,26 +927,26 @@ elif modo_app == "🔍 Consultor de Classificação":
                 row_simulada = {'NCM': ncm_limpo, 'CFOP': cfop_input if cfop_input else '5102', 'Valor': 100.00, 'vICMS': 0, 'vPIS': 0, 'vCOFINS': 0}
                 resultado = motor.classificar_item(row_simulada, mapa_lei, df_regras_json, df_tipi, aliq_ibs/100, aliq_cbs/100)
                 cClass, desc_regra, status, novo_cst, origem_legal = resultado[0], resultado[1], resultado[2], resultado[3], resultado[4]
-                
+
                 st.markdown("---")
                 st.markdown(f"### Resultado para NCM **{ncm_input}**")
                 k1, k2 = st.columns(2)
                 k1.metric("Novo CST", novo_cst)
                 k2.metric("cClassTrib", cClass)
-                
+
                 st.markdown("**Status Tributário:**")
                 if "ZERO" in status or "REDUZIDA" in status or "IMUNE" in status: st.success(f"✅ {status}")
                 elif "ALERTA" in status: st.error(f"🚨 {status}")
                 else: st.info(f"ℹ️ {status}")
-                
+
                 with st.expander("📋 Detalhes do Produto e Regra Legal", expanded=True):
                     st.markdown(f"**Descrição TIPI:** {desc_tipi}")
                     st.markdown(f"**Regra Aplicada:** {desc_regra}")
                     st.caption(f"Fonte da Regra: {origem_legal}")
-                    
+
                     link_cosmos = f"https://cosmos.bluesoft.com.br/ncms/{ncm_limpo}"
                     link_lei = f"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#:~:text={ncm_formatado_pontos}"
-                    
+
                     st.markdown(f"📦 [**Ver Produto no Cosmos (Tira-Teima)**]({link_cosmos})")
                     st.markdown(f"⚖️ [**Ver na Lei da Reforma (LC 214)**]({link_lei})")
                 consulta_2027.consultar_item(ncm_limpo)
@@ -946,14 +958,14 @@ elif modo_app == "🔍 Consultor de Classificação":
         with c_down:
             st.download_button(label="📥 Baixar Planilha Modelo", data=gerar_modelo_excel(), file_name="Modelo_Classificacao_NCM.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         uploaded_lote = st.file_uploader("Selecione sua planilha preenchida", type=['xlsx', 'csv'])
-        
+
         if uploaded_lote:
             try:
                 if uploaded_lote.name.endswith('.csv'): df_lote = pd.read_csv(uploaded_lote, sep=';', dtype=str)
                 else: df_lote = pd.read_excel(uploaded_lote, dtype=str)
                 col_ncm = next((c for c in df_lote.columns if 'ncm' in c.lower()), None)
                 col_cfop = next((c for c in df_lote.columns if 'cfop' in c.lower()), None)
-                
+
                 if col_ncm:
                     st.success(f"Processando {len(df_lote)} linhas...")
                     resultados_lote = []
@@ -966,22 +978,22 @@ elif modo_app == "🔍 Consultor de Classificação":
                         cfop_val = str(row[col_cfop]) if col_cfop and pd.notna(row[col_cfop]) else "5102"
                         ncm_limpo = ncm_val.replace('.', '').strip()
                         ncm_formatado_pontos = formatar_ncm_pontos(ncm_limpo)
-                        row_sim = {'NCM': ncm_val, 'CFOP': cfop_val, 'Valor': 100.0, 'vICMS':0, 'vPIS':0, 'vCOFINS':0}
+                        row_sim = {**row.dropna().to_dict(), 'NCM': ncm_val, 'CFOP': cfop_val, 'Valor': 100.0, 'vICMS':0, 'vPIS':0, 'vCOFINS':0}
                         res = motor.classificar_item(row_sim, mapa_lei, df_regras_json, df_tipi, aliq_ibs/100, aliq_cbs/100)
                         desc_tipi = buscar_descricao_tipi(ncm_val, df_tipi)
-                        
+
                         link_lei = f"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#:~:text={ncm_formatado_pontos}"
                         formula_excel = f'=HYPERLINK("{link_lei}", "📜 Base Legal")'
                         link_cosmos = f"https://cosmos.bluesoft.com.br/ncms/{ncm_limpo}"
-                        
+
                         resultados_lote.append({
                             'NCM Original': ncm_val, 'CFOP': cfop_val, 'Descrição TIPI': desc_tipi,
                             'Novo CST': res[3], 'cClassTrib': res[0], 'Regra Aplicada': res[1],
                             'Status Tributário': res[2],
                             'CBS padrão 2027 (%)': float(consulta_2027.CBS_PADRAO),
                             'IPI 2027 (preliminar)': resumo_ipi.get(ncm_limpo, "NCM não localizada"),
-                            'Link Conferência (Web)': link_cosmos, 
-                            'Base Legal (Clique Aqui)': formula_excel 
+                            'Link Conferência (Web)': link_cosmos,
+                            'Base Legal (Clique Aqui)': formula_excel
                         })
                         if idx % 10 == 0: prog_bar.progress((idx + 1) / total)
                     prog_bar.empty()
