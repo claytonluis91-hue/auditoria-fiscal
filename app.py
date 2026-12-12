@@ -1,27 +1,31 @@
 import streamlit as st
 import pandas as pd
 import xml.etree.ElementTree as ET
+from defusedxml.common import DefusedXmlException
 import io
 import math
+from datetime import date
 import motor
+import rtc_validacao
+import consulta_2027
+import auditoria_xml as auditoria
+from calendario_rtc import exibir_calendario
+from decimal import Decimal
+import nota_fiscal
+import simulador_ui
 import relatorio
 import utils
 import requests
 import sqlite3
+import zipfile
 
 # --- CONFIGURAÇÃO DA PÁGINA ---
 st.set_page_config(
-    page_title="cClass Auditor AI",
+    page_title="Nascel | Auditoria Fiscal",
     page_icon="⚖️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
-
-# Botão na barra lateral para voltar ao Portal
-with st.sidebar:
-    st.markdown("---")
-    st.link_button("🏠 Voltar ao Portal Principal", "https://auditoria-fiscal.streamlit.app/")
-    st.markdown("---")
 
 # --- ESTADO ---
 def init_df(key, columns=None):
@@ -37,6 +41,22 @@ init_df('xml_compras_df', cols_padrao)
 init_df('sped_vendas_df', cols_padrao)
 init_df('sped_compras_df', cols_padrao)
 init_df('df_validador', cols_padrao)
+init_df('itens_nota')
+
+def criar_itens_nota_padrao():
+    return pd.DataFrame([{
+        "Descrição": "Produto de demonstração",
+        "NCM": "00000000",
+        "CFOP": "5102",
+        "Qtd.": 1.0,
+        "Un.": "UN",
+        "Valor unitário": 1000.0,
+        "IBS (%)": 0.1,
+        "CBS (%)": float(consulta_2027.CBS_PADRAO) if date.today().year == 2027 else 0.9,
+    }])
+
+if st.session_state.itens_nota.empty:
+    st.session_state.itens_nota = criar_itens_nota_padrao()
 
 if 'empresa_nome' not in st.session_state: st.session_state.empresa_nome = "Nenhuma Empresa"
 if 'uploader_key' not in st.session_state: st.session_state.uploader_key = 0
@@ -46,74 +66,51 @@ def reset_all():
         st.session_state[key] = pd.DataFrame(columns=cols_padrao)
     for key in (
         'last_xml_vendas', 'last_xml_compras', 'last_sped_m1',
-        'last_validador_upload', 'last_rtc_upload', 'rtc_lista_bruta',
-        'erros_processamento'
+        'tipi_ativa', 'last_validador_upload', 'erros_processamento', 'editor_itens_nota',
+        'rtc_aliquotas_aplicadas', 'rtc_aliquotas_editor_versao'
     ):
         st.session_state.pop(key, None)
+    st.session_state.itens_nota = criar_itens_nota_padrao()
     st.session_state.empresa_nome = "Nenhuma Empresa"
     st.session_state.uploader_key += 1
+    for chave in list(st.session_state.keys()):
+        if chave.startswith(("xml_v_", "xml_c_", "sped_v_", "sped_c_", "erros_", "eventos_", "aberta_", "revisao")):
+            st.session_state.pop(chave, None)
 
 # --- CSS ---
 st.markdown("""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    
-    /* Global Background */
-    .stApp { background-color: #F8F9FA; }
-    html, body, [class*="css"] { font-family: 'Inter', sans-serif; color: #2C3E50; }
-    
-    /* Sidebar */
-    section[data-testid="stSidebar"] { 
-        background-color: #FFFFFF !important; 
-        border-right: 1px solid #E0E0E0; 
-    }
-    
-    /* Header Gradient & Animation */
-    @keyframes pulseGlow {
-        0% { box-shadow: 0 4px 15px rgba(230, 126, 34, 0.2); }
-        50% { box-shadow: 0 4px 25px rgba(230, 126, 34, 0.4); }
-        100% { box-shadow: 0 4px 15px rgba(230, 126, 34, 0.2); }
-    }
-    .header-container { 
-        background: linear-gradient(135deg, #E67E22 0%, #D35400 100%); 
-        padding: 25px; 
-        border-radius: 16px; 
-        margin-bottom: 25px; 
-        color: white;
-        animation: pulseGlow 4s infinite;
-    }
-    .main-header { font-size: 2.2rem; font-weight: 800; color: #FFFFFF; margin: 0; letter-spacing: -1px; }
-    .sub-header { font-size: 1rem; color: #FDEBD0; margin-top: 5px; opacity: 0.9; }
-    
-    /* Metrics / Cards - Glassmorphism & Animations */
+    :root { --ink: #373230; --muted: #746a69; --line: #e8e4df; --blue: #746a69; --teal: #9a5004; --amber: #fca422; }
+    .stApp { background: linear-gradient(180deg, #f8f7f5 0, #ffffff 340px); }
+    html, body, [class*="css"] { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); }
+    .block-container { max-width: 1480px; padding-top: 2rem; padding-bottom: 4rem; }
+    section[data-testid="stSidebar"] { background: #373230 !important; border-right: 0; }
+    section[data-testid="stSidebar"] * { color: #fffaf5; }
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    section[data-testid="stSidebar"] input { background: #514a47; border-color: #746a69; }
+    .sidebar-brand { padding: 8px 4px 18px; }
+    .sidebar-brand .brand-mark { display: inline-grid; place-items: center; padding: 6px 14px; letter-spacing: .13em; border-radius: 12px; background: #fca422; color: #373230; font-weight: 900; }
+    .sidebar-brand strong { display: block; margin-top: 12px; font-size: 1.1rem; }
+    .sidebar-brand span { color: #e8e4df; font-size: .82rem; }
+    .header-container { border-left: 7px solid #fca422; background: linear-gradient(115deg, #373230 0%, #574f4c 58%, #746a69 100%); padding: 30px 34px; border-radius: 22px; margin-bottom: 28px; color: white; box-shadow: 0 18px 45px rgba(20, 51, 87, .14); }
+    .main-header { font-size: clamp(1.8rem, 3vw, 2.65rem); font-weight: 780; color: #fff; margin: 0; letter-spacing: -.04em; }
+    .sub-header { font-size: 1rem; color: #fff5e6; margin-top: 7px; }
     @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
+        from { opacity: 0; transform: translateY(8px); }
         to   { opacity: 1; transform: translateY(0); }
     }
-    div[data-testid="stMetric"] { 
-        background: rgba(255, 255, 255, 0.8) !important;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255,255,255,0.4);
-        border-radius: 16px; 
-        padding: 15px; 
-        box-shadow: 0 8px 32px rgba(0,0,0,0.05); 
-        border-top: 4px solid #E67E22;
-        animation: fadeInUp 0.5s ease-out backwards;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    div[data-testid="stMetric"]:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 40px rgba(0,0,0,0.1);
-    }
-
-    /* Badges */
+    div[data-testid="stMetric"] { background: #fff !important; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(20, 45, 75, .06); animation: fadeInUp .35s ease-out backwards; }
+    div[data-testid="stMetric"] label { color: var(--muted) !important; }
+    div[data-testid="stMetricValue"] { color: var(--ink); }
+    div[data-testid="stFileUploader"] { padding-top: 0; }
+    div.stButton > button[kind="primary"], div.stDownloadButton > button[kind="primary"] { background: #fca422; color: #373230; border-color: #fca422; border-radius: 10px; }
+    button[kind="primary"] p {color:#373230 !important; font-weight:650;}
+    .stApp [data-testid="stSidebar"] button[kind="secondary"] {background:#514a47; border-color:#746a69;}
+    .stApp [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {background:#514a47;}
+    .stApp [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {background:#373230;}
+    .stApp [data-testid="stMetric"] {border-top:3px solid #fca422;}
     .badge {
-        padding: 4px 8px;
-        border-radius: 12px;
-        font-size: 0.85em;
-        font-weight: 600;
-        display: inline-block;
+        padding: 4px 8px; border-radius: 12px; font-size: .85em; font-weight: 600; display: inline-block;
     }
     .badge-verde { background: #E8F8F5; color: #27AE60; border: 1px solid #A3E4D7; }
     .badge-amarelo { background: #FEF9E7; color: #F39C12; border: 1px solid #F9E79F; }
@@ -121,8 +118,45 @@ st.markdown("""
     .badge-azul { background: #EBF5FB; color: #2980B9; border: 1px solid #AED6F1; }
     .badge-cinza { background: #F2F3F4; color: #7F8C8D; border: 1px solid #D5D8DC; }
 
-    .file-success { background-color: #D5F5E3; color: #196F3D; padding: 10px; border-radius: 5px; border: 1px solid #ABEBC6; margin-top: 5px; margin-bottom: 10px; font-weight: 600; text-align: center; }
-    div[data-testid="stFileUploader"] { padding-top: 0px; }
+    .file-success { background: #e8f8f5; color: #176b5c; padding: 10px; border-radius: 10px; border: 1px solid #b8e3da; margin: 5px 0 10px; font-weight: 600; text-align: center; }
+    .nfe-paper { position: relative; overflow: hidden; background: #fff; border: 1px solid #cfd9e4; border-radius: 18px; box-shadow: 0 18px 45px rgba(25, 50, 80, .1); color: #373230; }
+    .nfe-ribbon { padding: 9px 24px; background: #fff4d8; color: #8a5a00; border-bottom: 1px solid #f4dda4; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-align: center; }
+    .nfe-top { display: flex; justify-content: space-between; gap: 24px; padding: 28px 30px; border-bottom: 1px solid #e8e4df; }
+    .nfe-top h2 { margin: 3px 0 0; color: #373230; font-size: 2.7rem; letter-spacing: -.06em; }
+    .nfe-top p { margin: 4px 0 0; color: #637184; }
+    .eyebrow, .party-card span, .nfe-number span { color: #6c7888; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .nfe-number { display: grid; grid-template-columns: auto auto; gap: 3px 18px; min-width: 220px; padding: 14px 18px; background: #f5f8fb; border-radius: 12px; }
+    .nfe-number strong { text-align: right; font-size: .88rem; }
+    .party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e8e4df; border-bottom: 1px solid #e8e4df; }
+    .party-card { background: #fff; padding: 20px 30px; }
+    .party-card strong { display: block; margin-top: 6px; }
+    .party-card p { margin: 3px 0 0; color: #637184; font-size: .82rem; }
+    .nfe-table-wrap { overflow-x: auto; }
+    .nfe-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .nfe-table th { padding: 12px 10px; background: #f5f8fb; color: #596779; text-align: left; text-transform: uppercase; font-size: .64rem; letter-spacing: .06em; }
+    .nfe-table td { padding: 15px 10px; border-top: 1px solid #edf1f5; vertical-align: middle; white-space: nowrap; }
+    .nfe-table td:nth-child(2) { min-width: 220px; white-space: normal; }
+    .nfe-table small { display: block; color: #758294; margin-top: 3px; }
+    .ibs-head { color: #8a4907 !important; background: #fff2db !important; }
+    .cbs-head { color: #1d58a6 !important; background: #edf4ff !important; }
+    .tax-chip { display: inline-block; padding: 6px 8px; border-radius: 8px; font-weight: 750; }
+    .tax-ibs { color: #8a4907; background: #fff2db; }
+    .tax-cbs { color: #1d58a6; background: #edf4ff; }
+    .nfe-summary { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, .8fr); gap: 28px; padding: 24px 30px; background: #f8fafc; border-top: 1px solid #e8e4df; }
+    .explain-box { align-self: center; padding: 16px; color: #405065; background: #fff; border-left: 4px solid #f2b84b; border-radius: 8px; }
+    .explain-box p { margin: 5px 0 0; font-size: .82rem; line-height: 1.5; }
+    .totals-box > div { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; }
+    .ibs-total { color: #8a4907; }
+    .cbs-total { color: #1c5db2; }
+    .grand-total { margin-top: 8px; padding-top: 13px !important; border-top: 2px solid #373230; font-size: 1.1rem; }
+    .nfe-footer { padding: 11px 30px; background: #373230; color: #faf8f6; text-align: center; font-size: .72rem; }
+    @media (max-width: 760px) {
+        .block-container { padding-top: 1rem; }
+        .header-container { padding: 24px; border-radius: 16px; }
+        .nfe-top, .nfe-summary { grid-template-columns: 1fr; display: grid; }
+        .party-grid { grid-template-columns: 1fr; }
+        .nfe-number { min-width: 0; }
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -167,7 +201,7 @@ converter_df_para_excel   = utils.converter_df_para_excel
 
 ns = {'ns': 'http://www.portalfiscal.inf.br/nfe'}
 
-def processar_arquivos_com_barra(arquivos, tipo, is_zip=False):
+def processar_arquivos_com_barra(arquivos, tipo, is_zip=False, *, pacote_schema=None):
     lista = []
     erros = []
     total = len(arquivos)
@@ -177,13 +211,13 @@ def processar_arquivos_com_barra(arquivos, tipo, is_zip=False):
         nome = arquivo.name.lower()
         try:
             if nome.endswith('.zip'):
-                lista.extend(motor.processar_zip_xml(arquivo, ns, tipo, erros))
+                lista.extend(motor.processar_zip_xml(arquivo, ns, tipo, erros, pacote_schema=pacote_schema))
             else:
-                tree = ET.parse(arquivo)
+                tree = motor.parse_xml_seguro(arquivo, forbid_dtd=True)
                 if tipo == 'SAIDA' and st.session_state.empresa_nome == "Nenhuma Empresa":
                     st.session_state.empresa_nome = motor.extrair_nome_empresa_xml(tree, ns)
-                lista.extend(motor.processar_xml_detalhado(tree, ns, tipo))
-        except (ET.ParseError, AttributeError, TypeError, ValueError, OSError) as exc:
+                lista.extend(motor.processar_xml_detalhado(tree, ns, tipo, pacote_schema=pacote_schema))
+        except (ET.ParseError, DefusedXmlException, AttributeError, TypeError, ValueError, OSError) as exc:
             erros.append(f"{arquivo.name}: {exc}")
         barra.progress((i + 1) / total, text=f"⏳ Processando {i + 1} de {total}...")
 
@@ -197,7 +231,7 @@ def processar_arquivos_com_barra(arquivos, tipo, is_zip=False):
         st.toast(f"✅ Processamento concluído: {len(lista)} itens.", icon="🚀")
     return lista
 
-def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL):
+def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL, versao_api=None, aliquotas_nominais=None):
     if df.empty: return df
     
     if "NCM" not in df.columns:
@@ -206,20 +240,22 @@ def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL):
         st.error("❌ O arquivo não possui a coluna obrigatória 'NCM'. A auditoria foi cancelada.")
         return df
         
-    crt_code = "1" if "1" in str(crt) else "3"
+    crt_code = "1" if str(crt).startswith(("1", "CRT=1", "Simples Híbrido")) else "3"
+    opcoes = dict(personalizado=cenario == "Cenário personalizado", semestre_hibrido=semestre_hibrido)
     
-    with st.spinner("🤖 Analisando regras (API Primária + Offline Fallback)..."):
+    with st.spinner("Analisando os itens fiscais..."):
         try:
             res_df = motor.classificar_itens_lote(
-                df, mapa_lei, df_regras_json, df_tipi, a_ibs, a_cbs, crt_code, int(municipio_rtc), str(uf_rtc), url_api
+                df, mapa_lei, df_regras_json, df_tipi, a_ibs, a_cbs, crt_code, int(municipio_rtc), str(uf_rtc),
+                url_api, versao_api, aliquotas_nominais, **opcoes
             )
             
             # Verify if any API errors or warnings occurred during simulation
-            if crt_code == "3" and 'Fonte Classificação' in res_df.columns:
+            if url_api and 'Fonte Classificação' in res_df.columns:
                 offline_count = (res_df['Fonte Classificação'] == "Offline (JSON Local)").sum()
                 if offline_count > 0:
                     import logging
-                    msg = f"⚠️ {offline_count} item(ns) classificados via Offline Fallback (JSON Local). A API RTC da Receita Federal falhou ou não pôde ser consultada."
+                    msg = f"{offline_count} item(ns) ficaram com estimativas locais. Consulte a situação da consulta no relatório por item."
                     logging.warning(msg)
                     st.warning(msg)
                     
@@ -230,35 +266,73 @@ def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL):
             logging.warning("Falha durante execução de classificar_itens_lote: %s", exc)
             st.error(f"❌ Erro na consulta da API RTC em lote: {str(exc)}")
             
-            # Robust fallback: sequential offline classification
-            resultados = []
-            for i, row in df.iterrows():
-                cClassTrib, desc, status, cst, origem, val_tipi, imposto_atual, imposto_futuro, v_ibs, v_cbs = motor.classificar_item(
-                    row, mapa_lei, df_regras_json, df_tipi, a_ibs, a_cbs, crt
-                )
-                split_retido, _ = motor.calcular_split_payment(v_ibs, v_cbs, cst)
-                dh_emi = row.get('dhEmi', None)
-                xml_cclass = row.get('XML_cClass', None)
-                xml_vibs = row.get('XML_vIBS', 0.0)
-                xml_vcbs = row.get('XML_vCBS', 0.0)
-                alerta = motor.verificar_obrigatoriedade_ibs_cbs(dh_emi, xml_cclass, xml_vibs, xml_vcbs)
-                resultados.append({
-                    'cClassTrib': cClassTrib, 'DescRegra': desc, 'Status': status, 'Novo CST': cst, 
-                    'Origem Legal': origem, 'Fonte Classificação': "Offline (JSON Local)", 'Validação TIPI': val_tipi, 
-                    'Carga Atual': imposto_atual, 'Carga Projetada': imposto_futuro, 
-                    'vIBS': v_ibs, 'vCBS': v_cbs, 
-                    'Split Retido': split_retido, 'Recolher Destino': imposto_futuro - split_retido,
-                    'Alerta Obrigatoriedade': alerta
-                })
-            res_df = pd.DataFrame(resultados, index=df.index)
-            return pd.concat([df, res_df], axis=1)
+            st.warning("Consulta indisponível. A estimativa local respeita as vigências cadastradas.")
+            return motor.classificar_itens_lote(
+                df, mapa_lei, df_regras_json, df_tipi, a_ibs, a_cbs, crt_code, int(municipio_rtc),
+                str(uf_rtc), None, None, aliquotas_nominais, **opcoes
+            )
+
+
+CAMPOS_ALIQUOTAS_RTC = (
+    "Critério local", "Regime IBS/CBS", "CBS nominal (%)", "IBS estadual nominal (%)", "IBS municipal nominal (%)",
+    "Referência das alíquotas nominais", "Início da vigência das alíquotas", "Fim da vigência das alíquotas",
+)
+
+
+def editar_aliquotas_nominais_rtc():
+    aplicadas = st.session_state.get("rtc_aliquotas_aplicadas", ())
+    versao_editor = st.session_state.get("rtc_aliquotas_editor_versao", 0)
+    tipos = {
+        "municipio": "string", "inicio": "datetime64[ns]", "fim": "datetime64[ns]",
+        "cbs": "float64", "ibs_estadual": "float64", "ibs_municipal": "float64", "referencia": "string",
+    }
+    origem = pd.DataFrame([vars(regra) for regra in aplicadas], columns=list(tipos)).astype(tipos)
+    inicio_rtc = motor.INICIO_ALIQUOTAS_NOMINAIS_RTC
+    colunas = {
+        "municipio": st.column_config.TextColumn("Município (IBGE)", max_chars=7),
+        "inicio": st.column_config.DateColumn("Início", format="DD/MM/YYYY", min_value=inicio_rtc),
+        "fim": st.column_config.DateColumn("Fim", format="DD/MM/YYYY", min_value=inicio_rtc),
+        "cbs": st.column_config.NumberColumn("CBS (%)", min_value=0.0, max_value=100.0),
+        "ibs_estadual": st.column_config.NumberColumn("IBS estadual (%)", min_value=0.0, max_value=100.0),
+        "ibs_municipal": st.column_config.NumberColumn("IBS municipal (%)", min_value=0.0, max_value=100.0),
+        "referencia": st.column_config.TextColumn("Referência normativa"),
+    }
+    with st.expander("Alíquotas nominais do RTC a partir de 2027"):
+        st.caption("As vigências têm prioridade sobre o cenário personalizado. Informe a CBS aplicável e o ato de referência. Em 2027 e 2028, o IBS geral é de 0,05% estadual e 0,05% municipal (art. 344 da LC 214).")
+        with st.form("rtc_aliquotas_form"):
+            editadas = st.data_editor(
+                origem, num_rows="dynamic", hide_index=True, column_config=colunas,
+                key=f"rtc_aliquotas_editor_{versao_editor}", width="stretch",
+            )
+            aplicar = st.form_submit_button("Aplicar alíquotas")
+            st.caption("Atalho exclusivo para o regime geral de 2027. Confira o município, os benefícios e as exceções antes de aplicar.")
+            incluir_padrao = st.form_submit_button(
+                f"Adicionar e aplicar CBS 10,4% e IBS 0,1% em 2027 · IBGE {municipio_rtc}"
+            )
+        if aplicar or incluir_padrao:
+            linhas = editadas.dropna(how="all").astype(object)
+            linhas = linhas.where(pd.notna(linhas), None).to_dict("records")
+            if incluir_padrao:
+                linhas.append(consulta_2027.padrao_2027(municipio_rtc))
+            try:
+                st.session_state.rtc_aliquotas_aplicadas = motor.carregar_aliquotas_nominais_rtc(linhas)
+            except ValueError as erro:
+                st.warning(str(erro))
+            else:
+                st.session_state.rtc_aliquotas_editor_versao = versao_editor + 1
+                st.rerun()
+        st.caption(f"Vigências aplicadas nesta sessão: {len(aplicadas)}")
+    return aplicadas
+
 
 def preparar_exibicao(df):
     cols_ordenadas = [
-        'Cód. Produto', 'Descrição Produto', 'NCM', 'CFOP', 'dhEmi', 'Alerta Obrigatoriedade',
+        'Chave NFe', 'Item do DF-e', 'CNPJ/CPF emitente', 'Cód. Produto', 'Descrição Produto', 'NCM', 'CFOP', 'dhEmi', 'Alerta Obrigatoriedade',
         'Novo CST', 'cClassTrib', 'DescRegra', 'Fonte Classificação', 'Status', 
         'Valor', 'vICMS', 'vPIS', 'vCOFINS', 'Carga Atual', 
-        'vIBS', 'vCBS', 'Carga Projetada', 'Split Retido', 'Recolher Destino', 'Validação TIPI'
+        'vIBS', 'vCBS', 'Carga Projetada', 'Split simulado', 'Saldo após split simulado', 'Validação TIPI',
+        'Data usada no cálculo RTC', 'Município usado no cálculo RTC', 'Origem do município consultado',
+        'Situação da consulta RTC', 'Condições legais a conferir', *CAMPOS_ALIQUOTAS_RTC,
     ]
     if df.empty: return df
     cols_existentes = [c for c in cols_ordenadas if c in df.columns or c == 'Descrição Produto']
@@ -341,116 +415,242 @@ def exibir_dataframe_paginado(df, key, page_size_default=50, **kwargs):
     else:
         st.dataframe(df_page, width='stretch', **kwargs)
 
+def navegar(destino):
+    st.session_state.pagina = destino
+
+
+def manter_auditoria():
+    for tipo in ("SAIDA", "ENTRADA", "sped"):
+        st.session_state["aberta_"+tipo] = False
+
+
 # --- SIDEBAR ---
 with st.sidebar:
-    st.image("https://cdn-icons-png.flaticon.com/512/2910/2910768.png", width=70)
-    st.markdown("### Selecione o Modo:")
-    modo_app = st.radio(
-        "Modo de Operação", 
-        [
-            "📊 Auditoria & Reforma",       # 1. Auditor
-            "🔍 Consultor de Classificação", # 2. Consultor
-            "🛡️ Validador XML (Reforma)",    # 3. Validador
-            "🧮 Calculadora Online RTC"      # 4. Calculadora RTC
-        ], 
-        label_visibility="collapsed"
+    st.markdown("""
+    <div class="sidebar-brand">
+      <div class="brand-mark">NASCEL</div>
+      <strong>Auditoria Fiscal</strong>
+      <span>Reforma tributária · IBS & CBS</span>
+    </div>
+    """, unsafe_allow_html=True)
+    st.caption("ÁREA DE TRABALHO")
+    inicio, auditor, consultas, visualizador, config = (
+        "🏠 Início", "📂 Auditoria XML", "🔎 Consultas fiscais", "📄 Visualizador DANFE", "⚙️ Configurações"
     )
+    pagina = st.radio("Área de trabalho", [inicio, auditor, consultas, visualizador, config],
+                      key="pagina", on_change=manter_auditoria, label_visibility="collapsed")
+    modo_app = pagina
+    if pagina == auditor:
+        modo_app = "📊 Auditoria & Reforma"
+    elif pagina == visualizador:
+        modo_app = "📄 Visualizador DANFE RTC"
+    elif pagina == consultas:
+        modo_app = st.selectbox("Consulta", ["🔍 Consultor de Classificação", "📑 CBS e IPI 2027", "Vínculos fiscais"])
+    elif pagina == config:
+        with st.expander("Ferramentas adicionais"):
+            modo_app = st.selectbox("Abrir", ["Bases e preferências", "🧾 Emissão de NF-e", "🧮 Simulador DF-e & Apuração"])
     st.divider()
-    
+    cenario = "Referência de teste 2026"
     uploaded_tipi = None 
     
     if st.session_state.empresa_nome != "Nenhuma Empresa" and modo_app == "📊 Auditoria & Reforma":
         st.success(f"🏢 {st.session_state.empresa_nome}")
         
-    with st.expander("⚙️ Parâmetros Fiscais", expanded=True):
-        regime_tributario = st.selectbox(
-            "Regime Tributário",
-            ["CRT=3 (Regime Normal)", "CRT=1 (Simples Nacional)", "Simples Híbrido (IBS/CBS por fora)"]
-        )
+    semestre_hibrido = None
+    regime_tributario = "CRT=3 (Regime Normal)"
+    aliq_ibs, aliq_cbs = 0.1, 0.9
+    municipio_rtc, uf_rtc = 4314902, "RS"
+    url_api_selecionada = None
+    versao_api_rtc = None
 
-        if modo_app == "🛡️ Validador XML (Reforma)":
-            val_ibs, val_cbs = 0.1, 0.9
-            st.info("ℹ️ Alíquotas ajustadas para Período de Teste (1.0%)")
-        else:
-            val_ibs, val_cbs = 17.7, 8.8
+    if modo_app in ("📊 Auditoria & Reforma", "🔍 Consultor de Classificação"):
+        with st.expander("⚙️ Parâmetros fiscais"):
+            regime_tributario = st.selectbox(
+                "Regime tributário",
+                ["CRT=3 (Regime Normal)", "CRT=1 (Simples Nacional)", "Simples Híbrido (IBS/CBS por fora)"]
+            )
 
-        c1, c2 = st.columns(2)
-        with c1:
-            aliq_ibs = st.number_input("IBS (%)", 0.0, 50.0, val_ibs, 0.1)
-        with c2:
-            aliq_cbs = st.number_input("CBS (%)", 0.0, 50.0, val_cbs, 0.1)
+            if regime_tributario.startswith("Simples Híbrido") and modo_app != "🔍 Consultor de Classificação":
+                cnpj_opcao = st.text_input("CNPJ do emitente com opção regular", max_chars=14).strip().upper()
+                ano_opcao = st.number_input("Ano da opção", min_value=2027, step=1)
+                semestre = st.selectbox("Semestre da opção", [1, 2])
+                if len(cnpj_opcao) == 14 and cnpj_opcao.isascii() and cnpj_opcao.isalnum():
+                    if st.checkbox("Confirmo a opção regular para este CNPJ e semestre",
+                                   key=f"opcao_{cnpj_opcao}_{ano_opcao}_{semestre}"):
+                        semestre_hibrido = (ano_opcao, semestre, cnpj_opcao)
+                st.caption("Somente saídas com chave do emitente e CRT 1. Confirme a opção com documentação.")
 
-    # Fix #7: município e UF configuráveis para cálculo correto do IBS por destino
-    with st.expander("📍 Município de Destino (RTC)"):
-        municipio_rtc = st.number_input(
-            "Cód. IBGE Município", value=4314902, step=1,
-            help="Código IBGE do município de destino para cálculo do IBS (padrão: Porto Alegre/RS)"
-        )
-        uf_rtc = st.text_input("UF", value="RS", max_chars=2).upper()
-        
-    with st.expander("🌐 Ambiente da API (RTC)"):
-        ambiente_api = st.selectbox(
-            "Selecione o provedor",
-            ["Nuvem Oficial (Receita Federal)", "Calculadora Local (WSL/localhost)"]
-        )
-        url_api_selecionada = motor.URL_API_RTC_LOCAL if "Local" in ambiente_api else motor.URL_API_RTC_OFICIAL
-        
-    c_id, c_sec = motor.ler_credenciais()
-    has_creds = bool(c_id and c_sec)
-    
-    with st.expander("🔑 Credenciais da API RTC", expanded=not has_creds):
-        if not has_creds:
-            st.warning("⚠️ Credenciais não encontradas no ambiente, secrets ou arquivos txt.")
-        else:
-            st.success("✅ Credenciais carregadas com sucesso!")
-            
-        cid_input = st.text_input(
-            "RTC Client ID",
-            value=st.session_state.get("RTC_CLIENT_ID", c_id if c_id else ""),
-            type="password",
-            help="Insira o Client ID fornecido pela Receita Federal"
-        )
-        csec_input = st.text_input(
-            "RTC Client Secret",
-            value=st.session_state.get("RTC_CLIENT_SECRET", c_sec if c_sec else ""),
-            type="password",
-            help="Insira o Client Secret fornecido pela Receita Federal"
-        )
-        
-        if cid_input != st.session_state.get("RTC_CLIENT_ID", "") or csec_input != st.session_state.get("RTC_CLIENT_SECRET", ""):
-            if cid_input and csec_input:
-                st.session_state["RTC_CLIENT_ID"] = cid_input
-                st.session_state["RTC_CLIENT_SECRET"] = csec_input
+            cenario = st.radio(
+                "Alíquotas da estimativa local", ["Referência de teste 2026", "Cenário personalizado"],
+                horizontal=True,
+            )
+            val_ibs, val_cbs = (0.1, 0.9) if cenario == "Referência de teste 2026" else (0.1, float(consulta_2027.CBS_PADRAO))
+            st.caption("A estimativa local não comprova recolhimento nem aplica automaticamente a dispensa da transição.")
+            if cenario == "Cenário personalizado":
+                st.caption("Valores iniciais do regime geral de 2027. O cenário personalizado também afeta outras datas sem cadastro.")
+            if cenario == "Referência de teste 2026":
+                st.caption("Para 2027 em diante, revise a CBS e a divisão do IBS entre estado e município. Sem cadastro vigente, o valor fica pendente.")
+            c1, c2 = st.columns(2)
+            with c1:
+                aliq_ibs = st.number_input("IBS (%)", 0.0, 50.0, val_ibs, 0.01, disabled=cenario == "Referência de teste 2026", key=f"ibs_{cenario}")
+            with c2:
+                aliq_cbs = st.number_input("CBS (%)", 0.0, 50.0, val_cbs, 0.01, disabled=cenario == "Referência de teste 2026", key=f"cbs_{cenario}")
+
+    if modo_app in ("📊 Auditoria & Reforma",):
+        with st.expander("🔌 Destino e integração RTC"):
+            fonte_rtc = st.selectbox("Origem do cálculo RTC", [
+                "Estimativa local", "Calculadora oficial local", "API Receita",
+            ])
+            if fonte_rtc == "Calculadora oficial local":
+                url_api_selecionada = motor.URL_API_RTC_LOCAL
+                status_rtc = motor.status_calculadora_local()
+                versao_api_rtc = status_rtc.get("versaoDbLocal")
+                if versao_api_rtc:
+                    st.caption(f"Base local {versao_api_rtc} de {status_rtc.get('dataDbLocal', '')}")
+                if status_rtc.get("dbAtualizada") is False:
+                    st.warning(f"Base oficial disponível para atualização ({status_rtc.get('versaoDbRemota', '')}).")
+            elif fonte_rtc == "API Receita":
+                url_api_selecionada = motor.URL_API_RTC_OFICIAL
+                st.caption("Envia os dados necessários ao cálculo por item à Receita Federal.")
+            municipio_rtc = st.number_input(
+                "Cód. IBGE do destino",
+                min_value=1000000, max_value=9999999, value=4314902, step=1,
+                help="Usado quando o documento não informa cMunFGIBS.",
+            )
+            uf_rtc = motor.UF_POR_IBGE.get(str(municipio_rtc)[:2], "")
+            if not uf_rtc:
+                st.warning("Informe um código IBGE com prefixo de UF válido para consultar o RTC.")
+                st.stop()
+    if pagina == config:
+        with st.expander("Atualizar TIPI da sessão"):
+            nova_tipi = st.file_uploader("TIPI", type=["xlsx","csv"], key=f"tipi_{st.session_state.uploader_key}")
+            if nova_tipi:
+                st.session_state.tipi_ativa = nova_tipi
+            if st.button("Restaurar TIPI do projeto"):
+                st.session_state.pop("tipi_ativa", None)
+                st.session_state.uploader_key += 1
                 st.rerun()
-    
-    with st.expander("📂 Atualizar TIPI"):
-        uploaded_tipi = st.file_uploader("TIPI", type=['xlsx', 'csv'])
-        if st.button("🔄 Recarregar"):
-            carregar_bases.clear()
-            carregar_tipi_cache.clear()
-            st.rerun()
-
-    st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("🗑️ LIMPAR TUDO", type="secondary"):
+    uploaded_tipi = st.session_state.get("tipi_ativa")
+    if st.button("Limpar sessão", type="secondary", use_container_width=True):
         reset_all()
         st.rerun()
 
-    mapa_lei, df_regras_json = carregar_bases()
-    df_tipi = carregar_tipi_cache(uploaded_tipi)
+    if modo_app == "🧮 Simulador DF-e & Apuração":
+        st.caption("SIMULAÇÃO RTC")
+        sim_reset, sim_exemplo = st.columns(2)
+        if sim_reset.button("Resetar", key="global_sim_reset", width="stretch", help="Limpa documentos, ajustes e eventos do simulador."):
+            simulador_ui.resetar_simulacao()
+            st.rerun()
+        if sim_exemplo.button("Exemplo", key="global_sim_example", width="stretch", help="Carrega o cenário integrado com as três empresas de exemplo."):
+            simulador_ui.carregar_cenario()
+            st.rerun()
+
+    if modo_app in ("📊 Auditoria & Reforma", "🔍 Consultor de Classificação", "Bases e preferências", "Vínculos fiscais"):
+        mapa_lei, df_regras_json = carregar_bases()
+        df_tipi = carregar_tipi_cache(uploaded_tipi)
+
+aliquotas_nominais_rtc = ()
+if modo_app in ("📊 Auditoria & Reforma",):
+    aliquotas_nominais_rtc = editar_aliquotas_nominais_rtc()
 
 # ==============================================================================
-# MODO 1: AUDITORIA & REFORMA
-# ==============================================================================
-if modo_app == "📊 Auditoria & Reforma":
+if pagina == inicio:
     st.markdown("""
-    <div class="header-container">
-        <div class="main-header">cClass Auditor AI </div>
-        <div class="sub-header">Auditoria de Conformidade e Reforma Tributária</div>
-    </div>
+    <div class="header-container"><div class="main-header">Nascel Auditor Fiscal</div>
+    <div class="sub-header">Auditoria de NF-e e NFC-e · Reforma Tributária</div></div>
     """, unsafe_allow_html=True)
-
-    st.markdown("### 📂 Central de Arquivos")
-    
+    for col, destino in zip(st.columns(3), (auditor, consultas, visualizador)):
+        col.button(destino, on_click=navegar, args=(destino,), width="stretch",
+                   type="primary" if destino == auditor else "secondary")
+    exibir_calendario()
+    st.caption("Bases de referência · CFOP 2.10 de 04/09/2026 · cClassTrib 1.71 de 30/10/2026 · TIPI de novembro de 2026")
+elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
+    st.header("Integridade das bases" if pagina == config else "Vínculos fiscais")
+    st.markdown(f"[Portal Nacional da NF-e]({auditoria.PORTAL}) · CFOP 2.10 e cClassTrib 1.71")
+    st.caption("Conferência da base local por vigência, CST, reduções e modelos. "
+               "CFOP e NCM isolados não comprovam um enquadramento tributário.")
+    ref = auditoria.referencia()
+    if pagina == config:
+        st.write(f"{len(ref['cfop'])} CFOP · {len(df_regras_json)} classificações · {len(motor.carregar_base_legal())} códigos ou prefixos dos anexos principais")
+        inconsistencias = auditoria.verificar_bases(df_regras_json, df_tipi)
+        if inconsistencias.empty:
+            st.success("Sem divergências nos controles de integridade executados.")
+        else:
+            st.warning(f"{len(inconsistencias)} referências para revisar.")
+            st.dataframe(inconsistencias, hide_index=True, width="stretch")
+        with st.expander("Conferência oficial de 12/12/2026 · 502 pares compatíveis"):
+            st.caption("Amostra histórica dos benefícios estimados com CFOP 5102 a partir das descrições da TIPI do projeto. "
+                       "A Receita consultou apenas NCM, cClassTrib e data. Para outro contexto, use Consultas fiscais → Vínculos fiscais.")
+            conferidos = auditoria.verificacao_rtc_2026()
+            exibir_dataframe_paginado(conferidos, "auditoria_base_rtc")
+            if st.button("Preparar conferência de bases"):
+                st.download_button("Baixar conferência de bases", auditoria.planilha({
+                    "Aplicabilidade RTC": conferidos, "Pendências locais": inconsistencias,
+                    "CFOP": pd.DataFrame.from_dict(ref["cfop"], orient="index").rename_axis("CFOP").reset_index(),
+                    "Classificações": pd.DataFrame.from_dict(ref["classificacoes"], orient="index").rename_axis("cClassTrib").reset_index(),
+                }), "Nascel_Bases.xlsx")
+        st.caption("Escolha os parâmetros fiscais e o destino na barra lateral da auditoria. O recarregamento lê os arquivos locais.")
+        if st.button("Recarregar tabelas locais"):
+            carregar_bases.clear()
+            carregar_tipi_cache.clear()
+            auditoria.referencia.cache_clear()
+            consulta_2027.indice.clear()
+            st.session_state.versao_bases = st.session_state.get("versao_bases", 0) + 1
+            st.rerun()
+    else:
+        a, b, c, d = st.columns(4)
+        cf = a.text_input("CFOP", "5102").strip().replace(".", "")
+        ncm = b.text_input("NCM", placeholder="0000.00.00").strip().replace(".", "")
+        cst = c.text_input("CST IBS/CBS", max_chars=3).strip()
+        codigo = d.text_input("cClassTrib", max_chars=6).strip()
+        data = st.date_input("Emissão", date.today())
+        modelo = st.selectbox("Modelo", ["55", "65"])
+        st.write(ref["cfop"].get(cf, {}).get("titulo", "CFOP não localizado"))
+        if codigo and auditoria.CLASSE in df_regras_json:
+            linha = df_regras_json[df_regras_json[auditoria.CLASSE] == codigo]
+            if not linha.empty:
+                st.write(linha.iloc[0]["Descrição do Código da Classificação Tributária"])
+        oficial = st.checkbox("Consultar NCM, cClassTrib e data na API da Receita")
+        with st.expander("Verificar arquivo de vínculos · CSV ou Excel"):
+            st.caption("Colunas CFOP, NCM, CST e cClassTrib em formato texto, com zeros à esquerda. "
+                       "Use CSV UTF-8 separado por ponto e vírgula ou XLSX. A data, o modelo e a opção de consulta acima valem para todo o arquivo.")
+            arq = st.file_uploader("Cadastro de vínculos", type=["csv", "xlsx"])
+            if arq and st.button("Conferir arquivo"):
+                try:
+                    cadastro = (pd.read_csv(arq, sep=";", dtype=str, encoding="utf-8-sig", keep_default_na=False)
+                                if arq.name.lower().endswith(".csv") else pd.read_excel(arq, dtype=str, keep_default_na=False))
+                    revisados = auditoria.revisar_cadastro(cadastro, df_tipi, data, modelo,
+                                                           motor.URL_API_RTC_OFICIAL if oficial else None)
+                except (ValueError, OSError, KeyError, zipfile.BadZipFile) as erro:
+                    st.warning(f"Não foi possível conferir o cadastro. {erro}")
+                else:
+                    st.dataframe(revisados.head(100), hide_index=True, width="stretch")
+                    st.caption(f"Prévia de até 100 linhas · {len(revisados)} registros no relatório")
+                    st.download_button("Baixar conferência", auditoria.planilha({"Vínculos": revisados}), "Nascel_Vinculos.xlsx")
+        if st.button("Conferir vínculos", type="primary"):
+            erros, avisos = auditoria.conferir_vinculo(cf, ncm, cst, codigo, data, modelo, df_tipi)
+            if oficial:
+                status = motor.conferir_vinculos_ncm_rtc(pd.DataFrame([{"NCM": ncm, "XML_cClass": codigo,
+                    "dhEmi": data.isoformat()}]), motor.URL_API_RTC_OFICIAL)[0]
+                st.write("Aplicabilidade no RTC", status)
+                if status == "Incompatível":
+                    erros.append("NCM incompatível com a classificação no RTC")
+                elif status != "Compatível":
+                    avisos.append("Vínculo pendente de conferência oficial")
+            for msg in erros:
+                st.error(msg)
+            for msg in avisos:
+                st.warning(msg)
+            if not erros and not avisos:
+                st.success("Sem conflito nos controles executados. Confira os requisitos da operação.")
+elif modo_app == "📊 Auditoria & Reforma":
+    st.header("Auditoria XML")
+    st.caption("NF-e e NFC-e · Arquivos XML ou ZIP, inclusive eventos processados de cancelamento.")
+    with st.expander("Validação e parâmetros avançados"):
+        pacote_schema = st.selectbox("Pacote XSD", (None, *rtc_validacao.PACOTES_XSD),
+                                     format_func=lambda p: p or "Automático por vigência em produção")
+        conferir_ncm = bool(url_api_selecionada) and st.checkbox("Consultar aplicabilidade oficial de NCM e cClassTrib")
+    versao_tipi = (st.session_state.get("versao_bases", 0), calcular_fingerprint_uploads([uploaded_tipi]) if uploaded_tipi else None)
     c_saida, c_entrada, c_sped = st.columns(3)
 
     with c_saida:
@@ -468,18 +668,51 @@ if modo_app == "📊 Auditoria & Reforma":
         sped_file = st.file_uploader("Fiscal ou Contrib.", type=['txt'], accept_multiple_files=False, key=f"s_{st.session_state.uploader_key}", label_visibility="collapsed")
         if sped_file: st.markdown(f'<div class="file-success">✅ SPED OK</div>', unsafe_allow_html=True)
 
-    fingerprint_vendas = calcular_fingerprint_uploads(vendas_files)
-    if vendas_files and st.session_state.get('last_xml_vendas') != fingerprint_vendas:
-        st.session_state.xml_vendas_df = pd.DataFrame(processar_arquivos_com_barra(vendas_files, 'SAIDA'))
-        st.session_state.last_xml_vendas = fingerprint_vendas
-        st.rerun()
-    
-    fingerprint_compras = calcular_fingerprint_uploads(compras_files)
-    if compras_files and st.session_state.get('last_xml_compras') != fingerprint_compras:
-        st.session_state.xml_compras_df = pd.DataFrame(processar_arquivos_com_barra(compras_files, 'ENTRADA'))
-        st.session_state.last_xml_compras = fingerprint_compras
-        st.rerun()
-
+    for arquivos, tipo, chave, campo in (
+        (vendas_files, "SAIDA", "last_xml_vendas", "xml_vendas_df"),
+        (compras_files, "ENTRADA", "last_xml_compras", "xml_compras_df"),
+    ):
+        assinatura = (calcular_fingerprint_uploads(arquivos), pacote_schema)
+        if arquivos and st.session_state.get(chave) != assinatura:
+            barra = st.progress(0, text="Lendo documentos")
+            dados, eventos, erros = auditoria.ler_documentos(arquivos, tipo, pacote_schema, barra.progress)
+            barra.empty()
+            st.session_state[campo] = dados
+            st.session_state[chave] = assinatura
+            st.session_state["eventos_"+tipo] = eventos
+            st.session_state["erros_"+tipo] = erros
+            if tipo == "SAIDA":
+                nomes = dados["Emitente"].unique() if not dados.empty else []
+                st.session_state.empresa_nome = nomes[0] if len(nomes)==1 and nomes[0] else "Auditoria de documentos"
+        if not arquivos and st.session_state.get(chave) and not st.session_state.get("aberta_"+tipo):
+            st.caption(f"{tipo} · {len(st.session_state[campo])} itens mantidos na sessão. Para trocar o XSD, reenvie os arquivos.")
+        if not arquivos and st.session_state.get(chave) and st.session_state.get("aberta_"+tipo):
+            st.session_state[campo] = pd.DataFrame()
+            if tipo == "SAIDA":
+                st.session_state.empresa_nome = "Nenhuma Empresa"
+            st.session_state.pop("eventos_"+tipo, None)
+            st.session_state.pop("erros_"+tipo, None)
+            st.session_state.pop(chave, None)
+        st.session_state["aberta_"+tipo] = bool(arquivos)
+        if chave not in st.session_state:
+            st.session_state[chave] = None
+        if erros := st.session_state.get("erros_"+tipo):
+            with st.expander(f"{tipo} · {len(erros)} falha(s) de leitura"):
+                st.code("\n".join(erros))
+    eventos = st.session_state.get("eventos_SAIDA", []) + st.session_state.get("eventos_ENTRADA", [])
+    if eventos:
+        with st.expander(f"{len(eventos)} evento(s) processado(s) · assinatura não verificada"):
+            st.dataframe(pd.DataFrame(eventos), hide_index=True)
+    vendas_ativas, fora_v = auditoria.separar_documentos(st.session_state.xml_vendas_df, eventos)
+    compras_ativas, fora_c = auditoria.separar_documentos(st.session_state.xml_compras_df, eventos)
+    retirados = pd.concat([fora_v, fora_c], ignore_index=True)
+    if not sped_file and not st.session_state.get("aberta_sped") and st.session_state.get("last_sped_m1"):
+        st.caption("SPED mantido nesta sessão. Use Limpar sessão antes de trocar de empresa.")
+    if not sped_file and st.session_state.get("aberta_sped"):
+        st.session_state.sped_vendas_df = pd.DataFrame()
+        st.session_state.sped_compras_df = pd.DataFrame()
+        st.session_state.pop("last_sped_m1", None)
+    st.session_state.aberta_sped = bool(sped_file)
     fingerprint_sped = calcular_fingerprint_uploads([sped_file] if sped_file else [])
     if sped_file and st.session_state.get('last_sped_m1') != fingerprint_sped:
         with st.spinner("Processando SPED Universal..."):
@@ -495,147 +728,169 @@ if modo_app == "📊 Auditoria & Reforma":
 
     def auditar_com_cache(df_source, estado_key, aliq_ibs_frac, aliq_cbs_frac, url_api):
         """Só re-classifica quando o conteúdo do DF ou as alíquotas mudarem."""
-        fp = utils.calcular_fingerprint_uploads([])
-        dados_hash = pd.util.hash_pandas_object(df_source, index=True).sum()
+        dados_hash = (pd.util.hash_pandas_object(df_source, index=True).sum(), int(municipio_rtc), str(uf_rtc))
         cache_key = f"{estado_key}_cache"
         cache_aliq_key = f"{estado_key}_aliq"
         cache_crt_key = f"{estado_key}_crt"
         cache_url_key = f"{estado_key}_url"
+        fonte_cache = (url_api, versao_api_rtc, aliquotas_nominais_rtc, semestre_hibrido, cenario, versao_tipi, pacote_schema)
         if (
             st.session_state.get(cache_key) != dados_hash
             or st.session_state.get(cache_aliq_key) != (aliq_ibs_frac, aliq_cbs_frac)
             or st.session_state.get(cache_crt_key) != regime_tributario
-            or st.session_state.get(cache_url_key) != url_api
+            or st.session_state.get(cache_url_key) != fonte_cache
         ):
-            resultado = auditar_df(df_source, aliq_ibs_frac, aliq_cbs_frac, regime_tributario, url_api)
+            if df_source.empty:
+                resultado = df_source
+            else:
+                resultado = pd.concat([
+                    auditar_df(df_source.iloc[i:i+500], aliq_ibs_frac, aliq_cbs_frac, regime_tributario,
+                               url_api, versao_api_rtc, aliquotas_nominais_rtc)
+                    for i in range(0, len(df_source), 500)
+                ], ignore_index=True)
             st.session_state[cache_key] = dados_hash
             st.session_state[cache_aliq_key] = (aliq_ibs_frac, aliq_cbs_frac)
             st.session_state[cache_crt_key] = regime_tributario
-            st.session_state[cache_url_key] = url_api
+            st.session_state[cache_url_key] = fonte_cache
             st.session_state[f"{estado_key}_resultado"] = resultado
         return st.session_state.get(f"{estado_key}_resultado", df_source)
 
-    df_xml_v  = auditar_com_cache(st.session_state.xml_vendas_df.copy(),  "xml_v",  aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
-    df_xml_c  = auditar_com_cache(st.session_state.xml_compras_df.copy(),  "xml_c",  aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
-    df_sped_v = auditar_com_cache(st.session_state.sped_vendas_df.copy(),  "sped_v", aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
-    df_sped_c = auditar_com_cache(st.session_state.sped_compras_df.copy(), "sped_c", aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
-
-    df_final_v = df_xml_v if not df_xml_v.empty else df_sped_v
-    df_final_c = df_xml_c if not df_xml_c.empty else df_sped_c
+    df_xml_v  = auditar_com_cache(vendas_ativas,  "xml_v",  aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
+    df_xml_c  = auditar_com_cache(compras_ativas,  "xml_c",  aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
+    df_sped_v = st.session_state.sped_vendas_df
+    df_sped_c = st.session_state.sped_compras_df
+    df_final_v = df_xml_v if not st.session_state.xml_vendas_df.empty else auditar_com_cache(
+        df_sped_v, "sped_v", aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
+    df_final_c = df_xml_c if not st.session_state.xml_compras_df.empty else auditar_com_cache(
+        df_sped_c, "sped_c", aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
     tem_dados = not df_final_v.empty or not df_final_c.empty
 
     if tem_dados:
-        st.markdown("---")
-        abas = ["📤 Saídas", "📥 Entradas", "⚖️ Simulação", "📊 Dashboard"]
-        tem_cruzamento = (not df_xml_v.empty or not df_xml_c.empty) and (not df_sped_v.empty or not df_sped_c.empty)
-        if tem_cruzamento: abas.insert(0, "⚔️ Cruzamento XML x SPED")
-            
-        tabs = st.tabs(abas)
-        
-        if tem_cruzamento:
-            with tabs[abas.index("⚔️ Cruzamento XML x SPED")]:
-                st.markdown("### ⚔️ Auditoria Cruzada")
-                xml_val = df_xml_v.groupby('Chave NFe')['Valor'].sum().reset_index().rename(columns={'Valor':'V_XML'}) if not df_xml_v.empty else pd.DataFrame(columns=['Chave NFe', 'V_XML'])
-                sped_val = df_sped_v.groupby('Chave NFe')['Valor'].sum().reset_index().rename(columns={'Valor':'V_SPED'}) if not df_sped_v.empty else pd.DataFrame(columns=['Chave NFe', 'V_SPED'])
-                cross = pd.merge(xml_val, sped_val, on='Chave NFe', how='outer', indicator=True)
-                so_xml = cross[cross['_merge']=='left_only']
-                div = cross[(cross['_merge']=='both') & (abs(cross['V_XML'] - cross['V_SPED']) > 0.01)]
-                k1, k2 = st.columns(2)
-                k1.metric("Omissão SPED", len(so_xml), delta="Risco Alto", delta_color="inverse")
-                k2.metric("Divergência Valor", len(div), delta="Erro Escrituração", delta_color="inverse")
-                if not so_xml.empty:
-                    st.error("🚨 Notas fora do SPED:")
-                    exibir_dataframe_paginado(so_xml, "cross_omissoes")
-                if not div.empty:
-                    st.warning("⚠️ Valores divergentes:")
-                    exibir_dataframe_paginado(div, "cross_divergencias")
-
-        with tabs[abas.index("📤 Saídas")]:
-            if not df_final_v.empty: exibir_dataframe_paginado(preparar_exibicao(df_final_v), "auditoria_saidas")
-            else: st.info("Sem dados de Saída.")
-
-        with tabs[abas.index("📥 Entradas")]:
-            if not df_final_c.empty: exibir_dataframe_paginado(preparar_exibicao(df_final_c), "auditoria_entradas")
-            else: st.info("Sem dados de Entrada.")
-
-        with tabs[abas.index("⚖️ Simulação")]:
-            st.markdown("### Comparativo")
-            atu = df_final_v['Carga Atual'].sum() if 'Carga Atual' in df_final_v.columns else 0.0
-            nov = df_final_v['Carga Projetada'].sum() if 'Carga Projetada' in df_final_v.columns else 0.0
-            c1, c2, c3 = st.columns(3)
-            c1.metric("Carga Atual", f"R$ {atu:,.2f}")
-            c2.metric("Carga Reforma", f"R$ {nov:,.2f}")
-            delta = nov - atu
-            c3.metric("Variação", f"R$ {abs(delta):,.2f}", delta="Aumento" if delta > 0 else "Economia", delta_color="inverse")
-            try: st.bar_chart(pd.DataFrame({'Cenário':['Atual','Novo'], 'Valor':[float(atu),float(nov)]}).set_index('Cenário')['Valor'])
-            except: pass
-
-        with tabs[abas.index("📊 Dashboard")]:
-            d = df_final_v['Carga Projetada'].sum() if 'Carga Projetada' in df_final_v.columns else 0.0
-            c = df_final_c['Carga Projetada'].sum() if 'Carga Projetada' in df_final_c.columns else 0.0
-            k1, k2, k3 = st.columns(3)
-            k1.metric("Débitos (IBS+CBS)", f"R$ {d:,.2f}")
-            k2.metric("Créditos (IBS+CBS)", f"R$ {c:,.2f}")
-            k3.metric("Saldo", f"R$ {d-c:,.2f}", delta="A Pagar" if d - c > 0 else "Credor", delta_color="inverse")
-
-            # Fix #12: gráficos de distribuição por Status e Top 10 produtos
-            st.markdown("---")
-            col_g1, col_g2 = st.columns(2)
-
-            with col_g1:
-                st.markdown("**Distribuição Tributária das Saídas**")
-                if not df_final_v.empty and 'Status' in df_final_v.columns:
-                    dist_status = df_final_v['Status'].value_counts().reset_index()
-                    dist_status.columns = ['Status', 'Qtd']
-                    st.bar_chart(dist_status.set_index('Status')['Qtd'])
+        pendentes = sum(int(d["Carga Projetada"].isna().sum()) for d in (df_final_v, df_final_c) if not d.empty)
+        if pendentes:
+            st.warning(f"{pendentes} item(ns) sem projeção. Totais suspensos. Consulte Critério local em Tributação.")
+    if not tem_dados and retirados.empty and not eventos:
+        st.caption("Importe os documentos para iniciar. As informações ficam nesta sessão até a limpeza ou o encerramento.")
+    if tem_dados or not retirados.empty:
+        if not retirados.empty:
+            st.warning(f"{len(retirados)} item(ns) fora da apuração por duplicidade ou evento de cancelamento.")
+            with st.expander("Itens excluídos"):
+                exibir_dataframe_paginado(retirados, "fora")
+        origens = [d for d in (df_xml_v, df_xml_c) if not d.empty]
+        if origens:
+            chave_revisao = (conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
+                             st.session_state.last_xml_vendas, st.session_state.last_xml_compras,
+                             regime_tributario, semestre_hibrido, municipio_rtc, aliquotas_nominais_rtc, cenario, _aliq_key)
+            if st.session_state.get("revisao_chave") != chave_revisao:
+                with st.spinner("Conferindo vínculos, XML e tributos..."):
+                    st.session_state.revisao = pd.concat([
+                        auditoria.relatorio_itens(d.iloc[i:i+500], df_regras_json, df_tipi,
+                            url_api_selecionada if conferir_ncm else None, versao_api_rtc, CAMPOS_ALIQUOTAS_RTC)
+                        for d in origens for i in range(0, len(d), 500)
+                    ], ignore_index=True)
+                    st.session_state.revisao_chave = chave_revisao
+            revisao = st.session_state.revisao
+            contagem = revisao["Resultado"].value_counts()
+            indicadores = st.columns(4)
+            indicadores[0].metric("Itens XML", len(revisao))
+            for col, nome in zip(indicadores[1:], ("Conferido", "Divergência", "Atenção")):
+                col.metric(nome, int(contagem.get(nome, 0)))
+        else:
+            revisao = pd.DataFrame()
+            st.info("Sem itens XML ativos. O SPED isolado permite apenas estimativas.")
+        painel = st.radio("Resultado da auditoria", ["Resumo", "Divergências", "Tributação", "Fornecedores", "Relatórios"],
+                          horizontal=True, label_visibility="collapsed")
+        if painel == "Resumo":
+            if not revisao.empty:
+                taxa = 100 * contagem.get("Conferido", 0) / len(revisao)
+                if conferir_ncm:
+                    st.progress(min(1.0, taxa/100), text=f"Índice de conferência · {taxa:.1f}/100")
                 else:
-                    st.info("Sem dados de Saída.")
-
-            with col_g2:
-                st.markdown("**Top 10 Produtos por Carga Projetada**")
-                if not df_final_v.empty and 'Carga Projetada' in df_final_v.columns:
-                    top10 = (
-                        df_final_v.groupby('Produto', as_index=False)['Carga Projetada']
-                        .sum()
-                        .nlargest(10, 'Carga Projetada')
-                        .set_index('Produto')
-                    )
-                    st.bar_chart(top10['Carga Projetada'])
+                    st.caption("Índice de conferência indisponível no modo sem validação de vínculos.")
+                st.caption("Percentual de itens conferidos pelos controles ativos. Pendências ficam fora do numerador. "
+                           "Conferido exige XSD, cálculo comparável e vínculo RTC. O índice não certifica a regularidade fiscal.")
+                if revisao["Vínculo NCM e cClassTrib no RTC"].eq("Consulta indisponível").any():
+                    st.warning("A consulta oficial falhou para parte dos itens. Confira os achados locais.")
+                if not conferir_ncm:
+                    st.info("Para confirmar a aplicabilidade por NCM e data, escolha uma Calculadora em Destino e integração RTC e ative a consulta oficial.")
+                st.markdown("#### Motivos mais frequentes")
+                motivos = revisao["Achados"].str.split(" | ", regex=False).explode()
+                st.dataframe(motivos[motivos.ne("")].value_counts().head(8).rename_axis("Motivo").reset_index(name="Itens"),
+                             hide_index=True, width="stretch")
+            for lado, xml, sped in (("Saídas", df_xml_v, df_sped_v), ("Entradas", df_xml_c, df_sped_c)):
+                if not xml.empty and not sped.empty:
+                    cruzado = auditoria.cruzar(xml, sped)
+                    st.markdown(f"#### {lado} · XML × SPED · {len(cruzado)} diferenças")
+                    st.caption("Soma do valor de produtos por chave. Campo vazio indica ausência nessa origem.")
+                    if not cruzado.empty:
+                        exibir_dataframe_paginado(cruzado, "cross_" + lado)
+                    itens_sped = auditoria.cruzar_itens(xml, sped)
+                    if not itens_sped.empty:
+                        with st.expander(f"{len(itens_sped)} item(ns) a revisar no C170 · {lado}"):
+                            st.caption("Confira a numeração do item, NCM e valor. O CFOP é comparado apenas nas saídas.")
+                            exibir_dataframe_paginado(itens_sped, "cross_itens_" + lado)
+            if tem_dados:
+                with st.expander("Estimativa de impacto e créditos potenciais"):
+                    if pendentes:
+                        st.warning("Projeção incompleta. Totais suspensos.")
+                    else:
+                        deb, cred = (d["Carga Projetada"].sum() if not d.empty else 0 for d in (df_final_v, df_final_c))
+                        atual = df_final_v["Carga Atual"].sum() if not df_final_v.empty else 0
+                        st.write(f"Carga atual de saídas R$ {atual:,.2f} · Projeção R$ {deb:,.2f} · Entradas R$ {cred:,.2f}")
+                        st.caption("Os valores de entrada não comprovam direito ao crédito nem extinção do débito.")
+        elif painel in ("Divergências", "Fornecedores") and revisao.empty:
+            st.info("Sem itens XML ativos para este painel.")
+        elif painel == "Divergências" and not revisao.empty:
+            filtro = st.selectbox("Mostrar", ["Todas as pendências", "Divergência", "Atenção"])
+            pend = revisao[revisao["Resultado"].ne("Conferido") if filtro.startswith("Todas") else revisao["Resultado"].eq(filtro)]
+            cols = ["Resultado","Achados","Chave NF-e","Item","Produto","NCM","CFOP","Descrição CFOP",
+                    "XML_CST_RTC","XML_cClass","CST da tabela","Vínculo NCM e cClassTrib no RTC"]
+            if pend.empty:
+                st.info("Sem itens neste filtro.")
+            else:
+                exibir_dataframe_paginado(pend.filter(items=cols), "pendencias")
+        elif painel == "Tributação":
+            for lado, d in (("Saídas", df_final_v), ("Entradas", df_final_c)):
+                if not d.empty:
+                    st.subheader(lado)
+                    exibir_dataframe_paginado(preparar_exibicao(d), "detalhes_" + lado)
+            if not revisao.empty:
+                with st.expander("Validação completa · XML, XSD, valores declarados e esperados"):
+                    exibir_dataframe_paginado(revisao, "completa")
+        elif painel == "Fornecedores" and not revisao.empty:
+            ranking = auditoria.fornecedores(revisao)
+            if ranking.empty:
+                st.info("Importe XMLs de compras para comparar fornecedores.")
+            else:
+                exibir_dataframe_paginado(ranking, "ranking")
+        elif painel == "Relatórios":
+            formato = st.selectbox("Arquivo", ["Auditoria completa · Excel", "Resumo executivo · PDF", "Saneamento de cadastro · Excel"])
+            if st.button("Gerar relatório", type="primary"):
+                if formato.startswith("Auditoria"):
+                    abas = {"Validação": revisao, "Saídas": preparar_exibicao(df_final_v), "Entradas": preparar_exibicao(df_final_c),
+                            "Excluídos": retirados, "SPED saídas": auditoria.cruzar(df_xml_v, df_sped_v),
+                            "SPED entradas": auditoria.cruzar(df_xml_c, df_sped_c),
+                            "Itens saídas": auditoria.cruzar_itens(df_xml_v, df_sped_v),
+                            "Itens entradas": auditoria.cruzar_itens(df_xml_c, df_sped_c),
+                            "Eventos": pd.DataFrame(eventos),
+                            "Falhas de leitura": pd.DataFrame({"Falha": st.session_state.get("erros_SAIDA", []) + st.session_state.get("erros_ENTRADA", [])})}
+                    if not revisao.empty:
+                        abas["Fornecedores"] = auditoria.fornecedores(revisao)
+                    st.download_button("Baixar Excel", auditoria.planilha(abas), "Nascel_Auditoria.xlsx")
+                elif not tem_dados:
+                    st.info("Não há itens ativos para este relatório.")
+                elif formato.startswith("Resumo"):
+                    pdf = relatorio.gerar_pdf_bytes(st.session_state.empresa_nome, df_final_v, df_final_c, revisao, len(retirados))
+                    st.download_button("Baixar PDF", pdf, "Nascel_Resumo.pdf", "application/pdf")
                 else:
-                    st.info("Sem dados de Saída.")
-
-        st.markdown("---")
-        st.markdown("### 📥 Exportar Relatórios")
-        c1, c2 = st.columns(2)
-        with c1:
-            try:
-                if not df_final_v.empty or not df_final_c.empty:
-                    pdf = relatorio.gerar_pdf_bytes(st.session_state.empresa_nome, df_final_v, df_final_c)
-                    st.download_button("📄 BAIXAR LAUDO PDF", pdf, "Laudo_Auditoria.pdf", "application/pdf", use_container_width=True)
-            except: st.error("Erro PDF")
-        with c2:
-            buf = io.BytesIO()
-            with pd.ExcelWriter(buf, engine='openpyxl') as writer:
-                if not df_final_v.empty: preparing_df = preparar_exibicao(df_final_v); preparing_df.to_excel(writer, sheet_name="Saidas", index=False)
-                if not df_final_c.empty: preparing_df = preparar_exibicao(df_final_c); preparing_df.to_excel(writer, sheet_name="Entradas", index=False)
-            st.download_button("📊 BAIXAR DADOS COMPLETOS", buf, "Auditoria_Dados_Completos.xlsx", "primary", use_container_width=True)
-            
-            st.markdown("<div style='height: 10px'></div>", unsafe_allow_html=True)
-            
-            if not df_final_v.empty or not df_final_c.empty:
-                excel_resumo = gerar_excel_saneamento(df_final_v, df_final_c)
-                st.download_button(
-                    "📉 BAIXAR RESUMO (Saneamento)", 
-                    excel_resumo, 
-                    "Resumo_Saneamento_Cadastro.xlsx", 
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
-                    use_container_width=True,
-                    help="Baixa lista consolidada por NCM/Produto com link para a lei (ideal para atualização de ERP)."
-                )
+                    st.download_button("Baixar cadastro", gerar_excel_saneamento(df_final_v, df_final_c), "Nascel_Cadastro.xlsx")
 
 # ==============================================================================
 # MODO 2: CONSULTOR (COSMOS NA TELA + LC 214 NO EXCEL)
 # ==============================================================================
+elif modo_app == "📑 CBS e IPI 2027":
+    consulta_2027.exibir()
+
 elif modo_app == "🔍 Consultor de Classificação":
     st.markdown("""
     <div class="header-container">
@@ -682,6 +937,7 @@ elif modo_app == "🔍 Consultor de Classificação":
                     
                     st.markdown(f"📦 [**Ver Produto no Cosmos (Tira-Teima)**]({link_cosmos})")
                     st.markdown(f"⚖️ [**Ver na Lei da Reforma (LC 214)**]({link_lei})")
+                consulta_2027.consultar_item(ncm_limpo)
             else: st.warning("Digite um NCM para pesquisar.")
 
     with tab2:
@@ -701,6 +957,8 @@ elif modo_app == "🔍 Consultor de Classificação":
                 if col_ncm:
                     st.success(f"Processando {len(df_lote)} linhas...")
                     resultados_lote = []
+                    resumo_ipi = consulta_2027.resumo_lote(consulta_2027.indice())
+                    st.caption("CBS padrão antes de benefícios. Para NCM com Ex, abra CBS e IPI 2027 e confira a descrição.")
                     prog_bar = st.progress(0)
                     total = len(df_lote)
                     for idx, row in df_lote.iterrows():
@@ -719,7 +977,9 @@ elif modo_app == "🔍 Consultor de Classificação":
                         resultados_lote.append({
                             'NCM Original': ncm_val, 'CFOP': cfop_val, 'Descrição TIPI': desc_tipi,
                             'Novo CST': res[3], 'cClassTrib': res[0], 'Regra Aplicada': res[1],
-                            'Status Tributário': res[2], 
+                            'Status Tributário': res[2],
+                            'CBS padrão 2027 (%)': float(consulta_2027.CBS_PADRAO),
+                            'IPI 2027 (preliminar)': resumo_ipi.get(ncm_limpo, "NCM não localizada"),
                             'Link Conferência (Web)': link_cosmos, 
                             'Base Legal (Clique Aqui)': formula_excel 
                         })
@@ -740,187 +1000,98 @@ elif modo_app == "🔍 Consultor de Classificação":
 # ==============================================================================
 # MODO 3: VALIDADOR XML (REFORMA)
 # ==============================================================================
-elif modo_app == "🛡️ Validador XML (Reforma)":
+# ==============================================================================
+# MODO 4: PRÉVIA DE EMISSÃO DE NF-e
+# ==============================================================================
+elif modo_app == "🧾 Emissão de NF-e":
     st.markdown("""
     <div class="header-container">
-        <div class="main-header">Validador XML - Reforma Tributária</div>
-        <div class="sub-header">Auditoria de Tags IBS/CBS e Classificação em Arquivos de Teste</div>
+        <div class="main-header">Emissão de NF-e</div>
+        <div class="sub-header">Visualize como IBS e CBS ficam destacados por fora do valor dos produtos</div>
     </div>
     """, unsafe_allow_html=True)
-    st.info("ℹ️ Suba arquivos XML (ou um ZIP) emitidos com o layout de teste da Reforma. O sistema confrontará as tags com o cálculo interno.")
-    uploaded_xmls = st.file_uploader("Selecione XMLs soltos ou Arquivo ZIP", type=['xml', 'zip'], accept_multiple_files=True)
-    if uploaded_xmls:
-        fingerprint_validador = calcular_fingerprint_uploads(uploaded_xmls)
-        if st.session_state.get('last_validador_upload') != fingerprint_validador:
-            st.session_state.df_validador = pd.DataFrame(processar_arquivos_com_barra(uploaded_xmls, 'SAIDA'))
-            st.session_state.last_validador_upload = fingerprint_validador
-            st.rerun()
-    if not st.session_state.df_validador.empty:
-        df_auditado = auditar_df(st.session_state.df_validador.copy(), aliq_ibs/100, aliq_cbs/100, regime_tributario)
-        divergencias = []
-        corretos = []
-        total_rows = len(df_auditado)
-        # Fix #4: guard para total_rows == 0
-        if total_rows == 0:
-            st.info("Nenhum item para analisar.")
-        else:
-            prog_bar = st.progress(0, text="🔍 Confrontando XML vs Regras...")
-            # Fix #4: usa enumerate para índice sequencial seguro
-            for i, (_, row) in enumerate(df_auditado.iterrows()):
-                xml_ibs = row.get('XML_vIBS', 0.0)
-                xml_class = str(row.get('XML_cClass', '')).strip()
-                sys_ibs = row.get('vIBS', 0.0)
-                sys_class = str(row.get('cClassTrib', '')).strip()
-                xml_cbs = row.get('XML_vCBS', 0.0)
-                sys_cbs = row.get('vCBS', 0.0)
 
-                status_class = "✅ OK" if xml_class == sys_class else "❌ Divergente"
-                diff_ibs = abs(xml_ibs - sys_ibs)
-                diff_cbs = abs(xml_cbs - sys_cbs)
-                status_ibs = "✅ OK" if diff_ibs < 0.05 else "❌ Divergente"
-                status_cbs = "✅ OK" if diff_cbs < 0.05 else "❌ Divergente"
-                status_valor = "✅ OK" if status_ibs == "✅ OK" and status_cbs == "✅ OK" else "❌ Valor Diferente"
+    st.info(
+        "Esta área gera uma **prévia educacional**. Ela não transmite, assina nem autoriza uma NF-e na SEFAZ. "
+        "As alíquotas podem ser ajustadas por item para testar cenários."
+    )
 
-                item = {
-                    'Chave NFe': row['Chave NFe'], 'Num NFe': row['Num NFe'],
-                    'Produto': row['Produto'], 'NCM': row['NCM'],
-                    'Valor Produto': row.get('Valor', 0.0),
-                    'cClass XML': xml_class, 'cClass Sistema': sys_class,
-                    'vIBS XML': xml_ibs, 'vIBS Sistema': sys_ibs,
-                    'vCBS XML': xml_cbs, 'vCBS Sistema': sys_cbs,
-                    'Status Classif.': status_class, 'Status IBS': status_ibs,
-                    'Status CBS': status_cbs, 'Status Valor': status_valor
-                }
+    aba_dados, aba_previa = st.tabs(["1 · Dados e itens", "2 · Prévia da NF-e"])
 
-                if status_class == "❌ Divergente" or status_valor == "❌ Valor Diferente":
-                    sugestoes = []
-                    if status_class == "❌ Divergente":
-                        sugestoes.append(f"Alterar cClass de '{xml_class}' para '{sys_class}'")
-                    if status_valor == "❌ Valor Diferente":
-                        sugestoes.append(f"Ajustar IBS p/ {sys_ibs:.2f} e CBS p/ {sys_cbs:.2f}")
-                    item['Recomendação / Esperado'] = " | ".join(sugestoes)
-                    divergencias.append(item)
-                else:
-                    item['Recomendação / Esperado'] = "Nenhuma ação necessária"
-                    corretos.append(item)
+    with aba_dados:
+        st.markdown("### Identificação da operação")
+        col_doc, col_emitente, col_destinatario = st.columns([.75, 1.25, 1.25])
+        with col_doc:
+            numero_nota = st.text_input("Número", value="000001", max_chars=9)
+            serie_nota = st.text_input("Série", value="1", max_chars=3)
+            data_emissao = st.date_input("Data de emissão", value=date.today())
+        with col_emitente:
+            emitente_nome = st.text_input("Razão social do emitente", value="Empresa Demonstração Ltda.")
+            emitente_cnpj = st.text_input("CNPJ do emitente", value="00.000.000/0001-00")
+            emitente_uf = st.text_input("UF do emitente", value="RS", max_chars=2).upper()
+        with col_destinatario:
+            destinatario_nome = st.text_input("Nome do destinatário", value="Cliente de Demonstração")
+            destinatario_documento = st.text_input("CNPJ/CPF do destinatário", value="000.000.000-00")
+            destinatario_uf = st.text_input("UF do destinatário", value="RS", max_chars=2).upper()
 
-                if i % 10 == 0:
-                    prog_bar.progress((i + 1) / total_rows)
-            prog_bar.empty()
-        st.divider()
-        k1, k2, k3 = st.columns(3)
-        k1.metric("Total Notas Analisadas", total_rows); k2.metric("XMLs Corretos", len(corretos)); k3.metric("Com Divergência", len(divergencias), delta_color="inverse")
-        
-        df_div = pd.DataFrame(divergencias) if divergencias else pd.DataFrame()
-        df_corr = pd.DataFrame(corretos) if corretos else pd.DataFrame()
-        
-        if not df_div.empty:
-            st.error(f"🚨 Encontramos {len(divergencias)} itens com divergência na tag de Reforma!")
-            exibir_dataframe_paginado(df_div, "validador_divergencias")
-        else: 
-            st.success("🎉 Parabéns! Todos os XMLs analisados estão em conformidade com as regras do sistema.")
-            
-        output = io.BytesIO()
-        with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-            if not df_div.empty:
-                df_div.to_excel(writer, index=False, sheet_name='Divergentes')
-                writer.sheets['Divergentes'].set_column('A:N', 18)
-            if not df_corr.empty:
-                df_corr.to_excel(writer, index=False, sheet_name='Corretos')
-                writer.sheets['Corretos'].set_column('A:N', 18)
-        st.download_button("📥 Baixar Relatório de Validação XML", output.getvalue(), "Relatorio_Validacao_XML.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        natureza_operacao = st.text_input("Natureza da operação", value="Venda de mercadoria")
+        st.markdown("### Itens da nota")
+        st.caption("Confira as alíquotas de cada item. Alterar a data de emissão preserva os valores editados.")
+        if data_emissao.year == 2027:
+            st.info("Regime geral de 2027 · CBS padrão de 10,4% e IBS de 0,1%. Confira os regimes específicos.")
+        itens_editados = st.data_editor(
+            st.session_state.itens_nota,
+            key="editor_itens_nota",
+            num_rows="dynamic",
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Descrição": st.column_config.TextColumn("Descrição", required=True, width="large"),
+                "NCM": st.column_config.TextColumn("NCM", width="medium"),
+                "CFOP": st.column_config.TextColumn("CFOP", width="small"),
+                "Qtd.": st.column_config.NumberColumn("Qtd.", min_value=0.0, step=1.0, format="%.2f"),
+                "Un.": st.column_config.TextColumn("Un.", width="small"),
+                "Valor unitário": st.column_config.NumberColumn("Valor unitário", min_value=0.0, step=10.0, format="R$ %.2f"),
+                "IBS (%)": st.column_config.NumberColumn("IBS (%)", min_value=0.0, max_value=50.0, step=.1, format="%.2f%%"),
+                "CBS (%)": st.column_config.NumberColumn("CBS (%)", min_value=0.0, max_value=50.0, step=.1, format="%.2f%%"),
+            },
+        )
+        st.session_state.itens_nota = itens_editados
 
-# ==============================================================================
-# MODO 4: CALCULADORA ONLINE RTC
-# ==============================================================================
-elif modo_app == "🧮 Calculadora Online RTC":
-    st.markdown("""
-    <div class="header-container">
-        <div class="main-header">Calculadora Online RTC</div>
-        <div class="sub-header">Integração Oficial com a Receita Federal (Motor de Cálculo)</div>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # Fix #14: verifica credenciais antes do upload para feedback imediato
-    _cred_id, _cred_sec = motor.ler_credenciais()
-    if not _cred_id or not _cred_sec:
-        st.warning(
-            "⚠️ **Credenciais não encontradas.** Configure `RTC_CLIENT_ID` e `RTC_CLIENT_SECRET` "
-            "em `.streamlit/secrets.toml` ou em variáveis de ambiente antes de usar esta função (exceto para API Local)."
+        itens_calculados, totais_nota = nota_fiscal.calcular_itens_nota(itens_editados)
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Produtos", nota_fiscal.formatar_moeda(totais_nota["produtos"]))
+        m2.metric("IBS por fora", nota_fiscal.formatar_moeda(totais_nota["ibs"]))
+        m3.metric("CBS por fora", nota_fiscal.formatar_moeda(totais_nota["cbs"]))
+        m4.metric("Total ilustrativo", nota_fiscal.formatar_moeda(totais_nota["nota"]))
+        st.caption("Fórmula demonstrada: total da nota = valor dos produtos + IBS destacado + CBS destacada.")
+
+    dados_nota = {
+        "numero": numero_nota,
+        "serie": serie_nota,
+        "emissao": data_emissao.strftime("%d/%m/%Y"),
+        "natureza": natureza_operacao,
+        "emitente_nome": emitente_nome,
+        "emitente_cnpj": emitente_cnpj,
+        "emitente_uf": emitente_uf,
+        "destinatario_nome": destinatario_nome,
+        "destinatario_documento": destinatario_documento,
+        "destinatario_uf": destinatario_uf,
+    }
+
+    with aba_previa:
+        st.markdown("### Espelho da nota")
+        st.caption("Confira especialmente as colunas coloridas e o quadro de totais.")
+        st.markdown(
+            nota_fiscal.gerar_preview_nota_html(dados_nota, itens_calculados, totais_nota),
+            unsafe_allow_html=True,
         )
 
-    url_api = url_api_selecionada if 'url_api_selecionada' in locals() else motor.URL_API_RTC_OFICIAL
-    st.caption(f"O endpoint em uso é: {url_api}")
-    
-    uploaded_xmls = st.file_uploader("Selecione XMLs soltos ou Arquivo ZIP", type=['xml', 'zip'], accept_multiple_files=True, key="rtc_uploader")
-    
-    if uploaded_xmls:
-        fingerprint_rtc = calcular_fingerprint_uploads(uploaded_xmls)
-        if 'rtc_lista_bruta' not in st.session_state or st.session_state.get('last_rtc_upload') != fingerprint_rtc:
-            with st.spinner("Extraindo itens dos XMLs..."):
-                st.session_state.rtc_lista_bruta = processar_arquivos_com_barra(uploaded_xmls, 'SAIDA')
-                st.session_state.last_rtc_upload = fingerprint_rtc
-                st.rerun()
-                
-        if 'rtc_lista_bruta' in st.session_state:
-            df_bruto = pd.DataFrame(st.session_state.rtc_lista_bruta)
-            
-            if not df_bruto.empty:
-                df_unicos = df_bruto.groupby(['NCM', 'CFOP', 'Valor'], dropna=False).first().reset_index()
-                
-                col1, col2 = st.columns(2)
-                col1.metric("Total de Itens Brutos", len(df_bruto))
-                col2.metric("Cálculos únicos", len(df_unicos), help="Agrupados por NCM, CFOP e valor para não reutilizar tributos em bases diferentes.")
-                
-                if st.button("🚀 Simular Classificação Online", type="primary"):
-                    import asyncio
-                    itens_lote = [
-                        {"ncm": row['NCM'], "cfop": row['CFOP'], "valor": row.get('Valor', 100.0)}
-                        for _, row in df_unicos.iterrows()
-                    ]
-                    loop = asyncio.new_event_loop()
-                    try:
-                        resultados_api = loop.run_until_complete(
-                            motor.simular_calculadora_rtc_lote(
-                                itens_lote, url_api,
-                                municipio=int(municipio_rtc), uf=uf_rtc
-                            )
-                        )
-                    finally:
-                        loop.close()
-                    for idx, resp in enumerate(resultados_api):
-                        resp['NCM'] = itens_lote[idx]['ncm']
-                        resp['CFOP'] = itens_lote[idx]['cfop']
-                        resp['Valor'] = itens_lote[idx]['valor']
+elif modo_app == "📄 Visualizador DANFE RTC":
+    simulador_ui.render_danfe()
 
-                    df_api = pd.DataFrame(resultados_api)
-                    df_final = pd.merge(df_bruto, df_api, on=['NCM', 'CFOP', 'Valor'], how='left')
-                    
-                    # Check for errors in the responses and alert the user
-                    erros_api = [r['Status_API'] for r in resultados_api if "Erro" in r['Status_API']]
-                    if erros_api:
-                        unique_errors = set(erros_api)
-                        st.warning(
-                            f"⚠️ A consulta à API RTC retornou erro(s) para {len(erros_api)} item(ns). "
-                            f"Detalhe dos erros: {', '.join(unique_errors)}"
-                        )
-                    else:
-                        st.success("✅ Processamento concluído!")
-                    
-                    cols_exibir = [c for c in ['Chave NFe', 'Num NFe', 'Produto', 'NCM', 'CFOP', 'Valor', 'cClassTrib_API', 'vIBS_API', 'vCBS_API', 'Status_API'] if c in df_final.columns]
-                    exibir_dataframe_paginado(df_final[cols_exibir], "calculadora_rtc")
-                    
-                    output = io.BytesIO()
-                    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-                        df_final.to_excel(writer, index=False, sheet_name='Calculadora_RTC')
-                        writer.sheets['Calculadora_RTC'].set_column('A:Z', 18)
-                    
-                    st.download_button(
-                        label="📥 Baixar Resultado Completo (Excel)",
-                        data=output.getvalue(),
-                        file_name="Resultado_Calculadora_RTC.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    )
+elif modo_app == "🧮 Simulador DF-e & Apuração":
+    simulador_ui.render()
 
 
 

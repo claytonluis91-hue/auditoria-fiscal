@@ -236,16 +236,10 @@ class TestAdversarialCases(unittest.TestCase):
             self.assertNotIn("Erro de Parse", res[i]["Status_API"])
 
     # --- ADV-04: Broad Exception Hiding in verificar_obrigatoriedade_ibs_cbs ---
-    def test_adv_verificar_obrigatoriedade_xml_vIBS_none_hides_error(self):
-        """
-        Verify that when xml_vIBS is None, the function raises a TypeError internally,
-        but it returns '🚨 Faltam Tags IBS/CBS (NT 2025.002)' instead of hiding the error.
-        """
+    def test_adv_grupo_ibs_cbs_presenca_independe_do_valor(self):
         valid_date = "2026-08-04T12:00:00"
-        # xml_vIBS is None
-        alert = motor.verificar_obrigatoriedade_ibs_cbs(valid_date, "200003", None, 0.9)
-        # Fixed: returns '🚨 Faltam Tags IBS/CBS (NT 2025.002)'
-        self.assertEqual(alert, "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        alerta = motor.verificar_obrigatoriedade_ibs_cbs(valid_date, "200003", None, 0.9)
+        self.assertEqual(alerta, "✅ Grupo IBS/CBS informado")
 
     # --- ADV-05: Missing NCM Column Crash in auditar_df Fallback ---
     def test_adv_auditar_df_missing_ncm_column_crash(self):
@@ -268,12 +262,10 @@ class TestAdversarialCases(unittest.TestCase):
         with open("motor.py", "r", encoding="utf-8") as f:
             content = f.read()
             
-        extrair_regras_count = len(re.findall(r"def extrair_regras\(", content))
         carregar_base_legal_count = len(re.findall(r"def carregar_base_legal\(", content))
         verificar_seletivo_count = len(re.findall(r"def verificar_seletivo\(", content))
         obter_cst_final_count = len(re.findall(r"def obter_cst_final\(", content))
         
-        self.assertEqual(extrair_regras_count, 1)
         self.assertEqual(carregar_base_legal_count, 1)
         self.assertEqual(verificar_seletivo_count, 1)
         self.assertEqual(obter_cst_final_count, 1)

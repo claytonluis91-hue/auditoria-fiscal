@@ -221,7 +221,7 @@ class TestE2EBase(unittest.TestCase):
         # Reforma tags container if any is present
         ref_tags = ""
         if cclass_tag or vibs_tag or vcbs_tag:
-            ref_tags = f"<impostoDevol>{cclass_tag}{vibs_tag}{vcbs_tag}</impostoDevol>"
+            ref_tags = f"<IBSCBS>{cclass_tag}<gIBSCBS>{vibs_tag}<gCBS>{vcbs_tag}</gCBS></gIBSCBS></IBSCBS>"
 
         return (
             f'<?xml version="1.0" encoding="UTF-8"?>'
@@ -238,8 +238,8 @@ class TestE2EBase(unittest.TestCase):
             f'        <ICMS><ICMS00><orig>0</orig><CST>00</CST><vICMS>18.00</vICMS></ICMS00></ICMS>'
             f'        <PIS><PISAliq><vPIS>1.65</vPIS></PISAliq></PIS>'
             f'        <COFINS><COFINSAliq><vCOFINS>7.60</vCOFINS></COFINSAliq></COFINS>'
+            f'        {ref_tags}'
             f'      </imposto>'
-            f'      {ref_tags}'
             f'    </det>'
             f'  </infNFe>'
             f'</NFe>'
@@ -363,16 +363,15 @@ class TestTier1FeatureCoverage(TestE2EBase):
         self.assertEqual(v_ibs, 0.0)
         self.assertEqual(v_cbs, 0.0)
 
-    def test_coverage_f2_fallback_ncm_prefix_anexo_vii(self):
-        # Capitulo 10 is mapped in rules to ANEXO VII (Red 60%)
+    def test_coverage_f2_fallback_nao_presume_beneficio_por_capitulo(self):
+        # Não se presume o benefício para todo o capítulo 10.
         row = {"NCM": "10011100", "CFOP": "5102", "Valor": 100.0, "vICMS": 0.0, "vPIS": 0.0, "vCOFINS": 0.0}
         cclass, desc, status, cst, origem, _, _, _, v_ibs, v_cbs = motor.classificar_item(
             row, self.mapa_regras, self.df_json, self.df_tipi, self.aliq_ibs, self.aliq_cbs
         )
-        self.assertEqual(cclass, "200034")
-        self.assertIn("REDUZIDA 60%", status)
-        # Expected value is base (100) * aliq_ibs (0.177) * (1 - 0.6) = 100 * 0.177 * 0.4 = 7.08
-        self.assertAlmostEqual(v_ibs, 7.08, places=2)
+        self.assertEqual(cclass, "000001")
+        self.assertEqual(status, "PADRAO")
+        self.assertAlmostEqual(v_ibs, 17.7, places=2)
 
     def test_coverage_f2_fallback_excecoes_lc214(self):
         # Soap liquid (34013000) is an exception to the Chapter 34 reduction in Anexo VIII.
@@ -383,7 +382,7 @@ class TestTier1FeatureCoverage(TestE2EBase):
         )
         self.assertEqual(cclass, "000001")
         self.assertEqual(status, "PADRAO")
-        self.assertEqual(origem, "Exceção LC 214 (Padrão Forçado)")
+        self.assertEqual(origem, "Exceção LC 214: conferir o enquadramento da operação")
         self.assertAlmostEqual(v_ibs, 17.7, places=2)
 
     def test_coverage_f2_fallback_json_lookup(self):
@@ -453,19 +452,19 @@ class TestTier1FeatureCoverage(TestE2EBase):
     # --- Feature 4: Tax Reform Tags compliance and date rules ---
 
     def test_coverage_f4_reform_date_pre(self):
-        # Before crossover date (03/Aug/2026)
-        alert = motor.verificar_obrigatoriedade_ibs_cbs("2026-08-02T12:00:00", None, 0.0, 0.0)
+        # Before the beginning of the transition
+        alert = motor.verificar_obrigatoriedade_ibs_cbs("2025-12-31T12:00:00", None, 0.0, 0.0)
         self.assertEqual(alert, "🟢 Antes da Reforma")
 
     def test_coverage_f4_reform_date_post_missing_tags(self):
         # After crossover date, tags missing
         alert = motor.verificar_obrigatoriedade_ibs_cbs("2026-08-03T12:00:00", None, 0.0, 0.0)
-        self.assertEqual(alert, "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        self.assertEqual(alert, "⚠️ Grupo IBS/CBS ausente — verificar obrigação aplicável")
 
     def test_coverage_f4_reform_date_post_present_tags(self):
         # After crossover date, tags present
         alert = motor.verificar_obrigatoriedade_ibs_cbs("2026-08-03T12:00:00", "200003", 0.1, 0.9)
-        self.assertEqual(alert, "✅ Tags Presentes")
+        self.assertEqual(alert, "✅ Grupo IBS/CBS informado")
 
     def test_coverage_f4_reform_date_invalid(self):
         alert = motor.verificar_obrigatoriedade_ibs_cbs("invalid-date-format", None, 0.0, 0.0)
@@ -479,8 +478,8 @@ class TestTier1FeatureCoverage(TestE2EBase):
         itens = motor.processar_xml_detalhado(tree, NAMESPACE)
         self.assertEqual(len(itens), 1)
         self.assertEqual(itens[0]["XML_cClass"], "200003")
-        self.assertEqual(itens[0]["XML_vIBS"], 0.10)
-        self.assertEqual(itens[0]["XML_vCBS"], 0.90)
+        self.assertEqual(str(itens[0]["XML_vIBS"]), "0.10")
+        self.assertEqual(str(itens[0]["XML_vCBS"]), "0.90")
 
 
 # ==============================================================================
@@ -563,21 +562,15 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         self.assertEqual(len(res), 1)
         self.assertIn("Erro HTTP: 500", res[0]["Status_API"])
 
-    @mock.patch("motor.ler_credenciais", return_value=(None, None))
-    def test_boundary_f1_batch_missing_credentials(self, mock_ler):
-        motor.obter_token_receita = self.original_obter_token
-        try:
-            loop = asyncio.new_event_loop()
-            try:
-                res = loop.run_until_complete(
-                    motor.simular_calculadora_rtc_lote([{"ncm": "10063021", "cfop": "5102", "valor": 10.0}])
-                )
-            finally:
-                loop.close()
-            self.assertEqual(len(res), 1)
-            self.assertIn("Credenciais (Client ID/Secret) não encontradas", res[0]["Status_API"])
-        finally:
-            motor.obter_token_receita = self.mock_obter_token
+    @mock.patch("motor.ler_credenciais")
+    @mock.patch("requests.post")
+    def test_boundary_f1_rota_publica_sem_credenciais(self, mock_post, mock_ler):
+        mock_post.return_value.json.return_value = {"itens": []}
+        item = {"ncm": "10063021", "cfop": "5102", "valor": 10, "dataHoraEmissao": "2026-12-10"}
+        res = asyncio.run(motor.simular_calculadora_rtc_lote([item]))
+        mock_ler.assert_not_called()
+        self.assertIn("Sem Itens", res[0]["Status_API"])
+        self.assertNotIn("Authorization", mock_post.call_args.kwargs["headers"])
 
     # --- Feature 2: Offline Fallback matching ---
 
@@ -591,30 +584,24 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         self.assertIn("ZERO", status)
 
     def test_boundary_f2_cfop_group_matching_bonificacao(self):
-        # CFOP 5910 is bonificacao -> forces Zero IBS/CBS
+        # Bonificação, doação ou brinde exigem análise.
         row = {"NCM": "99999999", "CFOP": "5.9.1.0", "Valor": 100.0}
         cclass, _, status, cst, _, _, _, _, v_ibs, v_cbs = motor.classificar_item(
             row, self.mapa_regras, self.df_json, self.df_tipi, self.aliq_ibs, self.aliq_cbs
         )
-        self.assertEqual(cclass, "410001")
-        self.assertEqual(status, "NÃO INCIDÊNCIA")
-        self.assertEqual(cst, "410")
-        self.assertEqual(v_ibs, 0.0)
-        self.assertEqual(v_cbs, 0.0)
+        self.assertEqual((cclass, cst, status), ("", "", "REVISAR OPERAÇÃO"))
+        self.assertTrue(pd.isna(v_ibs) and pd.isna(v_cbs))
 
-    def test_boundary_f2_cst_fallback_defaults_to_000(self):
-        # If classification code has no entry in internally defined CST mapping, must return 000
-        cst = motor.obter_cst_final("unknown_class_code", self.df_json)
-        self.assertEqual(cst, "000")
+    def test_cst_desconhecido_sem_padrao(self):
+        self.assertEqual(motor.obter_cst_final("unknown_class_code", self.df_json), "")
 
     def test_boundary_f2_simples_nacional_crt1(self):
-        # CRT = 1 triggers Simples Nacional rules immediately (cClass = 200020, CST = 000)
+        # CRT 1 não define o enquadramento do produto.
         row = {"NCM": "10063021", "CFOP": "5102", "Valor": 100.0}
         cclass, _, status, cst, _, _, _, _, v_ibs, v_cbs = motor.classificar_item(
             row, self.mapa_regras, self.df_json, self.df_tipi, self.aliq_ibs, self.aliq_cbs, crt="1"
         )
-        self.assertEqual(cclass, "200020")
-        self.assertEqual(cst, "000")
+        self.assertEqual((cclass, cst), ("", ""))
         self.assertEqual(v_ibs, 0.0)
         self.assertEqual(v_cbs, 0.0)
 
@@ -707,11 +694,11 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
     def test_boundary_f4_reform_exact_crossover_date(self):
         # Exact crossover date: 2026-08-03T00:00:00
         alert = motor.verificar_obrigatoriedade_ibs_cbs("2026-08-03T00:00:00", None, 0.0, 0.0)
-        self.assertEqual(alert, "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        self.assertEqual(alert, "⚠️ Grupo IBS/CBS ausente — verificar obrigação aplicável")
 
     def test_boundary_f4_reform_date_missing_dhEmi(self):
         alert = motor.verificar_obrigatoriedade_ibs_cbs(None, None, 0.0, 0.0)
-        self.assertEqual(alert, "🟢 Antes da Reforma")
+        self.assertEqual(alert, "ℹ️ Data de emissão não informada")
 
     def test_boundary_f4_xml_tag_vICMS_none_value(self):
         # XML tag <vICMS> has empty/None value
@@ -742,19 +729,19 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
             '    <emit><xNome>Emp</xNome></emit>'
             '    <det nItem="1">'
             '      <prod><cProd>A</cProd><xProd>P</xProd><NCM>10063021</NCM><CFOP>5102</CFOP><vProd>10.0</vProd></prod>'
-            '      <impostoDevol><cClassTrib>200003</cClassTrib><vIBS></vIBS><vCBS></vCBS></impostoDevol>'
+            '      <imposto><IBSCBS><cClassTrib>200003</cClassTrib><vIBS></vIBS><vCBS></vCBS></IBSCBS></imposto>'
             '    </det>'
             '  </infNFe>'
             '</NFe>'
         ).encode("utf-8")
         tree = ET.parse(io.BytesIO(xml_bytes))
         itens = motor.processar_xml_detalhado(tree, NAMESPACE)
-        self.assertEqual(itens[0]["XML_vIBS"], 0.0)
-        self.assertEqual(itens[0]["XML_vCBS"], 0.0)
+        self.assertIsNone(itens[0]["XML_vIBS"])
+        self.assertIsNone(itens[0]["XML_vCBS"])
 
     def test_boundary_f4_xml_cClass_empty_string(self):
         alert = motor.verificar_obrigatoriedade_ibs_cbs("2026-08-04T12:00:00", "", 1.0, 1.0)
-        self.assertEqual(alert, "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        self.assertEqual(alert, "⚠️ Grupo IBS/CBS ausente — verificar obrigação aplicável")
 
 
 # ==============================================================================
@@ -822,27 +809,24 @@ class TestTier3CrossFeatureCombinations(TestE2EBase):
         cclass, desc, status, cst, origem, _, _, _, v_ibs, v_cbs = motor.classificar_item(
             row, self.mapa_regras, self.df_json, self.df_tipi, self.aliq_ibs, self.aliq_cbs, crt="1"
         )
-        self.assertEqual(cclass, "200020")
+        self.assertEqual(cclass, "")
         self.assertEqual(v_ibs, 0.0)
 
         # App audit integration check
         df = pd.DataFrame([row])
         with mock.patch("streamlit.progress"):
             res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="1")
-        self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "⚠️ Grupo IBS/CBS ausente — verificar obrigação aplicável")
 
     @mock.patch("requests.post")
     def test_cross_auth_failure_with_sqlite_cache_hit(self, mock_post):
-        # SQLite contains cached item. Even if API token generation fails (returns None),
-        # the cached values must be used successfully.
-        conn = sqlite3.connect(self.temp_db_path)
-        cursor = conn.cursor()
-        cursor.execute("""
-            INSERT INTO api_cache (ncm, cfop, valor, municipio, uf, cclass_trib, v_ibs, v_cbs, status_api)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, ("10063021", "5102", 10.0, 4314902, "RS", "200003", 0.0, 0.0, "✅ Sucesso"))
-        conn.commit()
-        conn.close()
+        df = pd.DataFrame([{"NCM": "10063021", "CFOP": "5102", "Valor": 10.0}])
+        retorno = [{"cClassTrib_API": "200003", "vIBS_API": 0.0, "vCBS_API": 0.0, "Status_API": "✅ Sucesso"}]
+        with mock.patch.object(motor, "simular_calculadora_rtc_lote", return_value=retorno):
+            motor.classificar_itens_lote(
+                df, self.mapa_regras, self.df_json, self.df_tipi, self.aliq_ibs, self.aliq_cbs,
+                crt="3", municipio=4314902, uf="RS",
+            )
 
         # Mock token request to fail
         mock_resp = mock.MagicMock()
@@ -861,10 +845,9 @@ class TestTier3CrossFeatureCombinations(TestE2EBase):
         self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
         self.assertEqual(res_df.iloc[0]["Fonte Classificação"], "API Primária (Cache SQLite)")
 
-    @mock.patch("motor.ler_credenciais", return_value=(None, None))
-    def test_cross_xml_reform_parsing_with_invalid_credentials(self, mock_creds):
-        # We parse an XML representing a transaction post-reform. It has tags in it.
-        # Credential search fails. The audit flow must preserve XML tags and fall back.
+    @mock.patch("requests.post", side_effect=requests.exceptions.ConnectionError())
+    def test_cross_xml_reform_parsing_with_unavailable_api(self, mock_post):
+        # Preserve the groups from the fiscal XML when the public API is unavailable.
         xml_bytes = self.helper_create_xml(
             cclass="200003", vibs="0.10", vcbs="0.90", dh_emi="2026-08-04T10:00:00"
         )
@@ -875,9 +858,10 @@ class TestTier3CrossFeatureCombinations(TestE2EBase):
         with mock.patch("streamlit.progress"):
             res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="3")
             
-        self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "✅ Tags Presentes")
-        self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003") # from offline fallback since credentials failed
+        self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "✅ Grupo IBS/CBS informado")
+        self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
         self.assertEqual(res_df.iloc[0]["Fonte Classificação"], "Offline (JSON Local)")
+        mock_post.assert_called_once()
 
 
 # ==============================================================================
@@ -956,7 +940,7 @@ class TestTier4RealWorldWorkloads(TestE2EBase):
         self.assertEqual(len(res_df), 1)
         self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
         # Split payment checked
-        self.assertEqual(res_df.iloc[0]["Split Retido"], 0.0)
+        self.assertEqual(res_df.iloc[0]["Split simulado"], 0.0)
 
     def test_scenario_3_mixed_xmls_audit(self):
         # Auditing a list of mixed XML records: pre and post-reform, check compliance alerts
@@ -972,9 +956,9 @@ class TestTier4RealWorldWorkloads(TestE2EBase):
         # Row 0: Pre-reform
         self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "🟢 Antes da Reforma")
         # Row 1: Post-reform, tags missing
-        self.assertEqual(res_df.iloc[1]["Alerta Obrigatoriedade"], "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
-        # Row 2: Post-reform, cClass present but vIBS/vCBS are 0.0 (treated as missing if vIBS == 0.0 and date >= 03/Aug/2026)
-        self.assertEqual(res_df.iloc[2]["Alerta Obrigatoriedade"], "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        self.assertEqual(res_df.iloc[1]["Alerta Obrigatoriedade"], "⚠️ Grupo IBS/CBS ausente — verificar obrigação aplicável")
+        # Zero can be an explicitly reported value.
+        self.assertEqual(res_df.iloc[2]["Alerta Obrigatoriedade"], "✅ Grupo IBS/CBS informado")
 
     @mock.patch("requests.post")
     def test_scenario_4_sqlite_cache_performance_under_repetition(self, mock_post):
@@ -1037,7 +1021,7 @@ class TestTier4RealWorldWorkloads(TestE2EBase):
             
         self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
         self.assertEqual(res_df.iloc[0]["Fonte Classificação"], "API Primária")
-        self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "🚨 Faltam Tags IBS/CBS (NT 2025.002)")
+        self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "⚠️ Grupo IBS/CBS ausente — verificar obrigação aplicável")
 
 
 if __name__ == "__main__":

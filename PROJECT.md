@@ -1,16 +1,19 @@
 # Project: cClass Auditor AI Optimization and Reforma Tributaria Integration
 
 ## Architecture
-The application consists of three main modules:
+The application consists of four main modules:
 1. `app.py` (Streamlit Frontend): Entry point, user interface, file uploading, pagination, tab rendering, and high-level orchestration of the audit/validation modes.
 2. `motor.py` (Core Calculations & API Client): Performs rule-based classification, fallback mapping, and communicates with the official Receita Federal API RTC (`consumo.tributos.gov.br`).
 3. `utils.py` (Utility Functions): Formats NCM strings, computes hashes, creates hyperlinks, and exports data to Excel files.
+4. `nota_fiscal.py` (NF-e Preview): Calculates item totals with IBS/CBS outside the product price and renders the educational invoice preview.
+5. `simulador_fiscal.py` (RTC Domain Engine): Generates/parses RTC XML, calculates assisted assessment, controls credit release and renders the vector DANFE PDF.
+6. `simulador_ui.py` (Integrated Streamlit Workspace): Connects issuer, viewer, batch import, settlement events, adjustments and audit log.
 
 ```
 +---------------------------------------------------------------------------------------------------+
 |                                      app.py (Streamlit Frontend)                                  |
 |  - Mode 1: Auditoria (Calls motor.py)       - Mode 2: Consultor (Interactive/Lote NCM classification)|
-|  - Mode 3: Validador XML (Compares tags)    - Mode 4: Calculadora Online (Agrupamento e Chamadas) |
+|  - Mode 3: Validador XML (Compares tags)    - Mode 4: Prévia de emissão de NF-e (IBS/CBS por fora) |
 +---------------------------------------------------------------------------------------------------+
                                                  │
                                                  ▼
@@ -47,6 +50,9 @@ The application consists of three main modules:
 ## Code Layout
 - `app.py`: Streamlit frontend application.
 - `motor.py`: Tax engine rules, XML/SPED parsing, and API client.
+- `nota_fiscal.py`: Educational NF-e preview calculations and safe HTML rendering.
+- `simulador_fiscal.py`: Pure simulation rules, XML/PDF generation and batch import.
+- `simulador_ui.py`: Streamlit interface for DF-e, DANFE and assisted assessment.
 - `utils.py`: Common helpers (Excel exports, hashes, string manipulation).
 - `tests/test_motor.py`: Existing unit tests.
 - `tests/test_e2e.py`: New E2E tests (to be added in Milestone 1).

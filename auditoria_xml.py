@@ -1,0 +1,413 @@
+"""Conferências da NF-e por item. A estimativa fiscal não substitui evidência da operação."""
+from collections import Counter
+from decimal import Decimal
+from functools import lru_cache
+from pathlib import Path
+import json
+import re
+import io
+
+import pandas as pd
+
+import consulta_2027
+import motor
+import rtc_validacao
+
+CLASSE = "Código da Classificação Tributária"
+CST = "Código da Situação Tributária"
+PORTAL = "https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D"
+
+
+@lru_cache(maxsize=1)
+def referencia():
+    return json.loads(Path(__file__).with_name("referencia_nfe.json").read_text(encoding="utf8"))
+
+
+def verificacao_rtc_2026():
+    return pd.read_csv(Path(__file__).with_name("vinculos_rtc_20261212.csv"), dtype=str, sep=";")
+
+
+def verificar_bases(regras, tipi):
+    ref = referencia()
+    classes = ref["classificacoes"]
+    ocorrencias = []
+
+    def registrar(base, codigo, motivo):
+        ocorrencias.append({"Base": base, "Código": codigo, "Achado": motivo})
+
+    presentes = Counter()
+    for linha in regras.to_dict("records"):
+        codigo = str(linha.get(CLASSE, ""))
+        presentes[codigo] += 1
+        esperado = classes.get(codigo)
+        if not esperado:
+            registrar("JSON", codigo, "Ausente na referência v1.71")
+            continue
+        for campo, valor in esperado.items():
+            atual = linha.get(campo)
+            if pd.isna(atual):
+                atual = ""
+            if str(atual) != valor:
+                registrar("JSON", codigo, f"{campo} · local {atual} / oficial {valor}")
+    for codigo in classes:
+        if presentes[codigo] != 1:
+            registrar("JSON", codigo, f"{presentes[codigo]} registros, esperado um")
+    for codigo, cst in motor.MAPA_CST_CORRETO.items():
+        if classes.get(codigo, {}).get(CST) != cst:
+            registrar("Mapa CST", codigo, f"CST {cst} incompatível com a referência")
+    for cfop in sorted(set(motor.CFOP_CONDICIONAL) | motor.CFOP_EXPORTACAO):
+        if cfop not in ref["cfop"]:
+            registrar("CFOP", cfop, "Regra sem correspondência na tabela 2.10")
+    validos = {str(n) for n in tipi.index if len(str(n)) == 8}
+    prefixos = {n[:i] for n in validos for i in range(4, 9)}
+    for anexo, config in motor.CONFIG_ANEXOS.items():
+        codigo = config["cClassTrib"]
+        regra = classes.get(codigo, {})
+        if regra.get(CST) != config["CST_Default"] or any(
+            rtc_validacao.numero(regra.get(f"Percentual Redução {t}")) != config["Reducao"]*100
+            for t in ("IBS", "CBS")
+        ):
+            registrar(anexo, codigo, "CST ou redução divergente da referência")
+        for prefixo in motor.NCM_ANEXOS[anexo].split():
+            if prefixo not in prefixos:
+                registrar(anexo, prefixo, "Sem NCM correspondente na TIPI selecionada")
+    for anexo, codigos in motor.NCM_ANEXOS_CONDICIONAIS.items():
+        for prefixo in codigos:
+            if prefixo not in prefixos:
+                registrar("Condicional " + anexo, prefixo, "Conferir posição ou vigência na TIPI")
+    return pd.DataFrame(ocorrencias, columns=["Base", "Código", "Achado"])
+
+
+def conferir_vinculo(cfop, ncm, cst, codigo, dia, modelo, tipi, sentido=None):
+    ref = referencia()
+    operacao = ref["cfop"].get(cfop)
+    classe = ref["classificacoes"].get(codigo)
+    erros, avisos = [], []
+    if not operacao:
+        avisos.append("CFOP ausente da tabela 2.10")
+    else:
+        if dia and (dia.isoformat() < operacao["inicio"] or
+                    (operacao["fim"] and dia.isoformat() > operacao["fim"])):
+            erros.append("CFOP fora da vigência")
+        if modelo == "55" and not operacao["nfe"]:
+            erros.append("CFOP não habilitado para NF-e")
+        if (sentido == "1" and cfop[0] in "123") or (sentido == "0" and cfop[0] in "567"):
+            erros.append("CFOP incompatível com tpNF do emitente")
+    if not dia:
+        avisos.append("Data ausente ou inválida")
+    if not re.fullmatch(r"[0-9]{8}", ncm) or ncm not in tipi.index:
+        avisos.append("Conferir NCM completa e vigência na TIPI")
+    if not classe:
+        avisos.append("cClassTrib ausente ou não localizado na v1.71")
+    else:
+        if cst != classe[CST]:
+            erros.append(f"CST incompatível com {codigo} · tabela indica {classe[CST]}")
+        if modelo in ("55", "65") and classe["NFe" if modelo == "55" else "NFCe"] != "Sim":
+            erros.append("cClassTrib incompatível com o modelo")
+        inicio, fim = classe["Início da vigência"], classe["Fim da vigência"]
+        if dia and (dia.isoformat() < inicio or (fim and dia.isoformat() > fim)):
+            erros.append("cClassTrib fora da vigência da referência")
+    if condicao := motor.condicao_cfop(cfop):
+        avisos.append(condicao)
+    if cfop in motor.CFOP_EXPORTACAO:
+        avisos.append("Conferir prova da exportação e modalidade")
+    if codigo == "200020":
+        avisos.append("Confirmar operação de cooperativa e regime específico")
+    if codigo in ("200022", "200024", "550020"):
+        avisos.append("Conferir origem, destino, adquirente e condições ZFM/ALC")
+    if codigo in ("410001", "410003", "410026", "410999"):
+        avisos.append("Conferir natureza, contraprestação e créditos da operação")
+    if codigo in {v["cClassTrib"] for v in motor.CONFIG_ANEXOS.values()}:
+        anexo = next(a for a, v in motor.CONFIG_ANEXOS.items() if v["cClassTrib"] == codigo)
+        if (not ncm.startswith(tuple(motor.NCM_ANEXOS[anexo].split()))
+                or ncm.startswith(motor.EXCLUSOES_ANEXOS.get(anexo, ())) or ncm in motor.EXCECOES_LC214):
+            avisos.append(f"NCM sem correspondência na regra local do {anexo} para {codigo}")
+        avisos.append("Conferir descrição, exceções e destinação do benefício")
+    if codigo == "410004" and not cfop.startswith("7"):
+        avisos.append("Verificar fundamento da exportação para este CFOP")
+    if cfop in motor.CFOP_EXPORTACAO and codigo == "000001":
+        avisos.append("Tributação integral em operação de exportação · conferir modalidade")
+    return erros, avisos
+
+
+def separar_documentos(df, eventos):
+    if df.empty:
+        return df, pd.DataFrame()
+    identificados = df["Chave NFe"].str.fullmatch(r"[0-9]{6}[A-Z0-9]{12}[0-9]{26}", na=False)
+    chaves = ["Chave NFe", "Ambiente DF-e", "Item do DF-e"]
+    duplicado = identificados & df["Item do DF-e"].notna() & df.duplicated(chaves)
+    repetidos = identificados & df["Item do DF-e"].notna() & df.duplicated(chaves, keep=False)
+    conflito = pd.Series(False, index=df.index)
+    if repetidos.any():
+        campos = [k for k in df if k.startswith("XML_") or k in ("NCM", "CFOP", "Produto", "Valor", "dhEmi")]
+        variantes = df.loc[repetidos].groupby(chaves, dropna=False)[campos].transform("nunique", dropna=False)
+        conflito.loc[repetidos] = variantes.gt(1).any(axis=1)
+    cancelados = {(e["chave"], e["ambiente"]) for e in eventos if e["tipo"] in ("110111", "110112")}
+    cancelado = pd.Series([(c, a) in cancelados for c, a in zip(df["Chave NFe"], df["Ambiente DF-e"])], index=df.index)
+    fora = duplicado | cancelado | conflito
+    retirados = df.loc[fora, chaves + ["Produto", "Valor", "Tipo"]].copy()
+    retirados["Motivo"] = cancelado[fora].map({True: "Evento de cancelamento", False: "Item duplicado"})
+    if conflito.any():
+        retirados.loc[conflito & ~cancelado, "Motivo"] = "Mesma chave e item com conteúdos diferentes"
+    return df.loc[~fora].reset_index(drop=True), retirados
+
+
+def cruzar(xml, sped):
+    if xml.empty or sped.empty:
+        return pd.DataFrame()
+    def totais(df):
+        return df.groupby("Chave NFe")["Valor"].sum()
+    dados = pd.concat([totais(xml).rename("XML"), totais(sped).rename("SPED")], axis=1)
+    dados["Diferença"] = (dados.XML - dados.SPED).round(2)
+    return dados[dados["Diferença"].isna() | (dados["Diferença"].abs() > 0.01)].reset_index()
+
+
+def cruzar_itens(xml, sped):
+    """Compara o número do item do XML ao NUM_ITEM do C170, sem presumir igual CFOP na entrada."""
+    if xml.empty or sped.empty or "Item do DF-e" not in sped:
+        return pd.DataFrame()
+    chaves = ["Chave NFe", "Item do DF-e"]
+    def preparar(df):
+        dados = df[chaves + ["NCM", "CFOP", "Valor"]].copy()
+        dados["Item do DF-e"] = dados["Item do DF-e"].astype(str).str.lstrip("0")
+        return dados.groupby(chaves, dropna=False).agg(
+            NCM=("NCM", "first"), CFOP=("CFOP", "first"), Valor=("Valor", "sum"), Registros=("Valor", "size")
+        )
+    linhas = preparar(xml).add_suffix(" XML").join(preparar(sped).add_suffix(" SPED"), how="outer")
+    linhas["Diferença"] = (linhas["Valor XML"] - linhas["Valor SPED"]).round(2)
+    pendencia = (linhas["Diferença"].isna() | linhas["Diferença"].abs().gt(.01)
+                 | linhas["Registros SPED"].ne(1) | linhas["NCM XML"].ne(linhas["NCM SPED"]))
+    if xml["Tipo"].eq("SAIDA").all():
+        pendencia |= linhas["CFOP XML"].ne(linhas["CFOP SPED"])
+    return linhas[pendencia].reset_index()
+
+
+def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
+    if df_auditado.empty:
+        return pd.DataFrame()
+    resultados = []
+    tabela = {r[CLASSE]: r for r in df_regras_json.to_dict("records") if CLASSE in r}
+    vinculos_ncm = motor.conferir_vinculos_ncm_rtc(df_auditado, url, versao)
+    ipi = consulta_2027.resumo_lote(consulta_2027.indice()) if df_auditado["dhEmi"].astype(str).str.startswith("2027").any() else {}
+    for (_, row), vinculo_ncm in zip(df_auditado.iterrows(), vinculos_ncm, strict=True):
+        codigo = row.get("XML_cClass")
+        if pd.isna(codigo):
+            codigo = ""
+        regra = tabela.get(codigo)
+        dia = rtc_validacao.data_emissao(row.get("dhEmi"))
+        cfop, ncm = str(row["CFOP"]), str(row["NCM"])
+        alertas, avisos = conferir_vinculo(cfop, ncm, row.get("XML_CST_RTC"), codigo, dia,
+                                           row.get("Modelo DF-e"), tipi, row.get("tpNF"))
+        alertas.extend(rtc_validacao.conferir_item(row))
+        if pd.isna(row.get("Carga Projetada")):
+            avisos.append(row["Critério local"])
+        for campo in ("Alertas RTC do DF-e", "Detalhe XSD"):
+            if row.get(campo):
+                alertas.append(row[campo])
+        if not str(row.get("Validação XSD", "")).startswith(("Válido", "Inválido")):
+            avisos.append("XSD não conferido")
+        if vinculo_ncm == "Incompatível":
+            alertas.append("NCM incompatível com o cClassTrib no RTC")
+        elif vinculo_ncm != "Compatível":
+            avisos.append(f"Aplicabilidade NCM no RTC · {vinculo_ncm}")
+        if row.get("XML_grupo_IBSCBS") and not codigo:
+            alertas.append("IBSCBS/cClassTrib ausente")
+        if codigo and not regra:
+            avisos.append("cClassTrib ausente da base local")
+        if row.get("Condições legais a conferir"):
+            avisos.append("Conferir requisitos legais do produto")
+        sugestao = row.get("cClassTrib sugerido (estimativa)", row.get("cClassTrib"))
+        if codigo and sugestao and not pd.isna(sugestao) and codigo != sugestao:
+            avisos.append("Enquadramento diferente da estimativa local")
+        if motor.verificar_seletivo(ncm) or row.get("XML_grupo_IS"):
+            avisos.append("Revisar incidência do IS separadamente")
+        situacao_ipi = ipi.get(ncm, "") if dia and dia.year == 2027 else ""
+        if situacao_ipi == consulta_2027.CONFERIR or (
+            situacao_ipi == consulta_2027.ZERO and (rtc_validacao.numero(row.get("IPI declarado")) or 0) > 0
+        ):
+            avisos.append("IPI preliminar · revisar descrição e vigência")
+        if codigo == "000001" and dia and dia.year in (2026, 2027) and row.get("CRT XML") == "3":
+            taxas = ("0.1", "0", "0.9") if dia.year == 2026 else ("0.05", "0.05", str(consulta_2027.CBS_PADRAO))
+            for imposto, taxa in zip(("IBSUF", "IBSMun", "CBS"), taxas):
+                valor = rtc_validacao.numero(row.get("XML_p" + imposto))
+                if valor is not None and valor != Decimal(taxa):
+                    avisos.append(f"{imposto} difere do padrão de {dia.year} · verificar exceções")
+        if row.get("XML_gIBSCBS"):
+            partes = [rtc_validacao.numero(row.get(c)) for c in ("XML_vIBSUF", "XML_vIBSMun")]
+            if None not in partes:
+                status_soma, _ = rtc_validacao.comparar_valor(
+                    row.get("XML_vIBS"), sum(partes), Decimal("0.01")
+                )
+                if status_soma == "Divergente":
+                    alertas.append("IBS total do item difere de IBS UF + IBS município")
+
+        fonte = row.get("Fonte Classificação", "")
+        codigo_consultado = row.get("cClassTrib enviado ao RTC")
+        calculado = fonte.startswith("API Primária")
+        comparavel = (
+            calculado and codigo and codigo == codigo_consultado
+            and row.get("Origem da base consultada") == "vBC declarada no XML"
+        )
+        if calculado and codigo_consultado != row.get("cClassTrib"):
+            alertas.append("cClassTrib devolvido pelo RTC difere do código consultado")
+            comparavel = False
+        for tributo in ("IBS", "CBS"):
+            if row.get("XML_gIBSCBSMono"):
+                break
+            esperado = row.get(f"v{tributo}") if comparavel else None
+            status, _ = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.01"))
+            if status == "Divergente":
+                alertas.append(f"{tributo} difere do retorno RTC")
+
+        item = {
+            "Chave NF-e": row.get("Chave NFe"), "Item": row.get("Item do DF-e"),
+            "Produto": row.get("Produto"), "NCM": row.get("NCM"), "CFOP": row.get("CFOP"),
+            "Emissão": row.get("dhEmi"), "Modelo": row.get("Modelo DF-e"),
+            "Ambiente": row.get("Ambiente DF-e"), "CRT": row.get("CRT XML"), "CRT avaliado": row.get("CRT avaliado"),
+            "Fase RTC em produção": row.get("Fase RTC em produção"),
+            "Grupo IBS/CBS": row.get("Alerta Obrigatoriedade"), "Validação XSD": row.get("Validação XSD"),
+            "Fonte do esperado": fonte, "Referência do enquadramento": row.get("Origem Legal"),
+            "Data usada no cálculo RTC": row.get("Data usada no cálculo RTC"),
+            "Origem da base consultada": row.get("Origem da base consultada"),
+            "Município usado no cálculo RTC": row.get("Município usado no cálculo RTC"),
+            "Origem do município consultado": row.get("Origem do município consultado"),
+            **{campo: row.get(campo) for campo in campos},
+            "Situação da consulta RTC": row.get("Situação da consulta RTC"),
+            "Vínculo NCM e cClassTrib no RTC": vinculo_ncm,
+            "Condições legais a conferir": motor.condicoes_legais_rtc(
+                row.get("NCM"), regra.get("Url da Legislação") if regra else None,
+            ),
+            "cClassTrib enviado ao RTC": codigo_consultado,
+            "Origem do cClassTrib consultado": row.get("Origem do cClassTrib consultado"),
+            "cClassTrib devolvido pelo RTC": row.get("cClassTrib") if calculado else None,
+            "cClassTrib sugerido (estimativa)": row.get("cClassTrib sugerido (estimativa)", row.get("cClassTrib")),
+            **{campo: valor for campo, valor in row.items() if campo.startswith(("XML_", "Conferência_"))},
+        }
+        for tributo in ("IBS", "CBS"):
+            esperado = row.get(f"v{tributo}") if comparavel and not row.get("XML_gIBSCBSMono") else None
+            _, diferenca = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.01"))
+            item[f"{tributo} esperado (RTC)"] = esperado
+            item[f"Diferença {tributo}"] = diferenca
+        comparado = (
+            comparavel and not row.get("XML_gIBSCBSMono")
+            and all(item[f"Diferença {tributo}"] is not None for tributo in ("IBS", "CBS"))
+        )
+        if not comparado:
+            avisos.append("Sem cálculo comparável")
+        item.update({
+            "Arquivo": row.get("Arquivo XML"), "Fluxo": row.get("Tipo"), "Emitente": row.get("Emitente"),
+            "CNPJ/CPF emitente": row.get("CNPJ/CPF emitente"),
+            "Descrição CFOP": referencia()["cfop"].get(cfop, {}).get("titulo"),
+            "CST da tabela": referencia()["classificacoes"].get(codigo, {}).get(CST),
+            "IPI 2027 (preliminar)": situacao_ipi, "IPI declarado": row.get("IPI declarado"),
+            "Resultado": "Divergência" if alertas else "Atenção" if avisos else "Conferido",
+            "Achados": " | ".join(dict.fromkeys(alertas + avisos)),
+        })
+        resultados.append(item)
+    return pd.DataFrame(resultados)
+
+
+def fornecedores(dados):
+    entradas = dados[dados["Fluxo"] == "ENTRADA"].copy()
+    if entradas.empty:
+        return pd.DataFrame()
+    entradas["Divergências"] = entradas["Resultado"].eq("Divergência")
+    entradas["Atenção"] = entradas["Resultado"].eq("Atenção")
+    return (entradas.groupby(["CNPJ/CPF emitente", "Emitente"], dropna=False)
+            .agg(Itens=("Resultado", "size"), Notas=("Chave NF-e", "nunique"),
+                 Divergências=("Divergências", "sum"), Atenção=("Atenção", "sum"))
+            .sort_values(["Divergências", "Atenção"], ascending=False).reset_index())
+
+
+def planilha(abas):
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="xlsxwriter", engine_kwargs={"options": {
+        "strings_to_formulas": False, "strings_to_urls": False,
+    }}) as writer:
+        for nome, df in abas.items():
+            if df.empty:
+                continue
+            df.to_excel(writer, sheet_name=nome, index=False)
+            aba = writer.sheets[nome]
+            aba.freeze_panes(1, 1)
+            aba.autofilter(0, 0, len(df), len(df.columns) - 1)
+            for i, col in enumerate(df.columns):
+                largura = 65 if col in ("Produto", "Achados") else 47 if col.startswith("Chave") else max(18, len(col)+3)
+                aba.set_column(i, i, largura)
+    return buffer.getvalue()
+
+def ler_documentos(arquivos, tipo, pacote=None, progresso=None):
+    from defusedxml.common import DefusedXmlException
+    from xml.etree import ElementTree as ET
+    import simulador_fiscal
+    import zipfile
+
+    itens, eventos, erros = [], [], []
+    ns = {"ns": "http://www.portalfiscal.inf.br/nfe"}
+
+    def ler(conteudo, nome):
+        try:
+            tree = motor.parse_xml_seguro(io.BytesIO(conteudo), forbid_dtd=True)
+            if tree.getroot().tag == "{" + ns["ns"] + "}procEventoNFe":
+                eventos.append(simulador_fiscal.ler_evento_fiscal(conteudo, nome))
+                return
+            linhas = motor.processar_xml_detalhado(tree, ns, tipo, pacote_schema=pacote)
+            if not linhas:
+                raise ValueError("Não contém itens de NF-e/NFC-e")
+            for linha in linhas:
+                linha["Arquivo XML"] = nome
+            itens.extend(linhas)
+        except (ET.ParseError, DefusedXmlException, AttributeError, TypeError, ValueError, LookupError) as exc:
+            erros.append(f"{nome} · {exc}")
+
+    for i, arquivo in enumerate(arquivos):
+        try:
+            arquivo.seek(0)
+            if arquivo.name.lower().endswith(".zip"):
+                with zipfile.ZipFile(arquivo) as z:
+                    for membro in z.infolist():
+                        if membro.filename.lower().endswith(".xml"):
+                            if membro.file_size > 20 * 1024 * 1024:
+                                erros.append(f"{membro.filename} · XML excede 20 MB")
+                                continue
+                            ler(z.read(membro), arquivo.name + "/" + membro.filename)
+            else:
+                ler(arquivo.getvalue(), arquivo.name)
+        except (OSError, RuntimeError, zipfile.BadZipFile) as erro:
+            erros.append(f"{arquivo.name} · {erro}")
+        if progresso:
+            progresso((i+1)/len(arquivos))
+    return pd.DataFrame(itens), eventos, erros
+
+def revisar_cadastro(dados, tipi, dia, modelo="55", url=None):
+    """Confere as combinações informadas pelo usuário sem inventar o par esperado."""
+    colunas = ("CFOP", "NCM", "CST", "cClassTrib")
+    nomes = {str(k).strip().casefold(): k for k in dados}
+    if not all(c.casefold() in nomes for c in colunas):
+        raise ValueError("Informe as quatro colunas CFOP, NCM, CST e cClassTrib.")
+    base = dados[[nomes[c.casefold()] for c in colunas]].copy().fillna("")
+    base.columns = colunas
+    for c in colunas:
+        base[c] = base[c].astype(str).str.strip()
+    for c in ("CFOP", "NCM"):
+        base[c] = base[c].str.replace(".", "", regex=False)
+    if base.empty:
+        raise ValueError("O cadastro não tem linhas para conferir.")
+    consulta = base.rename(columns={"cClassTrib": "XML_cClass"}).assign(dhEmi=dia.isoformat())
+    vinculos = motor.conferir_vinculos_ncm_rtc(consulta, url)
+    pares = base[["CST", "cClassTrib"]].agg("/".join, axis=1)
+    variantes = pares.groupby([base.CFOP, base.NCM]).transform("nunique")
+    saida = []
+    for i, (row, rtc, n_pares) in enumerate(zip(base.itertuples(index=False), vinculos, variantes, strict=True), 2):
+        erros, avisos = conferir_vinculo(*row, dia, modelo, tipi)
+        if n_pares > 1:
+            avisos.append("Mais de um par para o mesmo CFOP e NCM · conferir contexto")
+        if rtc == "Incompatível":
+            erros.append("NCM incompatível com cClassTrib no RTC")
+        if rtc != "Compatível" and rtc != "Incompatível":
+            avisos.append("Aplicabilidade NCM pendente de confirmação")
+        saida.append({"Linha": i, **row._asdict(), "CST da tabela": referencia()["classificacoes"].get(row.cClassTrib, {}).get(CST),
+                      "Data de referência": dia.isoformat(), "Modelo": modelo, "RTC": rtc,
+                      "Resultado": "Divergência" if erros else "Atenção" if avisos else "Sem conflito detectado",
+                      "Achados": " | ".join(erros + avisos)})
+    return pd.DataFrame(saida)
