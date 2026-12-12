@@ -13,11 +13,12 @@ htmlcov/
 tipi.xlsx
 AnexoVIII*.xlsx
 *.csv
-
+!/tipi.csv
+!/ipi_2027.csv
+!/vinculos_rtc_20261212.csv
 # Arquivos temporários Windows
 Thumbs.db
 desktop.ini
-
 # Arquivos gerados pelo app
 Laudo_Auditoria.pdf
 Auditoria_Dados_Completos.xlsx
@@ -25,12 +26,6 @@ Resultado_Classificacao.xlsx
 Resultado_Calculadora_RTC.xlsx
 Resumo_Saneamento_Cadastro.xlsx
 Relatorio_Validacao_XML.xlsx
-calculadora.zip
-calculadora_api/calculadora.tar.gz
-calculadora_api/codigo-fonte-backend.zip
-rtc_cache.db
-repo_temp/
-
 calculadora.zip
 calculadora_api/calculadora.tar.gz
 calculadora_api/codigo-fonte-backend.zip

@@ -1,0 +1,876 @@
+Fonte,NCM,Ex,Descrição,Alíquota
+TIPI,0210.91.00,01,Ex 01 - Miudezas; farinhas e pós dessas miudezas,NT
+TIPI,0210.92.00,01,Ex 01 - Miudezas; farinhas e pós dessas miudezas,NT
+TIPI,0210.93.00,01,Ex 01 - Miudezas; farinhas e pós dessas miudezas,NT
+TIPI,0210.99.90,01,Ex 01 - Farinhas e pós das miudezas do código 0210.99.40,NT
+TIPI,0305.71.00,01,"Ex 01 - De tubarão seco, mesmo salgado mas não defumado","3,25"
+TIPI,0305.72.00,01,"Ex 01 - De peixes defumados, mesmo em filés, exceto dos códigos 0305.41.00, 0305.42.00 e 0305.49.10",0
+TIPI,0305.72.00,02,"Ex 02 - De peixes salgados, não secos nem defumados e peixes em salmoura, exceto dos códigos 0305.61.00 e 0305.62.00",0
+TIPI,0305.79.00,01,"Ex 01 - De peixes defumados, mesmo em filés, exceto dos códigos 0305.41.00, 0305.42.00 e 0305.49.10",0
+TIPI,0305.79.00,02,"Ex 02 - De peixes salgados, não secos nem defumados e peixes em salmoura, exceto dos códigos 0305.61.00 e 0305.62.00",0
+TIPI,0401.40.21,01,Ex 01 - Acondicionado em recipiente metálico hermeticamente fechado,0
+TIPI,0401.40.29,01,Ex 01 - Acondicionados em recipientes metálicos hermeticamente fechados,0
+TIPI,0401.50.21,01,Ex 01 - Acondicionado em recipiente metálico hermeticamente fechado,0
+TIPI,0401.50.29,01,Ex 01 - Acondicionados em recipientes metálicos hermeticamente fechados,0
+TIPI,0402.91.00,01,Ex 01 - Leite em estado líquido,NT
+TIPI,0402.99.00,01,Ex 01 - Leite em estado líquido,NT
+TIPI,0403.20.00,01,Ex 01 - Acondicionado em embalagem de apresentação,0
+TIPI,0403.90.00,01,Ex 01 - Acondicionados em embalagem de apresentação,0
+TIPI,0404.10.00,01,"Ex 01 - Concentrado ou adicionado de açúcar ou de outros edulcorantes, em estado pastoso ou sólido",0
+TIPI,0404.90.00,01,"Ex 01 - Concentrado ou adicionado de açúcar ou de outros edulcorantes, em estado pastoso ou sólido",0
+TIPI,0408.19.00,01,Ex 01 - Frescas,NT
+TIPI,0408.99.00,01,Ex 01 - Frescos,NT
+TIPI,0409.00.00,01,Ex 01 - Acondicionado em embalagem de apresentação,0
+TIPI,0711.40.00,01,"Ex 01 - Com água salgada, sulfurada ou adicionada de outras substâncias",NT
+TIPI,0711.51.00,01,"Ex 01 - Com água salgada, sulfurada ou adicionada de outras substâncias",NT
+TIPI,0711.59.00,01,"Ex 01 - Com água salgada, sulfurada ou adicionada de outras substâncias",NT
+TIPI,0711.90.00,01,"Ex 01 - Com água salgada, sulfurada ou adicionada de outras substâncias",NT
+TIPI,0712.90.90,01,Ex 01 - Milho doce,NT
+TIPI,0801.11.00,01,Ex 01 - Acondicionados em embalagens de apresentação,0
+TIPI,0801.21.00,01,Ex 01 - Seca e acondicionada em embalagem de apresentação,0
+TIPI,0801.22.00,01,Ex 01 - Seca e acondicionada em embalagem de apresentação,0
+TIPI,0801.31.00,01,Ex 01 - Seca e acondicionada em embalagem de apresentação,0
+TIPI,0801.32.00,01,Ex 01 - Seca e acondicionada em embalagem de apresentação,0
+TIPI,0803.10.00,01,Ex 01 - Secas e acondicionadas em embalagens de apresentação,0
+TIPI,0803.90.00,01,Ex 01 - Secas e acondicionadas em embalagens de apresentação,0
+TIPI,0804.30.00,01,Ex 01 - Secos e acondicionados em embalagens de apresentação,0
+TIPI,0804.40.00,01,Ex 01 - Secos e acondicionados em embalagens de apresentação,0
+TIPI,0804.50.10,01,Ex 01 - Secas e acondicionadas em embalagens de apresentação,0
+TIPI,0804.50.20,01,Ex 01 - Secas e acondicionadas em embalagens de apresentação,0
+TIPI,0804.50.30,01,Ex 01 - Secos,0
+TIPI,0805.10.00,01,Ex 01 - Secas,0
+TIPI,0805.21.00,01,Ex 01 - Secas,0
+TIPI,0805.22.00,01,Ex 01 - Secas,0
+TIPI,0805.29.00,01,Ex 01 - Secos,0
+TIPI,0805.40.00,01,Ex 01 - Secos,0
+TIPI,0805.50.00,01,Ex 01 - Secos,0
+TIPI,0805.90.00,01,Ex 01 - Secos,0
+TIPI,0811.10.00,01,Ex 01 - Adicionados de açúcar ou de outros edulcorantes,0
+TIPI,0811.20.00,01,Ex 01 - Adicionados de açúcar ou de outros edulcorantes,0
+TIPI,0811.90.00,01,Ex 01 - Adicionados de açúcar ou de outros edulcorantes,0
+TIPI,0901.11.90,01,Ex 01 - Moídos,0
+TIPI,0901.90.00,01,Ex 01 - Cascas e películas de café,NT
+TIPI,0903.00.10,01,Ex 01 - Embalagens imediatas de conteúdo não superior a 5 kg,0
+TIPI,0903.00.90,01,Ex 01 - Embalagens imediatas de conteúdo não superior a 5 kg,0
+TIPI,1211.20.00,01,Ex 01 - Secas,0
+TIPI,1211.30.00,01,Ex 01 - Seca,0
+TIPI,1211.40.00,01,Ex 01 - Seca,0
+TIPI,1211.50.00,01,Ex 01 - Seca,0
+TIPI,1211.60.00,01,Ex 01 - Seca,0
+TIPI,1211.90.10,01,Ex 01 - Seco,0
+TIPI,1211.90.90,01,Ex 01 - Secos,0
+TIPI,1212.21.00,01,Ex 01 - Congeladas,NT
+TIPI,1212.29.00,01,"Ex 01 - Das espécies utilizadas principalmente em medicina, secas",0
+TIPI,1212.92.00,01,"Ex 01 - Seca, incluídas as suas sementes",0
+TIPI,1521.10.00,01,"Ex 01 - Refinadas, branqueadas ou coloridas artificialmente",0
+TIPI,1521.90.19,01,"Ex 01 - Refinadas, branqueadas ou coloridas artificialmente",0
+TIPI,1521.90.90,01,"Ex 01 - Ceras de insetos, refinadas, branqueadas ou coloridas artificialmente",0
+TIPI,1521.90.90,02,"Ex 02 - Espermacete, prensado ou refinado",0
+TIPI,1701.99.00,01,Ex 01 - Sacarose quimicamente pura,0
+TIPI,1801.00.00,01,Ex 01 - Torrado,0
+TIPI,1806.90.00,01,"Ex 01 - Achocolatados, assim entendidos os produtos à base de chocolate, em pó ou em grânulos, destinados à mistura com água ou leite",0
+TIPI,1901.20.10,01,Ex 01 - Pré-misturas próprias para fabricação de pão do tipo comum,0
+TIPI,1901.20.90,01,Ex 01 - Pré-misturas próprias para fabricação de pão do tipo comum,0
+TIPI,1905.90.90,01,Ex 01 - Pão do tipo comum,0
+TIPI,2002.10.00,01,Ex 01 - Cozidos (exceto em água ou vapor) e congelados,NT
+TIPI,2002.90.00,01,Ex 01 - Cozidos (exceto em água ou vapor) e congelados,NT
+TIPI,2003.10.00,01,Ex 01 - Cozidos (exceto em água ou vapor) e congelados,NT
+TIPI,2003.90.00,01,Ex 01 - Cozidos (exceto em água ou vapor) e congelados,NT
+TIPI,2003.90.00,02,Ex 02 - Trufas cozidas (exceto em água ou vapor) e congeladas,NT
+TIPI,2003.90.00,03,Ex 03 - Outras trufas,"3,25"
+TIPI,2004.10.00,01,Ex 01 - Cozidas (exceto em água ou vapor),NT
+TIPI,2004.90.00,01,Ex 01 - Cozidos (exceto em água ou vapor),NT
+TIPI,2008.19.00,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes, excluídas as misturas",NT
+TIPI,2008.20.90,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.30.00,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.40.90,01,"Ex 01 - Cozidas (exceto em água e vapor), congeladas e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.50.00,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.60.90,01,"Ex 01 - Cozidas (exceto em água e vapor), congeladas e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.70.90,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.80.00,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.93.00,01,"Ex 01 - Cozidos (exceto em água e vapor), congelados e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.97.90,01,"Ex 01 - Cozidas (exceto em água e vapor), congeladas e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2008.99.00,01,"Ex 01 - Cozidas (exceto em água e vapor), congeladas e sem adição de açúcar ou de outros edulcorantes",NT
+TIPI,2102.20.00,01,Ex 01 - Leveduras mortas,0
+TIPI,2106.90.10,01,"Ex 01 - Preparações compostas, não alcoólicas (extratos concentrados ou sabores concentrados), para elaboração de bebida da posição 22.02, com capacidade de diluição superior a 10 partes da bebida para cada parte do concentrado",8
+TIPI,2106.90.10,02,"Ex 02 - Preparações compostas, não alcoólicas (extratos concentrados ou sabores concentrados), para elaboração de bebida refrigerante do Capítulo 22, com capacidade de diluição de até 10 partes da bebida para cada parte do concentrado",0
+TIPI,2201.10.00,01,Ex 01 - Águas minerais naturais comercializadas em recipientes com capacidade nominal inferior a 10 (dez) litros,NT
+TIPI,2201.10.00,02,Ex 02 - Águas minerais naturais comercializadas em recipientes com capacidade nominal igual ou superior a 10 (dez) litros,NT
+TIPI,2202.10.00,01,Ex 01 - Refrescos,"2,6"
+TIPI,2202.99.00,01,Ex 01 - Bebidas alimentares à base de soja ou de leite e cacau,0
+TIPI,2202.99.00,02,Ex 02 - Néctares de frutas,0
+TIPI,2202.99.00,03,"Ex 03 - Alimentos para praticantes de atividade física nos termos da Resolução RDC nº 18, de 27 de abril de 2010, da Agência Nacional de Vigilância Sanitária, do Ministério da Saúde: repositores hidroeletrolíticos e outros","2,6"
+TIPI,2202.99.00,04,"Ex 04 - Compostos líquidos pronto para consumo nos termos da Resolução RDC nº 273, de 22 de setembro de 2005, da Agência Nacional de Vigilância Sanitária, do Ministério da Saúde","2,6"
+TIPI,2202.99.00,05,"Ex 05 - Bebidas alimentares à base ou elaboradas a partir de matérias-primas vegetais classificadas nas posições 08.01 ou 08.02, no Capítulo 10 ou no Capítulo 12, exceto a posição 12.01, que não contenham leite animal, produtos lácteos ou gorduras deles derivados em sua composição",0
+TIPI,2203.00.00,01,Ex 01 - Chope,"3,9"
+TIPI,2204.21.00,01,"Ex 01 - Vinhos da madeira, do porto e de xerez",13
+TIPI,2204.22.11,01,"Ex 01 - Vinhos da madeira, do porto e de xerez",13
+TIPI,2204.22.19,01,"Ex 01 - Vinhos da madeira, do porto e de xerez",13
+TIPI,2204.29.10,01,"Ex 01 - Vinhos da madeira, do porto e de xerez",13
+TIPI,2206.00.90,01,Ex 01 - Com teor alcoólico superior a 14%,13
+TIPI,2207.10.10,01,"Ex 01 - Para fins carburantes, com as especificações determinadas pela ANP",NT
+TIPI,2207.10.10,02,Ex 02 - Retificado (álcool neutro),"5,2"
+TIPI,2207.10.90,01,"Ex 01 - Para fins carburantes, com as especificações determinadas pela ANP",NT
+TIPI,2207.10.90,02,Ex 02 - Retificado (álcool neutro),"5,2"
+TIPI,2207.20.11,01,"Ex 01 - Para fins carburantes, com as especificações determinadas pela ANP",NT
+TIPI,2207.20.19,01,"Ex 01 - Para fins carburantes, com as especificações determinadas pela ANP",NT
+TIPI,2208.40.00,01,Ex 01 - Rum e outras aguardentes obtidas do melaço da cana,"19,5"
+TIPI,2208.90.00,01,Ex 01 - Álcool etílico,"5,2"
+TIPI,2208.90.00,02,Ex 02 - Bebida refrescante com teor alcoólico inferior a 8%,13
+TIPI,2309.90.60,01,"Ex 01 - Preparações alimentícias para cães e gatos, não acondicionadas para a venda a retalho","6,5"
+TIPI,2309.90.90,01,Ex 01 - Preparações destinadas a fornecer a cães e gatos a totalidade dos elementos nutritivos necessários para uma alimentação diária racional e equilibrada (alimentos compostos completos),"6,5"
+TIPI,2402.10.00,01,Ex 01 - Cigarrillhas,300
+TIPI,2402.20.00,01,Ex 01 - Feitos à mão,30
+TIPI,2402.90.00,01,"Ex 01 - Cigarros não contendo tabaco, exceto os feitos à mão",300
+TIPI,2501.00.90,01,Ex 01 - Cloreto de sódio puro,0
+TIPI,2503.00.10,01,Ex 01 - Em bruto ou não refinado,NT
+TIPI,2710.12.90,01,Ex 01 - Óleos parcialmente refinados,NT
+TIPI,2710.12.90,02,Ex 02 - Óleos para lamparina de mecha (signal-oil),NT
+TIPI,2710.19.99,01,Ex 01 - Óleos parcialmente refinados,NT
+TIPI,2710.19.99,02,Ex 02 - Óleos para lamparina de mecha (signal-oil),NT
+TIPI,2710.20.00,01,"Ex 01 - Óleos leves e preparações, exceto óleos para lamparina de mecha (signal-oil)","5,2"
+TIPI,2853.90.90,01,Ex 01 - Ar comprimido,NT
+TIPI,3102.50.90,01,"Ex 01 - Com teor de nitrogênio superior a 16,3% em peso",0
+TIPI,3102.90.00,01,Ex 01 - Cianamida cálcica com teor de nitrogênio superior a 25% em peso,0
+TIPI,3105.10.00,01,"Ex 01 - Nitrato de sódio com teor de nitrogênio superior a 16,3% em peso",0
+TIPI,3105.10.00,02,Ex 02 - Cianamida cálcica com teor de nitrogênio superior a 25% em peso,0
+TIPI,3105.10.00,03,Ex 03 - Sulfato de potássio com teor de óxido de potássio (K2O) superior a 52% em peso,0
+TIPI,3105.10.00,04,Ex 04 - Sulfato duplo de magnésio e potássio com teor de óxido de potássio (K2O) com teor superior a 30% em peso,0
+TIPI,3304.91.00,01,Ex 01 - Talco e polvilho com ou sem perfume,"7,8"
+TIPI,3304.99.90,01,Ex 01 - Preparados bronzeadores,"7,8"
+TIPI,3304.99.90,02,"Ex 02 - Preparados antissolares, exceto os que possuam propriedades de bronzeadores",0
+TIPI,3305.90.00,01,Ex 01 – Condicionadores,"4,55"
+TIPI,3307.90.00,01,Ex 01 - Soluções para lentes de contato ou para olhos artificiais,"7,8"
+TIPI,3401.11.90,01,Ex 01 - Sabão,0
+TIPI,3401.19.00,01,"Ex 01 - Papel, pastas (ouates), feltros e falsos tecidos, impregnados, revestidos ou recobertos de sabão ou de detergentes","6,5"
+TIPI,3401.19.00,02,Ex 02 - Produtos e preparações orgânicos tensoativos utilizados como sabão,"6,5"
+TIPI,3401.19.00,03,Ex 03 - Sabão,0
+TIPI,3602.00.00,01,Ex 01 - À base de poliálcoois (dinamite); outros explosivos preparados com efeito equivalente ao da dinamite,"3,25"
+TIPI,3604.90.90,01,Ex 01 - Foguetes e artigos semelhantes para sinalização,"6,5"
+TIPI,3702.52.00,01,Ex 01 - Filmes cinematográficos de 16 mm de largura e comprimento superior a 14 m,0
+TIPI,3702.96.00,01,Ex 01 - De largura não superior a 16 mm e comprimento superior a 14 m,0
+TIPI,3702.97.00,01,Ex 01 - De largura não superior a 16 mm,"9,75"
+TIPI,3704.00.00,01,Ex 01 - Chapas e filmes,0
+TIPI,3806.90.90,01,Ex 01 - Gomas fundidas,"6,5"
+TIPI,3807.00.00,01,Ex 01 - Solventes e diluentes compostos para vernizes ou produtos semelhantes,"6,5"
+TIPI,3808.94.11,01,"Ex 01 - Com propriedades acessórias odoríferas ou desodorizantes de ambientes, apresentados em embalagem tipo aerossol",30
+TIPI,3808.94.19,01,"Ex 01 - Com propriedades acessórias odoríferas ou desodorizantes de ambientes, apresentados em embalagem tipo aerossol",30
+TIPI,3808.94.19,02,Ex 02 - À base de hipoclorito de sódio,0
+TIPI,3808.94.21,01,Ex 01 - Com propriedades acessórias odoríferas ou desodorizantes de ambientes,"19,5"
+TIPI,3808.94.22,01,Ex 01 - Com propriedades acessórias odoríferas ou desodorizantes de ambientes,"19,5"
+TIPI,3808.94.29,01,Ex 01 - Com propriedades acessórias odoríferas ou desodorizantes de ambientes,"19,5"
+TIPI,3808.94.29,02,Ex 02 - À base de hipoclorito de sódio,0
+TIPI,3809.92.90,01,Ex 01 - Preparações ignífugas,"6,5"
+TIPI,3809.93.90,01,Ex 01 - Preparações ignífugas,"6,5"
+TIPI,3816.00.90,01,Ex 01 - Aglomerados de dolomita,NT
+TIPI,3823.70.40,01,Ex 01 - Com características de ceras artificiais,"9,75"
+TIPI,3823.70.90,01,Ex 01 - Com características de ceras artificiais,"9,75"
+TIPI,3824.99.61,01,Ex 01 – À base de gadoterato de meglumina ou de gadoteridol,0
+TIPI,3824.99.79,01,Ex 01 - Micronutrientes,NT
+TIPI,3826.00.00,01,Ex 01 - Biodiesel,NT
+TIPI,3906.10.00,01,"Ex 01 - Em pó, de granulometria de 50 a 400 mesh, próprio para uso odontológico",0
+TIPI,3906.90.51,01,"Ex 01 - Em pó, de granulometria de 50 a 400 mesh, próprios para uso odontológico",0
+TIPI,3906.90.59,01,"Ex 01 ‐ Em pó, de granulometria de 50 a 400 mesh, próprios para uso odontológico",0
+TIPI,3906.90.69,01,"Ex 01 ‐ Em pó, de granulometria de 50 a 400 mesh, próprios para uso odontológico",0
+TIPI,3916.20.00,01,Ex 01 - Forros de poli(cloreto de vinila) (PVC) utilizados na construção civil,"3,25"
+TIPI,3917.32.29,01,"Ex 01 – Canudos para sorver líquidos, de plástico","6,75"
+TIPI,3919.10.10,01,"Ex 01 - Fitas autoadesivas, em rolos",15
+TIPI,3919.10.20,01,"Ex 01 - Fitas autoadesivas, em rolos",15
+TIPI,3919.90.90,01,Ex 01 – Películas autoadesivas,15
+TIPI,3920.20.19,01,"Ex 01 - Substrato de polipropileno biaxialmente orientado, recoberto em ambas as faces da folha por camadas de tinta opacificante que propiciam receber as impressões ofsete seco, calcográfica, tipográfica e vernizes de proteção com cura a ultravioleta",0
+TIPI,3920.30.00,01,Ex 01 - Laminados rígidos utilizados para revestimento de móveis,"3,25"
+TIPI,3920.49.00,01,Ex 01 - Laminados rígidos de poli(cloreto de vinila) (PVC) utilizados para revestimento de móveis,"3,25"
+TIPI,3920.62.99,01,Ex 01 - Laminados de poli(tereftalato de etileno) (PET) para revestimento,"3,25"
+TIPI,3923.30.90,01,"Ex 01 - Esboços de garrafas de plástico, fechados em uma extremidade e aberta na outra, munida de uma rosca sobre a qual irá adaptar-se a uma tampa roscada, devendo a parte abaixo da rosca ser transformada, posteriormente, para que seja obtida a dimensão e forma desejadas",0
+TIPI,3924.10.00,01,"Ex 01 – Pratos, xícaras, taças, copos e artigos semelhantes, descartáveis, de plástico","6,75"
+TIPI,3926.20.00,01,Ex 01 - Cintos,"6,5"
+TIPI,3926.90.40,01,Ex 01 - Exclusivamente de laboratório de análises clínicas,0
+TIPI,3926.90.90,01,Ex 01 - Forma para fabricação de calçados,0
+TIPI,3926.90.90,02,Ex 02 - Máscara de proteção,0
+TIPI,3926.90.90,03,"Ex 03 - Revestimento para canais de irrigação, de PVC flexível ou semelhante, com ilhoses para fixação no solo","5,2"
+TIPI,3926.90.90,04,"Ex 04 - Cinto, colete, boia e equipamento semelhante de salvamento","6,5"
+TIPI,3926.90.90,05,Ex 05 - Brincos e pulseiras para identificação de animais,"6,5"
+TIPI,3926.90.90,06,"Ex 06 - Cabos para ferramentas, utensílios e aparelhos","6,5"
+TIPI,3926.90.90,07,Ex 07 - Parafusos e porcas,"6,5"
+TIPI,3926.90.90,08,"Ex 08 - Recipiente com serpentina e depósito para gelo, próprio para gelar bebidas",13
+TIPI,3926.90.90,09,Ex 09 - Leques e ventarolas,13
+TIPI,3926.90.90,10,Ex 10 - Bolsas para coleta de sangue e seus componentes e bolsas de diálise peritoneal (infusão e drenagem),0
+TIPI,4008.21.00,01,"Ex 01 - Remendo e manchão, com superfície recoberta de produtos autovulcanizantes a frio e protegidos por papel, plástico ou outra matéria","3,25"
+TIPI,4011.70.10,01,Ex 01 - Para máquinas e tratores agrícolas,"1,3"
+TIPI,4011.70.90,01,Ex 01 - Para máquinas e tratores agrícolas,"1,3"
+TIPI,4012.11.00,01,Ex 01 - Remoldados,"9,75"
+TIPI,4012.12.00,01,Ex 01 - Remoldados,"1,3"
+TIPI,4012.19.00,01,"Ex 01 - Remoldados, exceto para máquinas e tratores agrícolas","9,75"
+TIPI,4012.19.00,02,"Ex 02 - Remoldados, para máquinas e tratores agrícolas","1,3"
+TIPI,4013.10.90,01,Ex 01 - Dos tipos utilizados em ônibus ou caminhões,"1,3"
+TIPI,4013.90.00,01,Ex 01 - Dos tipos utilizados em colheitadeiras ou tratores agrícolas,"1,3"
+TIPI,4015.19.00,01,Ex 01 - De segurança e proteção,0
+TIPI,4015.90.00,01,"Ex 01 - Vestuário de segurança e proteção, mesmo com seus acessórios",0
+TIPI,4016.91.00,01,Ex 01 - Tapetes próprios para ônibus ou caminhões,"1,95"
+TIPI,4016.91.00,02,"Ex 02 - Tapetes próprios para veículos automóveis, exceto ônibus ou caminhões","9,75"
+TIPI,4016.99.90,01,Ex 01 - Sapatas,0
+TIPI,4016.99.90,02,"Ex 02 - Partes dos produtos das posições 86.08, 87.10 e 87.13",0
+TIPI,4016.99.90,03,Ex 03 - Viras para calçados,"3,25"
+TIPI,4017.00.00,01,"Ex 01 - Placas de borracha endurecida com encaixes de sobreposição, obtidas pela trituração de sucata de pneumáticos","2,6"
+TIPI,4017.00.00,02,"Ex 02 - Estrado de borracha endurecida, obtido pela trituração de sucata de pneumáticos","2,6"
+TIPI,4017.00.00,03,"Ex 03 - Borracha endurecida sob quaisquer formas, incluídos os desperdícios e resíduos","9,75"
+TIPI,4203.29.00,01,"Ex 01 - De proteção, para trabalho manual",0
+TIPI,4206.00.00,01,Ex 01 - Cordas de tripa,0
+TIPI,4302.20.00,01,"Ex 01 - Cabeças, caudas, patas e outras partes, desperdícios e aparas, de coelho ou de lebre","6,5"
+TIPI,4302.20.00,02,"Ex 02 - Cabeças, caudas, patas e outras partes, desperdícios e aparas, de bovino, de ovino ou de caprino","6,5"
+TIPI,4302.30.00,01,"Ex 01 - De bovino, ovino, caprino, coelho ou de lebre","6,5"
+TIPI,4302.30.00,02,"Ex 02 - Peles ""alongadas"", exceto de bovino, ovino, caprino, coelho ou de lebre",26
+TIPI,4303.10.00,01,"Ex 01 - De bovino, ovino, caprino, coelho ou de lebre","6,5"
+TIPI,4303.90.00,01,"Ex 01 - De bovino, ovino, caprino, coelho ou de lebre","6,5"
+TIPI,4403.11.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.12.00,01,Ex 01 - Esquadriadas,0
+TIPI,4403.21.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.22.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.23.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.24.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.25.00,01,Ex 01 - Esquadriadas,0
+TIPI,4403.26.00,01,Ex 01 - Esquadriadas,0
+TIPI,4403.41.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.42.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.49.00,01,Ex 01 - Esquadriadas,0
+TIPI,4403.91.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.93.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.94.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.95.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.96.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.97.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.98.00,01,Ex 01 - Esquadriada,0
+TIPI,4403.99.00,01,Ex 01 - Esquadriadas,0
+TIPI,4501.90.00,01,"Ex 01 - Cortiça triturada, granulada ou pulverizada",0
+TIPI,4801.00.30,01,Ex 01 - Em rolos de largura não superior a 36 cm,"3,25"
+TIPI,4801.00.90,01,Ex 01 - Em rolos de largura não superior a 36 cm,"3,25"
+TIPI,4823.69.00,01,"Ex 01 - Pratos, xícaras, taças, copos e artigos semelhantes, descartáveis, de papel ou cartão","6,75"
+TIPI,4823.90.99,01,"Ex 01 - Canudos para sorver líquidos, de papel ou cartão","6,75"
+TIPI,4902.10.00,01,Ex 01 - Com publicidade,0
+TIPI,4902.90.00,01,Ex 01 - Com publicidade,0
+TIPI,4911.91.00,01,Ex 01 - Fotografias tiradas diretamente,NT
+TIPI,4911.99.00,01,"Ex 01 - Textos manuscritos ou datilografados, e suas cópias obtidas por meio de papel carbono ou fotocópia",NT
+TIPI,5301.10.00,01,Ex 01 - Em bruto,NT
+TIPI,5302.10.00,01,Ex 01 - Em bruto,NT
+TIPI,5303.10.10,01,Ex 01 - Macerada,0
+TIPI,5303.10.90,01,Ex 01 - Maceradas,0
+TIPI,5305.00.90,01,"Ex 01 - Estopas e desperdícios, exceto de sisal",NT
+TIPI,5305.00.90,02,"Ex 02 - Em bruto, exceto sisal",NT
+TIPI,6701.00.00,01,"Ex 01 - Pena solta; pele com pena, inteira, em parte, emendada ou não",NT
+TIPI,6701.00.00,02,"Ex 02 - Artefatos de peles de aves providas de suas penas, de penas, de partes de penas e de penugem, exceto leques e ventarolas",13
+TIPI,6701.00.00,03,Ex 03 - Leques e ventarolas,13
+TIPI,6802.10.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.21.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.23.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.29.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.91.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.92.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.93.90,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6802.99.90,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6803.00.00,01,Ex 01 - Ladrilhos e placas (lajes) para pavimentação ou revestimento,"0,65"
+TIPI,6806.10.00,01,Ex 01 - Lã de rocha e lã mineral,"6,5"
+TIPI,6806.90.90,01,Ex 01 - Obras de lã de rocha e de lã mineral,"6,5"
+TIPI,6807.90.00,01,Ex 01 - Telhas onduladas,0
+TIPI,6813.20.00,01,Ex 01 - Guarnições para freios e disco de fricção para embreagens,"9,75"
+TIPI,7001.00.00,01,"Ex 01 - Cacos, fragmentos e outros desperdícios e resíduos, exceto os de vidro óptico",NT
+TIPI,7001.00.00,02,"Ex 02 - De vidro óptico, inclusive cacos, fragmentos e outros desperdícios e resíduos",0
+TIPI,7002.10.00,01,Ex 01 - De vidro óptico,0
+TIPI,7002.20.00,01,Ex 01 - De vidro óptico,0
+TIPI,7002.31.00,01,Ex 01 - De vidro óptico,0
+TIPI,7002.32.00,01,Ex 01 - De vidro óptico,0
+TIPI,7002.39.00,01,Ex 01 - De vidro óptico,0
+TIPI,7003.12.00,01,Ex 01 - De vidro óptico,0
+TIPI,7003.19.00,01,Ex 01 - De vidro óptico,0
+TIPI,7004.20.00,01,Ex 01 - De vidro óptico,0
+TIPI,7004.90.00,01,Ex 01 - De vidro óptico,0
+TIPI,7005.10.00,01,Ex 01 - De vidro óptico,0
+TIPI,7005.21.00,01,Ex 01 - De vidro óptico,0
+TIPI,7005.29.00,01,Ex 01 - De vidro óptico,0
+TIPI,7006.00.00,01,Ex 01 - De vidro óptico,0
+TIPI,7007.11.00,01,"Ex 01 - Para ônibus ou caminhões, nas seguintes dimensões (admitida a tolerância de até 5%, para mais ou para menos): 1.693 x 575 x 6,75 mm; 1.305 x 489 x 6 mm; 728 x 489 x 6 mm; 640 x 220 x 4,8 mm; e 600 x 595 x 4,8 mm","1,95"
+TIPI,7007.21.00,01,"Ex 01 - Para ônibus ou caminhões, nas seguintes dimensões (admitida a tolerância de até 5%, para mais ou para menos): 2.075 x 787 x 6,76 mm; 1.950 x 800 x 6 mm; 1.800 x 800 x 6 mm; 1.693 x 575 x 6,75 mm; e 1.300 x 1.235 x 6 mm","1,95"
+TIPI,7009.10.00,01,Ex 01 - Para ônibus ou caminhões,"1,95"
+TIPI,7013.42.90,01,Ex 01 - Decantadores de vinho,"9,75"
+TIPI,7013.49.00,01,Ex 01 - Decantadores de vinho,"9,75"
+TIPI,7014.00.00,01,Ex 01 - De vidro óptico,0
+TIPI,7102.10.00,01,Ex 01 - Em bruto,NT
+TIPI,7102.31.00,01,Ex 01 - Em bruto,NT
+TIPI,7112.30.10,01,"Ex 01 - Do tipo dos utilizados principalmente para recuperação de metal precioso, exceto cinzas ou lixo de ourivessaria",NT
+TIPI,7112.30.20,01,"Ex 01 - Do tipo dos utilizados principalmente para recuperação de metal precioso, exceto cinzas ou lixo de ourivessaria",NT
+TIPI,7112.30.90,01,"Ex 01 - Do tipo dos utilizados principalmente para recuperação de metal precioso, exceto cinzas ou lixo de ourivessaria",NT
+TIPI,7112.91.00,01,Ex 01 - Resíduos do tipo dos utilizados para recuperação desse metal,NT
+TIPI,7112.92.00,01,Ex 01 - Resíduos do tipo dos utilizados para recuperação desse metal,NT
+TIPI,7112.99.00,01,Ex 01 - Resíduos do tipo dos utilizados para recuperação de metal precioso,NT
+TIPI,7308.90.90,01,Ex 01 - Telhas de aço,0
+TIPI,7312.10.90,01,Ex 01 - Cordoalha de aço para concreto protendido,"3,25"
+TIPI,7314.20.00,01,"Ex 01 - De aço, não revestidas, para estruturas ou obras de concreto armado ou argamassa armada",0
+TIPI,7314.39.00,01,"Ex 01 - De aço, não revestidas, para estruturas ou obras de concreto armado ou argamassa armada",0
+TIPI,7320.10.00,01,"Ex 01 - Para ônibus ou caminhões, com espessura da folha igual ou superior a 9 mm","2,6"
+TIPI,7321.11.00,01,Ex 01 - Fogões de cozinha,"2,6"
+TIPI,7321.12.00,01,Ex 01 - Fogões de cozinha,"2,6"
+TIPI,7321.19.00,01,Ex 01 - Fogões de cozinha,"2,6"
+TIPI,7321.90.00,01,Ex 01 - De fogões de cozinha,"2,6"
+TIPI,7323.10.00,01,Ex 01 - Esponja de lã de aço,"3,25"
+TIPI,7419.20.00,01,"Ex 01 - Correntes, cadeias, e suas partes","3,25"
+TIPI,7419.80.90,01,"Ex 01 - Aparelhos não elétricos, para cozinhar ou aquecer, dos tipos utilizados para uso doméstico, e suas partes","6,5"
+TIPI,7616.99.00,01,Ex 01 - Chapas estampadas,5
+TIPI,8208.40.00,01,Ex 01 - Navalhas triangulares (faquinhas serrilhadas) de uso em colheitadeiras agrícolas,"2,6"
+TIPI,8306.10.00,01,Ex 01 - Sinos e carrilhões,0
+TIPI,8308.90.90,01,Ex 01 - Partes,0
+TIPI,8310.00.00,01,Ex 01 - Triângulo de segurança,"9,75"
+TIPI,8408.20.20,01,"Ex 01 - De ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8408.20.20,02,"Ex 02 - De tratores agrícolas, com até 2.600 rpm em potência máxima","2,6"
+TIPI,8408.20.30,01,"Ex 01 - De ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8408.20.30,02,"Ex 02 - De tratores agrícolas, com até 2.600 rpm em potência máxima","2,6"
+TIPI,8408.20.90,01,"Ex 01 - De ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8408.20.90,02,"Ex 02 - De tratores agrícolas, com até 2.600 rpm em potência máxima","2,6"
+TIPI,8409.91.90,01,"Ex 01 - Para ciclomotores, motonetas, motocicletas, triciclos e quadriciclos",5
+TIPI,8409.99.12,01,"Ex 01 - De motores de ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8409.99.41,01,"Ex 01 - De motores de ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8409.99.49,01,"Ex 01 - De motores de ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8409.99.51,01,"Ex 01 - De motores de ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8409.99.59,01,"Ex 01 - De motores de ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8409.99.99,01,"Ex 01 - Carcaças de motores de ônibus ou caminhões, de potência igual ou superior a 125 HP","2,6"
+TIPI,8413.30.10,01,"Ex 01 - Para ciclomotores, motonetas, motocicletas, triciclos e quadriciclos",5
+TIPI,8413.30.20,01,"Ex 01 - Em linha, com elementos de injeção de diâmetro igual ou superior a 9,5 mm, para motores de potência igual ou superior a 125 HP, próprios para ônibus ou caminhões","2,6"
+TIPI,8413.91.90,01,"Ex 01 - De bombas injetoras em linha, com elementos de injeção de diâmetro igual ou superior a 9,5 mm, para motores de ignição por compressão de potência igual ou superior a 125 HP, próprios para ônibus ou caminhões","2,6"
+TIPI,8414.60.00,01,Ex 01 - Do tipo doméstico,"9,75"
+TIPI,8415.10.11,01,Ex 01 - Com capacidade inferior a 7.500 frigorias/hora,35
+TIPI,8415.90.10,01,Ex 01 - Com capacidade inferior a 7.500 frigorias/hora,35
+TIPI,8415.90.20,01,Ex 01 - Com capacidade inferior a 7.500 frigorias/hora,35
+TIPI,8418.30.00,01,Ex 01 - De capacidade não superior a 400 litros,"9,75"
+TIPI,8418.40.00,01,Ex 01 - De capacidade não superior a 400 litros,"9,75"
+TIPI,8418.69.31,01,Ex 01 - Bebedouros refrigerados,"6,5"
+TIPI,8418.69.40,01,Ex 01 - Para ar-condicionado,13
+TIPI,8418.69.99,01,Ex 01 - Máquinas para produção de gelo em embarcações pesqueiras,0
+TIPI,8418.69.99,02,"Ex 02 - Grupos de compressão, exceto para ar-condicionado, ou de absorção","3,25"
+TIPI,8418.69.99,03,Ex 03 - Máquinas para produção de gelo em cubos ou escamas,"3,25"
+TIPI,8418.69.99,04,"Ex 04 - Instalações frigoríficas industriais, formadas por elementos não reunidos em corpo único nem montados sobre base comum, com câmara frigorífica de capacidade superior a 30 m³",0
+TIPI,8418.69.99,05,"Ex 05 - Próprios para conservação de sangue humano, funcionando com temperatura estável entre 2°C e 6°C",0
+TIPI,8418.99.00,01,Ex 01 - Condensador frigorífico e evaporador frigorífico,"3,25"
+TIPI,8419.11.00,01,Ex 01 - Para uso doméstico,"6,5"
+TIPI,8419.89.19,01,"Ex 01 - Dos tipos utilizados em bares, restaurantes, cantinas e semelhantes","5,2"
+TIPI,8419.89.99,01,Ex 01 - Torres de resfriamento de água,0
+TIPI,8421.19.90,01,Ex 01 - Centrifugadores para uso doméstico,"15,6"
+TIPI,8421.23.00,01,"Ex 01 - Filtro de óleo lubrificante, não descartável, equipado com elemento filtrante de papel (substituível), para uso em motores de ignição por compressão, de potência igual ou superior a 125 HP, próprios para ônibus ou caminhões","2,6"
+TIPI,8421.23.00,02,"Ex 02 - Filtro de óleo lubrificante, não descartável, equipado com elemento filtrante de papel (substituível), para uso em motores de ignição por compressão, com até 2.600 rpm em potência máxima, próprios para colheitadeiras ou tratores agrícolas","2,6"
+TIPI,8421.32.00,01,"Ex 01 - Conversores catalíticos, exceto para veículos",0
+TIPI,8421.32.00,02,Ex 02 - Filtros de partículas,0
+TIPI,8422.19.00,01,Ex 01 - Com capacidade de lavagem superior a 1000 pratos por hora,0
+TIPI,8423.10.00,01,Ex 01 - De uso doméstico,13
+TIPI,8428.60.00,01,Ex 01 - Telecadeiras e telesquis,"6,5"
+TIPI,8432.80.00,01,Ex 01 - Rolos para gramados,"3,25"
+TIPI,8433.90.90,01,Ex 01 - De colheitadeiras,"2,6"
+TIPI,8450.11.00,01,Ex 01 - De uso doméstico,13
+TIPI,8450.12.00,01,Ex 01 - De uso doméstico,13
+TIPI,8450.19.00,01,Ex 01 - De uso doméstico,"6,5"
+TIPI,8450.20.90,01,"Ex 01 - De capacidade, expressa em peso de roupa seca, superior a 20 Kg",0
+TIPI,8451.21.00,01,Ex 01 - De uso doméstico,13
+TIPI,8451.80.00,01,Ex 01 - De uso doméstico,"7,8"
+TIPI,8452.90.20,01,Ex 01 - Para máquinas de costura de uso doméstico,"1,95"
+TIPI,8470.10.00,01,Ex 01 - Calculadora equipada com sintetizador de voz,0
+TIPI,8470.50.10,01,Ex 01 - Terminal ponto de venda ou terminal de captura de dados,15
+TIPI,8471.60.52,01,Ex 01 - Com colmeia,0
+TIPI,8471.60.53,01,Ex 01 - Indicador ou apontador (mouse) com entrada para acionador,0
+TIPI,8471.60.53,02,Ex 02 - Acionador de pressão,0
+TIPI,8471.60.90,01,Ex 01 - Linha Braille,0
+TIPI,8471.70.10,01,Ex 01 - Discos rígidos,10
+TIPI,8471.90.14,01,Ex 01 - Equipados com sintetizador de voz,0
+TIPI,8472.10.00,01,Ex 01 - Duplicador Braille,0
+TIPI,8472.90.99,01,Ex 01 - Máquinas não automáticas de escrever em Braille,0
+TIPI,8473.40.90,01,Ex 01 - De máquinas de escrever ou de máquinas de tratamento de textos,13
+TIPI,8481.80.29,01,"Ex 01 - Do tipo gaveta ou do tipo esfera, de ferro ou aço ou de cobre e suas ligas; e do tipo globo, do tipo borboleta, do tipo agulha ou do tipo diafragma, de ferro ou aço","3,25"
+TIPI,8481.90.10,01,Ex 01 - Dos dispositivos do item 8481.80.1,0
+TIPI,8483.10.19,01,"Ex 01 - Para motores de ignição por compressão de potência igual ou superior a 125 HP, próprios para ônibus ou caminhões","2,6"
+TIPI,8485.90.00,01,"Ex 01 - De máquinas para fabricação aditiva por depósito de matérias, exceto de plástico, de borracha ou de vidro",0
+TIPI,8501.10.11,01,Ex 01 - Próprios para utilização em brinquedos,"6,5"
+TIPI,8501.51.10,01,"Ex 01 - De alto rendimento, segundo norma NBR 17094",0
+TIPI,8503.00.90,01,Ex 01 - Partes utilizadas exclusiva ou principalmente em aerogeradores classificados no código 8502.31.00,0
+TIPI,8504.31.99,01,"Ex 01 - Transformadores de deflexão (yokes), para tubos de raios catódicos",13
+TIPI,8504.40.21,01,Ex 01 - Para unidades digitais de processamento de pequena capacidade,5
+TIPI,8505.20.90,01,Ex 01 - Embreagem eletromagnética para colheitadeiras,"2,6"
+TIPI,8507.10.90,01,"Ex 01 - Do tipo utilizado para o arranque dos motores de ignição por compressão, com intensidade de corrente igual ou superior a 90 Ah","2,6"
+TIPI,8507.60.00,01,Ex 01 - Para telefones inteligentes (smartphones),15
+TIPI,8511.40.00,01,"Ex 01 - Para sistema elétrico em 24 V, com potência igual ou superior a 3 kW","2,6"
+TIPI,8511.50.10,01,"Ex 01 - Para sistema elétrico em 24 V, exceto para uso em aeronáutica","2,6"
+TIPI,8512.20.11,01,Ex 01 - Para colheitadeiras ou tratores agrícolas,"2,6"
+TIPI,8512.20.21,01,Ex 01 - Lanternas para tratores agrícolas,"2,6"
+TIPI,8514.11.00,01,Ex 01 - Industriais,0
+TIPI,8514.19.00,01,Ex 01 - Industriais,0
+TIPI,8514.20.20,01,Ex 01 - Industriais,0
+TIPI,8514.32.00,01,"Ex 01 - Fornos de arco a vácuo, industriais",0
+TIPI,8514.32.00,02,Ex 02 - Fornos de plasma,0
+TIPI,8514.39.00,01,"Ex 01 - Fornos de resistência (de aquecimento direto), exceto industriais","3,25"
+TIPI,8516.10.00,01,Ex 01 - Chuveiro elétrico,0
+TIPI,8516.60.00,01,Ex 01 - Fogões de cozinha,"3,25"
+TIPI,8516.90.00,01,Ex 01 - De fogões de cozinha,5
+TIPI,8517.18.90,01,Ex 01 - Telefones públicos,"9,75"
+TIPI,8517.62.15,01,"Ex 01 - Moduladores OFDM (Orthogonal Frequency Division Multiplex), com sintaxe MPEG-TS (MPEG-Transport Stream), para sistemas de televisão digital terrestre",0
+TIPI,8517.62.15,02,"Ex 02 - Multiplexadores de sinais de áudio, vídeo e dados para sistemas de televisão digital terrestre, com entrada ASI e saída TS (Transport Stream)",0
+TIPI,8517.62.55,01,Ex 01 - Para comunicação de dados via televisão a cabo (cable modem),15
+TIPI,8517.62.99,01,Ex 01 - Receptores pessoais de radiomensagens,"9,75"
+TIPI,8517.79.00,01,"Ex 01 - Circuitos impressos com componentes elétricos ou eletrônicos, montados",15
+TIPI,8519.81.90,01,"Ex 01 - Aparelho gravador de som para cinema, utilizando fita magnética em rolo aberto ou cartucho selado, registrando ao mesmo tempo, em pista de som auxiliar, um sinal de referência de sincronismo para possibilitar a reprodução sincrônica, em tempo real, da imagem e do som da cena",0
+TIPI,8519.81.90,02,Ex 02 - Toca-fitas,"19,5"
+TIPI,8519.81.90,03,"Ex 03 - Aparelhos de gravação e de reprodução de som, de fitas magnéticas","19,5"
+TIPI,8519.89.00,01,Ex 01 - Aparelhos cinematográficos de reprodução de som,"11,7"
+TIPI,8521.90.00,01,Ex 01 - Aparelhos de reprodução de imagem e som em disco por meio óptico ou optomagnético,25
+TIPI,8523.29.90,01,"Ex 01 - Fitas magnéticas, não gravadas","16,25"
+TIPI,8523.29.90,02,Ex 02 - Fitas magnéticas gravadas com matéria didática,0
+TIPI,8523.29.90,03,"Ex 03 - Fitas magnéticas para gravação simultânea de imagem e som, próprias para televisão (vídeo-tape), gravadas com matéria de natureza científica ou educativa","3,25"
+TIPI,8523.51.10,01,Ex 01 - Das máquinas da posição 84.71,"6,5"
+TIPI,8523.51.10,02,Ex 02 - Que possam ser utilizados indiferentemente com as máquinas ou aparelhos de duas ou mais das posições 84.70 a 84.72,"1,3"
+TIPI,8525.50.29,01,"Ex 01 - Transmissores digitais de televisão, em VHF ou UHF, com potência maior ou igual a 1 kW e intermodulação maior que 36 dB",0
+TIPI,8525.50.29,02,"Ex 02 - Sistema irradiante configurável, dedicado à transmissão de sinais de televisão digitais na faixa de frequência de VHF e/ou UHF, com potências irradiadas de até 1 MW RMS e constituídos por: antenas, cabos e/ou linhas rígidas de alimentação, combinadores, réguas de áudio e vídeo (patch panels), radomes, conectores, equipamentos de pressurização e elementos estruturais de fixação",0
+TIPI,8525.60.20,01,Ex 01 - Transmissores-receptores (transceptores) de sinal de televisão digital através de fibra óptica,0
+TIPI,8525.60.90,01,"Ex 01 - Equipamento de sinalização, controle e/ou corte (slicer) do fluxo de dados MPEG",0
+TIPI,8525.60.90,02,"Ex 02 - Transmissores-receptores (transceptores) de rádio digital para televisão digital terrestre, com interfaces digitais DVB-ASI e/ou ISDB-T clock data",0
+TIPI,8525.89.19,01,Ex 01 - Lupa eletrônica do tipo utilizado por pessoas com deficiência visual,0
+TIPI,8525.89.29,01,Ex 01 - Câmeras de video de imagens fixas,20
+TIPI,8527.91.00,01,Ex 01 - Rádios com toca-discos digitais a laser,20
+TIPI,8528.71.19,01,Ex 01 - Receptores de sinais de televisão via cabo,5
+TIPI,8528.71.90,01,Ex 01 - Receptores de sinais de televisão via cabo,20
+TIPI,8529.90.19,01,"Ex 01 - Codificadores para sinais de áudio, vídeo de alta definição MPEG-2 e/ou MPEG-4 (protocolo H.264) para sistema de transmissão de sinais de televisão digital terrestre",0
+TIPI,8529.90.20,01,Ex 01 - Peças plásticas moldadas por injeção,10
+TIPI,8531.20.00,01,"Ex 01 - Quadro de sinalização, próprio para dar informações relativas à venda de mercadorias, constituído de painel eletrônico e respectivos dispositivos de comando e controle (unidade funcional)",0
+TIPI,8536.30.90,01,"Ex 01 - Dispositivos de transientes de tensão, para proteção de transmissores, de potência igual ou superior a 20 kW","3,25"
+TIPI,8536.50.90,01,"Ex 01 - Interruptor de embutir ou sobrepor, rotativo ou de alavanca, para sistema elétrico em 24 V, próprio para ônibus ou caminhões","2,6"
+TIPI,8536.50.90,02,Ex 02 - Chaves de faca,"3,25"
+TIPI,8536.50.90,03,Ex 03 - Do tipo utilizado em residências,"3,25"
+TIPI,8539.21.10,01,Ex 01 - Lâmpadas dicroicas,13
+TIPI,8539.21.90,01,Ex 01 - Lâmpadas dicroicas,13
+TIPI,8539.22.00,01,"Ex 01 - Lâmpadas incandescentes, de tensão superior a 100 V",13
+TIPI,8539.29.10,01,"Ex 01 - Para iluminação e projeção, de temperatura de cor superior a 3.000°K, exclusivamente para cinematografia, cinema e atividades semelhantes, em qualquer base",0
+TIPI,8539.29.90,01,"Ex 01 - Para iluminação e projeção, de temperatura de cor superior a 3.000°K, exclusivamente para cinematografia, cinema e atividades semelhantes, em qualquer base",0
+TIPI,8539.29.90,02,"Ex 02 - Lâmpadas incandescentes, de tensão superior a 100 V",13
+TIPI,8539.31.11,01,"Ex 01 - De descarga em baixa pressão, com eficiência superior a 40 lúmens/W (lâmpada fluorescente compacta)",0
+TIPI,8539.31.19,01,"Ex 01 - De descarga em baixa pressão, com eficiência superior a 40 lúmens/W (lâmpada fluorescente compacta)",0
+TIPI,8539.31.20,01,"Ex 01 - De descarga em baixa pressão, de base única, sem reator eletrônico incorporado, com eficiência superior a 40 lúmens/W (lâmpada fluorescente compacta)",0
+TIPI,8539.32.10,01,Ex 01 - Lâmpadas mistas,"29,25"
+TIPI,8539.32.20,01,Ex 01 - De alta pressão,0
+TIPI,8541.43.00,01,Ex 01 - Células solares,0
+TIPI,8542.31.10,01,Ex 01 - Obtidos por tecnologia bipolar,"3,25"
+TIPI,8542.32.10,01,Ex 01 - Obtidas por tecnologia bipolar,"3,25"
+TIPI,8542.32.99,01,Ex 01 - De óxido metálico,"1,3"
+TIPI,8542.39.20,01,Ex 01 - Obtidos por tecnologia bipolar,"3,25"
+TIPI,8543.20.00,01,"Ex 01 - Geradores de sinais de teste e referência de vídeo nos padrões SDI e HD-SDI, com capacidade de geração de diferentes sinais de teste, dentre eles o color bars e zoneplate",0
+TIPI,8543.70.11,01,Ex 01 - De média ou de alta frequência,13
+TIPI,8543.70.12,01,Ex 01 - De média ou de alta frequência,13
+TIPI,8543.70.13,01,Ex 01 - De média ou de alta frequência,13
+TIPI,8543.70.14,01,Ex 01 - De média ou de alta frequência,13
+TIPI,8543.70.15,01,Ex 01 - De média ou de alta frequência,13
+TIPI,8543.70.19,01,Ex 01 - De média ou de alta frequência,13
+TIPI,8543.70.36,01,"Ex 01 - Roteadores-comutadores (trouting switcher), contendo mais de 20 entradas e mais de 16 saídas de áudio e/ou vídeo, com interface de entrada de vídeo SDI e HD-SDI e saídas em SDI e HD-SDI, entradas de áudio analógico e/ou digital ou capacidade para áudio embedded",0
+TIPI,8543.70.39,01,"Ex 01 - Gravador-reprodutor e editor de imagem e som, em discos, por meio magnético, óptico ou optomagnético","3,25"
+TIPI,8543.70.39,02,"Ex 02 - Aparelho de gravação ou reprodução, e edição, de imagem e som de televisão em disco rígido, por meio magnético, óptico ou optomagnético",0
+TIPI,8543.70.99,01,"Ex 01 - Amplificadores seriais digitais para distribuição de sinais de vídeo, com retemporizador",0
+TIPI,8544.30.00,01,Ex 01 - Para sistema elétrico em 24 V,"2,6"
+TIPI,8544.49.00,01,Ex 01 - Para tensão não superior a 80 V,"3,25"
+TIPI,8549.11.00,01,Ex 01 - Acumuladores inservíveis,"9,75"
+TIPI,8549.12.00,01,"Ex 01 - Desperdícios, resíduos e sucatas, à base de cádmio, exceto seus compostos químicos",0
+TIPI,8549.12.00,02,"Ex 02 - Desperdícios, resíduos e sucatas, contendo compostos químicos de cádmio ou de mercúrio","6,5"
+TIPI,8549.12.00,03,"Ex 03 - Pilhas, baterias de pilhas e acumuladores elétricos, inservíveis, exceto acumuladores de chumbo-ácido","9,75"
+TIPI,8549.13.00,01,"Ex 01 - Desperdícios, resíduos e sucatas, contendo compostos químicos de níquel ou de lítio","6,5"
+TIPI,8549.13.00,02,"Ex 02 - Pilhas, baterias de pilhas e acumuladores elétricos, inservíveis","9,75"
+TIPI,8549.14.00,01,"Ex 01 - Desperdícios, resíduos e sucatas, contendo compostos químicos de níquel ou de lítio","6,5"
+TIPI,8549.14.00,02,"Ex 02 - Pilhas, baterias de pilhas e acumuladores elétricos, inservíveis","9,75"
+TIPI,8549.19.00,01,"Ex 01 - Desperdícios, resíduos e sucatas, contendo compostos químicos de níquel ou de lítio","6,5"
+TIPI,8549.19.00,02,"Ex 02 - Pilhas, baterias de pilhas e acumuladores elétricos, inservíveis, exceto acumuladores de chumbo-ácido","9,75"
+TIPI,8549.21.00,01,"Ex 01 - Produtos usados no final de seu ciclo de vida, imprestáveis para uso em sua função original, considerados resíduos eletrônicos",0
+TIPI,8549.29.00,01,"Ex 01 - Produtos usados no final de seu ciclo de vida, imprestáveis para uso em sua função original, considerados resíduos eletrônicos",0
+TIPI,8549.31.00,01,"Ex 01 - Produtos usados no final de seu ciclo de vida, imprestáveis para uso em sua função original, considerados resíduos eletrônicos",0
+TIPI,8549.39.00,01,"Ex 01 - Produtos usados no final de seu ciclo de vida, imprestáveis para uso em sua função original, considerados resíduos eletrônicos",0
+TIPI,8549.91.00,01,"Ex 01 - Produtos usados no final de seu ciclo de vida, imprestáveis para uso em sua função original, considerados resíduos eletrônicos",0
+TIPI,8549.99.00,01,"Ex 01 - Produtos usados no final de seu ciclo de vida, imprestáveis para uso em sua função original, considerados resíduos eletrônicos",0
+TIPI,8701.91.00,01,Ex 01 - Com tomada de força mecânica ou hidráulica,0
+TIPI,8701.92.00,01,Ex 01 - Com tomada de força mecânica ou hidráulica,0
+TIPI,8701.93.00,01,Ex 01 - Com tomada de força mecânica ou hidráulica,0
+TIPI,8701.94.90,01,Ex 01 - Com tomada de força mecânica ou hidráulica,0
+TIPI,8701.95.90,01,Ex 01 - Com tomada de força mecânica ou hidráulica,0
+TIPI,8702.10.00,01,"Ex 01 - Com volume interno de habitáculo, destinado a passageiros e motorista, superior a 6 m³, mas inferior a 9 m³","6,5"
+TIPI,8702.10.00,02,"Ex 02 - Com volume interno de habitáculo, destinado a passageiros e motorista, igual ou superior a 9 m³",0
+TIPI,8702.20.00,01,"Ex 01 - Com volume interno de habitáculo, destinado a passageiros e motorista, superior a 6 m³, mas inferior a 9 m³","6,5"
+TIPI,8702.20.00,02,"Ex 02 - Com volume interno de habitáculo, destinado a passageiros e motorista, igual ou superior a 9 m³",0
+TIPI,8702.30.00,01,"Ex 01 - Com volume interno de habitáculo, destinado a passageiros e motorista, superior a 6 m³, mas inferior a 9 m³","6,5"
+TIPI,8702.30.00,02,"Ex 02 - Com volume interno de habitáculo, destinado a passageiros e motorista, igual ou superior a 9 m³",0
+TIPI,8702.40.90,01,"Ex 01 - Com volume interno de habitáculo, destinado a passageiros e motorista, superior a 6 m³, mas inferior a 9 m³","6,5"
+TIPI,8702.40.90,02,"Ex 02 - Com volume interno de habitáculo, destinado a passageiros e motorista, igual ou superior a 9 m³",0
+TIPI,8702.90.00,01,"Ex 01 - Com volume interno de habitáculo, destinado a passageiros e motorista, superior a 6 m³, mas inferior a 9 m³","6,5"
+TIPI,8702.90.00,02,"Ex 02 - Com volume interno de habitáculo, destinado a passageiros e motorista, igual ou superior a 9 m³",0
+TIPI,8703.23.10,01,"Ex 01 - De cilindrada superior a 1.500 cm³, mas não superior a 2.000 cm³","9,78"
+TIPI,8703.23.90,01,"Ex 01 - De cilindrada superior a 1.500 cm³, mas não superior a 2.000 cm³","9,78"
+TIPI,8704.21.10,01,"Ex 01 - De camionetas, furgões, pick-ups e semelhantes","3,9"
+TIPI,8704.21.20,01,"Ex 01 - De camionetas, furgões, pick-ups e semelhantes","3,9"
+TIPI,8704.21.30,01,"Ex 01 - De camionetas, furgões, pick-ups e semelhantes","3,9"
+TIPI,8704.21.90,01,"Ex 01 - De camionetas, furgões, pick-ups e semelhantes","3,9"
+TIPI,8704.21.90,02,Ex 02 - Carro-forte para transporte de valores,"6,5"
+TIPI,8704.23.90,01,"Ex 01 - Veículo automóvel para transporte de toras de madeira, denominado comercialmente “trator florestal” e, tecnicamente, “forwarder”, exceto os do código 8704.23.40","3,25"
+TIPI,8704.31.10,01,Ex 01 - De caminhão,0
+TIPI,8704.31.20,01,Ex 01 - Caminhão,0
+TIPI,8704.31.30,01,Ex 01 - Caminhão,0
+TIPI,8704.31.90,01,Ex 01 - Caminhão,0
+TIPI,8704.41.00,01,"Ex 01 - Chassis com motor e cabina, de furgões, pick-ups, camionetas e semelhantes","3,9"
+TIPI,8704.41.00,02,"Ex 02 - Furgões, pick-ups, camionetas e semelhantes, com caixa basculante, ou frigoríficos, ou isotérmicos","3,9"
+TIPI,8704.41.00,03,"Ex 03 - Outros furgões, pick-ups, camionetas e semelhantes","3,9"
+TIPI,8704.41.00,04,Ex 04 - Carro-forte para transporte de valores,"6,5"
+TIPI,8704.43.00,01,"Ex 01 - Veículo automóvel para transporte de toras de madeira, denominado comercialmente “trator florestal” e, tecnicamente, “forwarder”","3,25"
+TIPI,8704.51.00,01,"Ex 01 - Chassis com motor e cabina, exceto de caminhão","3,9"
+TIPI,8704.51.00,02,"Ex 02 - Com caixa basculante ou frigoríficos ou isotérmicos, exceto caminhões","3,9"
+TIPI,8704.51.00,03,"Ex 03 - Caminhões, inclusive com caixa basculante, ou frigoríficos ou isotérmicos; chassis de caminhão com motor e cabina",0
+TIPI,8704.60.00,01,"Ex 01 - Camionetas, furgões, pick-ups e semelhantes","3,90"
+TIPI,8706.00.10,01,"Ex 01 - De veículos dos Ex 01 e 02 dos códigos 8702.10.00, 8702.20.00, 8702.30.00, 8702.40.90 e 8702.90.00",0
+TIPI,8706.00.90,01,Ex 01 - De caminhões,0
+TIPI,8707.90.90,01,"Ex 01 - De veículos dos Ex 01 e 02 dos códigos 8702.10.00, 8702.20.00, 8702.30.00, 8702.40.90 e 8702.90.00",0
+TIPI,8708.80.00,01,"Ex 01 - Amortecedores de suspensão de veículos das posições 87.02, 87.04 (exceto a subposição 8704.10) e 87.05 e das subposições 8701.21 a 8701.29","2,6"
+TIPI,8708.80.00,02,"Ex 02 - Amortecedores de suspensão, exceto os do Ex 01","10,4"
+TIPI,8708.92.00,01,"Ex 01 - De veículos das posições 87.01, 87.02, 87.04 e 87.05 (exceto partes)","2,6"
+TIPI,8708.92.00,02,Ex 02 - Partes,"3,25"
+TIPI,8708.93.00,01,"Ex 01 - De veículos das posições 87.01, 87.02, 87.04 e 87.05","2,6"
+TIPI,8712.00.10,01,Ex 01 - Bicicletas com câmbio,10
+TIPI,8714.10.00,01,Ex 01 - Peças plásticas moldadas por injeção,12
+TIPI,8716.80.00,01,"Ex 01 - Carrinhos de tração manual, de ferro, para construção",0
+TIPI,8716.80.00,02,Ex 02 - Veículos de tração animal,0
+TIPI,8806.21.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.22.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.23.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.24.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.29.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.91.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.92.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.93.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.94.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8806.99.00,01,Ex 01 - Concebidos para a obtenção ou captura de imagens,13
+TIPI,8905.90.00,01,Ex 01 - Docas flutuantes,"3,25"
+TIPI,8907.90.00,01,Ex 01 - Balsas para transporte,5
+TIPI,8908.00.00,01,Ex 01 - Estruturas flutuantes,0
+TIPI,9002.11.19,01,Ex 01 - Para câmeras cinematográficas,0
+TIPI,9006.59.59,01,Ex 01 - Câmeras fotográficas dos tipos utilizados para preparação de clichês ou cilindros de impressão,0
+TIPI,9006.69.00,01,Ex 01 - Lâmpadas de luz relâmpago (flash),"6,5"
+TIPI,9007.10.00,01,Ex 01 - Para filmes de 16 mm de largura ou de largura não inferior a 35 mm,0
+TIPI,9010.50.90,01,Ex 01 - Moviolas,0
+TIPI,9013.80.00,01,Ex 01 - Conta-fios,"3,25"
+TIPI,9018.39.99,01,Ex 01 - Para transfusão de sangue ou infusão intravenosa,0
+TIPI,9018.49.99,01,Ex 01 - Cadeiras de dentista equipadas com aparelhos de odontologia,"2,6"
+TIPI,9018.90.99,01,Ex 01 - Conjunto descartável de circulação assistida e conjunto descartável de balão intra-aórtico,0
+TIPI,9018.90.99,02,Ex 02 - Máquinas cicladoras para diálise peritoneal e seus acessórios,0
+TIPI,9018.90.99,03,"Ex 03 - Equipamento de drenagem, cápsula protetora do adaptador de titânio, equipamentos de transferência ou similar e equipamento cassete cicladora, para diálise peritoneal",0
+TIPI,9018.90.99,04,Ex 04 - Kits para aférese,0
+TIPI,9022.21.90,01,"Ex 01 - Exceto aparelhos que utilizem radiações alfa, beta ou gama","5,2"
+TIPI,9022.90.99,01,"Ex 01 - Exceto partes e acessórios de aparelhos que utilizem radiações alfa, beta ou gama","5,2"
+TIPI,9023.00.00,01,Ex 01 - Lâmina preparada (preparação microscópica),0
+TIPI,9023.00.00,02,Ex 02 - Modelos de anatomia para ensino,0
+TIPI,9029.20.10,01,Ex 01 - Para veículos com sistema elétrico em 24 V,"2,6"
+TIPI,9031.49.90,01,Ex 01 - Projetores de perfis,0
+TIPI,9102.91.00,01,"Ex 01 - Com caixa de metal comum, mesmo dourado, prateado ou platinado","9,75"
+TIPI,9102.91.00,02,Ex 02 - Com caixa de plásticos sem carga ou reforço de fibras de vidro,"9,75"
+TIPI,9303.90.90,01,Ex 01 - Pistolas de sinalização,"19,5"
+TIPI,9306.29.00,01,Ex 01 - Partes de cartuchos,13
+TIPI,9306.30.00,01,"Ex 01 - Cartuchos sem projétil ou carga de chumbo, para uso técnico, e suas partes","6,5"
+TIPI,9306.30.00,02,Ex 02 - Para pistolas de rebitar ou de usos semelhantes ou para pistolas de êmbolo cativo para abate de animais,"6,5"
+TIPI,9401.20.00,01,Ex 01 - De ônibus,"2,6"
+TIPI,9401.20.00,02,Ex 02 - De caminhões,"2,6"
+TIPI,9401.20.00,03,Ex 03 - De tratores agrícolas ou de colheitadeiras,"2,6"
+TIPI,9401.20.00,04,"Ex 04 - De ferro ou aço, dos tipos usados em colheitadeiras","2,6"
+TIPI,9405.49.00,01,"Ex 01 - Refletores (projetores) de lâmpadas halógenas ou HMI, abertos ou com lentes de Fresnel",0
+TIPI,9504.20.00,01,Ex 01 - Gizes,13
+TIPI,9504.50.00,01,"Ex 01 - Partes e acessórios dos consoles e das máquinas de jogos de vídeo cujas imagens são reproduzidas numa tela de um receptor de televisão, num monitor ou noutra tela ou superfície externa",9
+TIPI,9504.50.00,02,"Ex 02 - Máquinas de jogos de vídeo com tela incorporada, portáteis ou não, e suas partes",0
+TIPI,9504.90.90,01,Ex 01 - Dados e copos para dados,26
+TIPI,9504.90.90,02,"Ex 02 - Ficha, marca (escore) ou tento",26
+TIPI,9506.91.00,01,Ex 01 - Peças plásticas moldadas por injeção,20
+TIPI,9508.10.00,01,"Ex 01 - Coleções de animais de zoológicos, de circos ou de outras atrações itinerantes",0
+TIPI,9612.10.00,01,Ex 01 - De poliéster,20
+TIPI,9619.00.00,01,"Ex 01 - Artigos de vestuário, de plástico","3,25"
+TIPI,9619.00.00,02,Ex 02 - Outros artigos de plástico,"9,75"
+TIPI,9701.22.00,01,"Ex 01 - De flores, botões de flores ou de outras partes de plantas naturais, ervas, musgos e líquens",NT
+TIPI,9701.29.00,01,"Ex 01 - De flores, botões de flores ou de outras partes de plantas naturais, ervas, musgos e líquens",NT
+TIPI,9701.92.00,01,"Ex 01 - De flores, botões de flores ou de outras partes de plantas naturais, ervas, musgos e líquens",NT
+TIPI,9701.99.00,01,"Ex 01 - De flores, botões de flores ou de outras partes de plantas naturais, ervas, musgos e líquens",NT
+Mantida,2106.90.10,01,"Ex 01 - Preparações compostas, não alcoólicas (extratos concentrados ou sabores concentrados), para elaboração de bebida da posição 22.02, com capacidade de diluição superior a 10 partes da bebida para cada parte do concentrado",8
+Mantida,3405.30.00,,"- Preparações para dar brilho a pinturas de carroçarias e produtos semelhantes, exceto preparações para dar brilho a metais","6,5"
+Mantida,3702.44.21,,Para as artes gráficas,"9,75"
+Mantida,3703.10.10,,Para fotografia a cores (policromo),"9,75"
+Mantida,3703.20.00,,"- Outros, para fotografia a cores (policromo)",15
+Mantida,3814.00.90,,Outros,"6,5"
+Mantida,3919.10.10,01,"Ex 01 - Fitas autoadesivas, em rolos",15
+Mantida,3919.10.20,01,"Ex 01 - Fitas autoadesivas, em rolos",15
+Mantida,3919.90.90,01,Ex 01 – Películas autoadesivas,15
+Mantida,3920.10.10,,"De densidade igual ou superior a 0,94, espessura inferior ou igual a 19 micrômetros (mícrons), em rolos de largura inferior ou igual a 66 cm","9,75"
+Mantida,3920.20.90,,Outras,"9,75"
+Mantida,3920.30.00,,- De polímeros de estireno,15
+Mantida,3920.69.00,,-- De outros poliésteres,"9,75"
+Mantida,3923.21.10,,De capacidade inferior ou igual a 1.000 cm3,"9,75"
+Mantida,3923.21.90,,Outros,"9,75"
+Mantida,4011.40.00,,- Do tipo utilizado em motocicletas,15
+Mantida,4011.50.00,,- Do tipo utilizado em bicicletas,15
+Mantida,4013.20.00,,- Do tipo utilizado em bicicletas,15
+Mantida,4819.10.00,,"- Caixas de papel ou cartão, ondulados (canelados*)",15
+Mantida,8415.10.11,,Do tipo split-system (sistema com elementos separados),20
+Mantida,8415.10.11,01,Ex 01 - Com capacidade inferior a 7.500 frigorias/hora,35
+Mantida,8415.90.10,,"Unidades evaporadoras (internas) de aparelho de ar-condicionado do tipo split-system (sistema com elementos separados), com capacidade inferior ou igual a 30.000 frigorias/hora",20
+Mantida,8415.90.10,01,Ex 01 - Com capacidade inferior a 7.500 frigorias/hora,35
+Mantida,8415.90.20,,"Unidades condensadoras (externas) de aparelho de ar-condicionado do tipo split-system (sistema com elementos separados), com capacidade inferior ou igual a 30.000 frigorias/hora",20
+Mantida,8415.90.20,01,Ex 01 - Com capacidade inferior a 7.500 frigorias/hora,35
+Mantida,8470.50.10,01,Ex 01 - Terminal ponto de venda ou terminal de captura de dados,15
+Mantida,8471.30.12,,"De peso inferior a 3,5 kg, com tela de área superior a 140 cm2, mas inferior a 560 cm2",15
+Mantida,8471.30.19,,Outras,15
+Mantida,8471.50.10,,"De pequena capacidade, baseadas em microprocessadores, com capacidade de instalação, dentro do mesmo gabinete, de unidades de memória da subposição 8471.70, podendo conter múltiplos conectores de expansão (slots), e valor FOB inferior ou igual a US$ 12.500,00, por unidade",15
+Mantida,8471.70.40,,De estado sólido (SSD - Solid-State Drive),"9,75"
+Mantida,8472.90.10,,"Distribuidores (dispensadores) automáticos de notas (papéis-moeda), incluindo os que efetuam outras operações bancárias",15
+Mantida,8473.29.90,,Outros,15
+Mantida,8473.30.19,,Outros,"6,5"
+Mantida,8473.30.41,,Placas-mãe (mother boards),15
+Mantida,8473.30.49,,Outros,15
+Mantida,8504.40.10,,Carregadores de acumuladores,5
+Mantida,8504.40.21,,De cristal (semicondutores),"3,75"
+Mantida,8504.40.21,01,Ex 01 - Para unidades digitais de processamento de pequena capacidade,5
+Mantida,8504.40.29,,Outros,5
+Mantida,8507.60.00,01,Ex 01 - Para telefones inteligentes (smartphones),15
+Mantida,8516.31.00,,-- Secadores de cabelo,20
+Mantida,8516.50.00,,- Fornos de micro-ondas,35
+Mantida,8517.13.00,,-- Telefones inteligentes (smartphones),15
+Mantida,8517.62.41,,Com capacidade de conexão sem fio,15
+Mantida,8517.62.55,01,Ex 01 - Para comunicação de dados via televisão a cabo (cable modem),15
+Mantida,8517.62.56,,Interfones,10
+Mantida,8518.21.00,,-- Alto-falante (altifalante) único montado na sua caixa (coluna),15
+Mantida,8518.22.00,,-- Alto-falantes (altifalantes) múltiplos montados na mesma caixa (coluna),15
+Mantida,8521.90.00,01,Ex 01 - Aparelhos de reprodução de imagem e som em disco por meio óptico ou optomagnético,25
+Mantida,8528.52.00,,-- Capazes de serem conectados diretamente a uma máquina automática para processamento de dados da posição 84.71 e concebidos para serem utilizados com esta máquina,15
+Mantida,8529.90.20,01,Ex 01 - Peças plásticas moldadas por injeção,10
+Mantida,8542.32.21,,"Dos tipos RAM estáticas (SRAM) com tempo de acesso inferior ou igual a 25 ns, EPROM, EEPROM, PROM, ROM e FLASH","3,25"
+Mantida,8542.32.29,,Outras,5
+Mantida,8544.30.00,,- Jogos de fios para velas de ignição e outros jogos de fios do tipo utilizado em quaisquer veículos,"6,5"
+Mantida,8711.20.20,,Motocicletas de cilindrada superior a 125 cm3,35
+Mantida,8712.00.10,,Bicicletas,"7,5"
+Mantida,8714.10.00,01,Ex 01 - Peças plásticas moldadas por injeção,12
+Mantida,9028.30.11,,Digitais,15
+Mantida,9028.30.21,,Digitais,"9,75"
+Mantida,9032.89.25,,De sistemas de injeção,"9,75"
+Mantida,9503.00.97,,"Outros brinquedos, com motor elétrico","6,5"
+Mantida,9504.40.00,,- Cartas de jogar,10
+Mantida,9608.20.00,,"- Canetas e marcadores, com ponta de feltro ou com outras pontas porosas",13
+Mantida,9613.10.00,,"- Isqueiros de bolso, a gás, não recarregáveis",40
+Novos Ex,3304.99.90,03,"Ex 03 - Preparados bronzeadores, produzidos com utilização de matérias-primas da fauna e da flora amazônicas, em conformidade com processo produtivo básico aprovado para fins da isenção prevista no art. 9º do Decreto-lei nº 288, de 28 de fevereiro de 1967","7,8"
+Novos Ex,3307.49.00,01,"Ex 01 - Odorizadores líquidos para ambientes, produzidos com utilização de matérias-primas da fauna e da flora amazônicas, em conformidade com processo produtivo básico aprovado para fins da isenção prevista no art. 9º do Decreto-lei nº 288, de 28 de fevereiro de 1967",22
+Novos Ex,3307.49.00,02,"Ex 02 - Odorizadores ou desodorizantes de ambiente, na forma de gel, produzidos com utilização de matérias-primas da fauna e da flora amazônicas, em conformidade com processo produtivo básico aprovado para fins da isenção prevista no art. 9º do Decreto-lei nº 288, de 28 de fevereiro de 1967",22
+Novos Ex,3307.49.00,03,"Ex 03 - Odorizadores ou desodorizantes de ambiente, em aerossol, produzidos com utilização de matérias-primas da fauna e da flora amazônicas, em conformidade com processo produtivo básico aprovado para fins da isenção prevista no art. 9º do Decreto-lei nº 288, de 28 de fevereiro de 1967",22
+Novos Ex,3827.63.00,01,"Ex 01 - Hidrofluorcarboneto (HFC), mistura contendo, em massa, 40 % ou mais de pentafluoroetano (HFC-125).",10
+Novos Ex,3919.10.10,02,Ex 02 - Películas autoadesivas,"9,75"
+Novos Ex,3919.10.90,01,"Ex 01 - Fitas autoadesivas, em rolos","9,75"
+Novos Ex,3919.90.10,01,"Ex 01 - Fitas autoadesivas, em rolos; películas autoadesivas; Etiquetas autoadesivas","9,75"
+Novos Ex,3919.90.20,01,"Ex 01 - Fitas autoadesivas, em rolos; películas autoadesivas; Etiquetas autoadesivas","9,75"
+Novos Ex,3919.90.90,02,"Ex 02 - Fitas autoadesivas, em rolos; etiquetas autoadesivas","9,75"
+Novos Ex,3920.10.99,01,"Ex 01 - De polímeros de etileno, com aditivo de fécula de mandioca; de copolímero etileno-acetato de vinila (EVA) e poliésteres; de polímeros de etileno e poliésteres",15
+Novos Ex,3920.20.19,02,Ex 02 - Película (filme) de polipropileno biaxialmente orientado (BOPP),"9,75"
+Novos Ex,3920.20.19,03,"Ex 03 - Fitas de polipropileno biaxialmente orientado (BOPP) para receber impressão, sem adesivação, de largura não superior a 20 cm, em rolos","9,75"
+Novos Ex,3920.49.00,02,Ex 02 - Película (filme) de poli(cloreto de vinila) (PVC),"9,75"
+Novos Ex,3920.62.19,01,"Ex 01 - Fitas de poli(tereftalato de etileno) (PET) para impressão de dados de identificação, com largura não superior a 20 cm, em rolos","9,75"
+Novos Ex,3920.62.19,02,Ex 02 - Folhas de poli(tereftalato de etileno) (PET) para impressão de dados de identificação,"9,75"
+Novos Ex,3923.10.90,01,Ex 01 - Caixa plástica,"9,75"
+Novos Ex,3923.10.90,02,Ex 02 - Caixote plástico,"9,75"
+Novos Ex,3923.10.90,03,Ex 03 - Engradado plástico,"9,75"
+Novos Ex,3923.10.90,04,Ex 04 - Maleta para transporte ou embalagem de brinquedos,"9,75"
+Novos Ex,3923.10.90,05,"Ex 05 - Peça plástica moldada por vácuo formagem, utilizada como embalagem","9,75"
+Novos Ex,3923.29.10,01,Ex 01 - Bolsas e cartuchos,"9,75"
+Novos Ex,3923.29.90,01,Ex 01 - Sacos e sacolas,15
+Novos Ex,3923.30.90,02,"Ex 02 - Garrafões, garrafas, frascos e bombonas","9,75"
+Novos Ex,3923.90.90,01,"Ex 01 - Peças plásticas destinadas ao acondicionamento, proteção mecânica e suporte logístico de componentes industriais e mídias de áudio e vídeo",15
+Novos Ex,3923.90.90,02,Ex 02 - Bandejas plásticas para embalagem de alimentos,15
+Novos Ex,3923.90.90,03,"Ex 03 - Recipientes plásticos, de forma cilindrica, sem gargalo, com tampa, para embalar alimentos",15
+Novos Ex,3923.90.90,04,Ex 04 - Alças,15
+Novos Ex,3923.90.90,05,Ex 05 - Copos utilizados como embalagem para acondicionar líquidos em geral,15
+Novos Ex,3926.90.90,11,Ex 11 - Gabinetes de uso doméstico para acondicionar discos e fitas,"9,75"
+Novos Ex,3926.90.90,12,"Ex 12 - Cabos e suportes, moldados por injeção, para aparelhos de barbear descartáveis","9,75"
+Novos Ex,3926.90.90,13,"Ex 13 - Travas plásticas, moldadas por injeção","9,75"
+Novos Ex,3926.90.90,14,Ex 14 - Peças plásticas para aparelho de alisar cabelo,"9,75"
+Novos Ex,3926.90.90,15,"Ex 15 - Peças plásticas de uso industrial, moldadas por vácuo termoformagem","9,75"
+Novos Ex,3926.90.90,16,Ex 16 - Peças plásticas para telefones inteligentes (smartphones),"9,75"
+Novos Ex,3926.90.90,17,Ex 17 - Tachas,"9,75"
+Novos Ex,3926.90.90,18,Ex 18 - Coxins (amortecedores) de plástico para aparelhos eletrônicos,"9,75"
+Novos Ex,4013.90.00,02,Ex 02 - Do tipo utilizado em motocicletas,"9,75"
+Novos Ex,4819.20.00,01,Ex 01 - Cartonagens,"9,75"
+Novos Ex,4820.10.00,01,Ex 01 - Blocos de notas com adesivo,"9,75"
+Novos Ex,4823.69.00,02,"Ex 02 - Bandejas, travessas e copos","9,75"
+Novos Ex,4823.90.99,02,Ex 02 - Outros canudos,"9,75"
+Novos Ex,4823.90.99,03,Ex 03 - Colmeias (divisórias),"9,75"
+Novos Ex,4823.90.99,04,Ex 04 - Calços de papel para embalagem,"9,75"
+Novos Ex,4823.90.99,05,Ex 05 - Juntas de vedação de fibras de celulose e borracha sintética,"9,75"
+Novos Ex,6305.33.90,01,"Ex 01 - Sacos, obtidos de lâminas de polietileno","9,75"
+Novos Ex,7019.90.00,01,Ex 01 - Fitas adesivas de fibra de vidro,"6,5"
+Novos Ex,7113.11.00,01,Ex 01 - Destinados ao adorno pessoal,"7,8"
+Novos Ex,7113.19.00,01,Ex 01 - Destinados ao adorno pessoal,12
+Novos Ex,7113.19.00,02,"Ex 02 - De ouro e aço, exceto de adorno pessoal",12
+Novos Ex,7115.90.00,01,"Ex 01 - Pastilhas, rebites e artigos semelhantes de prata","6,5"
+Novos Ex,7315.12.10,01,"Ex 01 - Para ciclomotores, motonetas, motocicletas, triciclo e quadriciclo",15
+Novos Ex,8212.10.20,01,"Ex 01 - Descartáveis, com uma lâmina",15
+Novos Ex,8212.10.20,02,Ex 02 - Contendo cartucho com lâmina,15
+Novos Ex,8212.20.10,01,Ex 01 - Lâminas duplo fio,12
+Novos Ex,8212.20.10,02,Ex 02 - Cartuchos com lâmina,12
+Novos Ex,8302.49.00,01,"Ex 01 - Ganchos de travas de assentos para veículos de duas rodas, triciclos ou quadriciclos","6,5"
+Novos Ex,8311.90.00,01,Ex 01 - Fios para soldar com elevada concentração de chumbo ou de estanho,"6,5"
+Novos Ex,8415.10.19,01,"Ex 01 - De janela ou de parede, com capacidade igual ou inferior a 4.600 frigorias/hora",20
+Novos Ex,8415.90.90,01,"Ex 01 - Tubulação metálica, caracterizada como parte de ar-condicionado do tipo split-system",20
+Novos Ex,8415.90.90,02,Ex 02 - Peças plásticas moldadas por injeção para ar-condicionado,20
+Novos Ex,8422.90.10,01,Ex 01 - Peças plásticas moldadas por injeção,20
+Novos Ex,8450.90.10,01,"Ex 01 - Subconjunto do painel para máquinas com capacidade, expressa em peso de roupa seca, superior a 10kg",13
+Novos Ex,8470.50.10,02,Ex 02 - Caixas registradoras eletrônicas SAT (Sistema Autenticador e Transmissor de Cupons Fiscais Eletrônicos),"9,75"
+Novos Ex,8471.41.00,01,"Ex 01 - Terminais móveis multiaplicações, com tela de cristal líquido touch screen (LCD), impressora térmica, câmera digital e leitor de cartão sem contato, capazes de funcionar sem fonte externa de energia.","9,75"
+Novos Ex,8473.29.10,01,Ex 01 - Para terminais de pagamento eletrônico por meio de cartão de débito ou de crédito,15
+Novos Ex,8473.29.90,01,Ex 01 - Gabinetes inferiores de terminais de pagamento eletrônico por meio de cartão de débito ou de crédito,15
+Novos Ex,8473.29.90,02,Ex 02 - Tampas para baterias de gabinetes inferiores de terminais de pagamento eletrônico por meio de cartão de débito ou de crédito,15
+Novos Ex,8473.29.90,03,Ex 03 - Travas de tampas para mecanismos de gabinetes inferiores de terminais de pagamento eletrônico por meio de cartão de débito ou de crédito,15
+Novos Ex,8473.30.42,01,Ex 01 - Com circuitos integrados monolíticos,15
+Novos Ex,8473.30.90,01,"Ex 01 - Módulo de áudio para terminal de auto-atendimento bancário, sem dispensador automático de notas, composto de placa de circuito integrado amplificadora, alto-falante e painel plástico","6,5"
+Novos Ex,8473.30.90,02,"Ex 02 - Painel frontal do leitor de cartão inteligente com detector ASKM, para terminal de auto-atendimento bancário sem dispensador automático de notas","6,5"
+Novos Ex,8473.40.70,01,"Ex 01 - Módulo dispensador ou reciclador de notas, para terminal de auto-atendimento bancário",10
+Novos Ex,8473.40.70,02,"Ex 02 - Módulo transportador de saída de notas, para terminal de auto-atendimento bancário",10
+Novos Ex,8473.40.70,03,"Ex 03 - Módulo cassete com dispositivo de entintamento de notas, mesmo com interfaces e conexões, para terminal de auto-atendimento bancário",10
+Novos Ex,8473.40.70,04,"Ex 04 - Módulo do dispositivo de entintamento, para terminal de auto-atendimento bancário",10
+Novos Ex,8501.10.29,01,"Ex 01 - Assíncrono, para unidade condensadora de ar condicionado",10
+Novos Ex,8501.40.19,01,Ex 01 - De potência não superior a 2 kW,"6,5"
+Novos Ex,8504.40.90,01,Ex 01 - Carregador sem fio por indução,"9,75"
+Novos Ex,8507.60.00,02,"Ex 02 - Para bens de informática, exceto para telefones inteligentes (smartphones)","11,25"
+Novos Ex,8507.60.00,03,Ex 03 - Para equipamento de alimentação ininterrupta de energia (UPS ou no break),"11,25"
+Novos Ex,8507.60.00,04,Ex 04 - Para sistema de geração de energia fotovoltaica,"11,25"
+Novos Ex,8507.60.00,05,"Ex 05 - Para ônibus elétrico, com células eletroquímicas de fosfato ferro lítio (LiFePO4)","11,25"
+Novos Ex,8511.90.00,01,"Ex 01 - Módulos do controle de ignição por descarga capacitiva para motores a combustão de veículos de duas rodas, triciclos ou quadriciclos","9,75"
+Novos Ex,8511.90.00,02,"Ex 02 - Rotores, cubos do rotor ou estator, para geradores (alternadores) de veículos de duas rodas, triciclos ou quadriciclos","9,75"
+Novos Ex,8512.20.11,02,"Ex 02 - Para ciclomotores, motonetas, motocicletas, triciclos ou quadriciclos","9,75"
+Novos Ex,8512.20.11,03,"Ex 03 - Para ônibus ou caminhões, mesmo com lanterna de sinalização dianteira","9,75"
+Novos Ex,8512.20.22,01,"Ex 01 - Lanternas indicadoras de direção (pisca-pisca), para ciclomotores, motonetas, motocicletas, triciclos ou quadriciclos","9,75"
+Novos Ex,8512.20.23,02,"Ex 02 - Lanternas com dispositivos de sinalização, para ônibus ou caminhões","9,75"
+Novos Ex,8512.90.00,01,"Ex 01 - Lente da lanterna, para ciclomotores, motonetas, motocicletas, triciclos ou quadriciclos","9,75"
+Novos Ex,8512.90.00,02,"Ex 02 - Carcaça da lanterna traseira, para ciclomotores, motonetas, motocicletas, triciclos ou quadriciclos","9,75"
+Novos Ex,8512.90.00,03,"Ex 03 - Bloco óptico do farol, para ciclomotores, motonetas, motocicletas, triciclos ou quadriciclos","9,75"
+Novos Ex,8516.32.00,01,Ex 01 - Modeladores de cabelo,20
+Novos Ex,8516.90.00,02,Ex 02 - Gabinetes ou cavidades para fornos de micro-ondas,10
+Novos Ex,8517.62.55,02,Ex 02 - Para comunicação de dados por rede óptica,"11,25"
+Novos Ex,8517.62.62,01,Ex 01 - Módulos GSM,15
+Novos Ex,8517.62.62,02,Ex 02 - Moduladores-demoduladores (“modems”),15
+Novos Ex,8517.62.62,03,"Ex 03 - Dispositivos de telemetria e transferência de dados, para veículos",15
+Novos Ex,8517.62.72,01,Ex 01 - Placa de pareador de bluetooth via RF,15
+Novos Ex,8517.62.72,02,"Ex 02 - Módulo de comunicação com tecnologia de RF MESH, para Sistema de Medição, Controle e Monitoramento de Redes de Energia Elétrica",15
+Novos Ex,8517.62.77,01,"Ex 01 - Módulos de comunicação IoT, sem componentes semicondutores dedicados de alta integração e desempenho (SiP - System-in- Package)",15
+Novos Ex,8517.62.77,02,Ex 02 - Repetidores ou extensores de sinal Wi-Fi,15
+Novos Ex,8517.62.77,03,"Ex 03 - ""Relógios inteligentes"" (""smartwatches"")",15
+Novos Ex,8517.62.77,04,"Ex 04 - Pontos de acesso (""access points"") para redes de computadores, com conversor de tensão interno ou alimentação PoE",15
+Novos Ex,8517.62.77,05,Ex 05 - Transceptores para medidores de gás,15
+Novos Ex,8517.62.77,06,"Ex 06 - Tornozeleira eletrônica destinada à monitoração de sentenciados, por meio de radiofrequência (RF)",15
+Novos Ex,8517.79.00,02,"Ex 02 - Peças plásticas moldadas por injeção, para aparelhos telefônicos por fio ou videofones","7,5"
+Novos Ex,8518.30.00,01,Ex 01 - Sem fio,"9,75"
+Novos Ex,8521.90.00,02,"Ex 02 - Gravadores/reprodutores digitais de áudio e vídeo, com mecanismo de ""hard disk"" e/ou de DVD-RW/CD-RW, para sistemas de segurança",25
+Novos Ex,8523.49.90,01,Ex 01 - Discos polivalentes digitais (DVD),15
+Novos Ex,8523.49.90,02,"Ex 02 - Do tipo Blu-ray, com jogos encriptados",15
+Novos Ex,8525.89.13,01,"Ex 01 - Com transmissão por ondas de radiofrequência, por cabo coaxial, por cabo convencional, por conexão IP ou por conexão USB",13
+Novos Ex,8525.89.19,02,"Ex 02 - Com transmissão por ondas de radiofrequência, por cabo coaxial ou por cabo convencional",20
+Novos Ex,8525.89.29,02,"Ex 02 - Câmeras de vídeo remotas para sistemas de segurança, exceto de imagens fixas",15
+Novos Ex,8525.89.29,03,"Ex 03 - Com transmissão analógica por ondas de radiofrequência ou por cabo convencional, ou conexão IP",15
+Novos Ex,8526.91.00,01,Ex 01 - Rastreadores/imobilizadores para veículos com GPS e comunicação via celular,13
+Novos Ex,8526.91.00,02,"Ex 02 - Tornozeleira eletrônica destinada à monitoração de sentenciados, por meio de tecnologia de posicionamento global (GPS)",13
+Novos Ex,8526.92.00,01,Ex 01 - Para alarme eletrônico veicular,13
+Novos Ex,8526.92.00,02,Ex 02 - Para abertura de acessos em ambientes com restrição de entrada,13
+Novos Ex,8527.13.00,01,"Ex 01 - Rádios portáteis com toca-discos digitaisr a laser, com ou sem entrada USB, conexão Bluetooth e alto-falantes incorporados",20
+Novos Ex,8527.21.00,01,"Ex 01 - Autorrádios com diferentes recursos de reprodução digital, podendo incluir toca-discos a laser, DVD player, tela LCD, GPS, conexões USB, SD, WiFi, Bluetooth, integração com câmera de ré e barramento CAN",10
+Novos Ex,8527.21.00,02,"Ex 02 - Módulos receptores de rádio AM/FM com central multimídia, para uso em veículo automóvel, com ou sem dispositivo de visualização",10
+Novos Ex,8527.91.00,02,"Ex 02 - Rádios combinados com reprodutores de CD/DVD, mesmo com reprodução via USB, alto-falantes incorporados e capacidade de conexão sem fio.",15
+Novos Ex,8528.69.10,01,"Ex 01 - De uso geral, destinados a aplicações profissionais, industriais ou cinematográficas, exceto os de alta performance",13
+Novos Ex,8528.71.90,02,"Ex 02 - Receptores de sinal de televisão via satélite, sem decodificador, de sinais analógicos (banda C)",15
+Novos Ex,8528.71.90,03,"Ex 03 - Receptores de sinal de televisão para reprodução a partir da Internet (TV por IP), com ou sem gravador videofônico e com ou sem conectividade Wi-F",15
+Novos Ex,8528.71.90,04,"Ex 04 - Receptores de sinal de televisão para sinais digitais no padrão ISDB-TB, com projetor de vídeo incorporado e tecnologia de projeção do tipo DLP (Digital Light Processing), com ou sem conectividade Wi-F ou Bluetooth",15
+Novos Ex,8528.71.90,05,"Ex 05 - Aparelho eletrônico conversor de sinais UHF (padrão ISDB-T) para canais de TV digitais abertos e receptor de conteúdo ""over-the- top"" (OTT) via internet (Wi-Fi ou Ethernet) de operadora de streaming, com saída HDMI para conexão a aparelho de televisão",15
+Novos Ex,8528.71.90,06,Ex 06 - Placa de captura de sinal de TV (PCI TV capture card),15
+Novos Ex,8528.72.00,01,"Ex 01 - Com tela de LCD, receptor de TV digital, reprodutor de arquivos multimídia e conectividade USB, Wi-Fi e Bluetooth, próprios para instalação em veículos automotores",20
+Novos Ex,8528.72.00,02,"Ex 02 - Com tela de cristal líquido (LCD) colorida, com ou sem conexão à Internet (Smart TV), podendo incorporar middleware GINGA, recepção ISDB-TB e fonte de luz a LED, com tela superior a 5 polegadas",20
+Novos Ex,8528.72.00,03,"Ex 03 - Autorrádios com receptor de TV, tela de cristal líquido (LCD), reprodutor de arquivos digitais de áudio e vídeo, entradas SD e USB, podendo incorporar DVD-player e sistema de navegação GPS",20
+Novos Ex,8528.72.00,04,Ex 04 - Televisor OLED padrão,20
+Novos Ex,8529.90.19,02,"Ex 02 - Peças para aparelho transmissor, com ou sem receptor incorporado, exceto para telefone celular","6,5"
+Novos Ex,8529.90.20,02,"Ex 02 - Placas de circuitos impressos montadas para processamento e gerenciamento dos sinais de áudio e vídeo, controle das funções e interfaces de monitores, equipados com circuitos integrados, memórias, conectores e demais componentes eletrônicos, própria para monitores","7,5"
+Novos Ex,8529.90.20,03,"Ex 03 - Placas de circuitos impressos montadas para monitores de vídeo de informática, sem funções de processamento de imagem, RAM ou SSD","7,5"
+Novos Ex,8529.90.20,04,Ex 04 - Placas de circuito impresso montadas para aparelhos de áudio ou vídeo,"7,5"
+Novos Ex,8529.90.20,05,"Ex 05 - Subconjunto frontal, composto por gabinete frontal e por módulo de visualização de cristal líquido (LCD), para televisores ou monitores","7,5"
+Novos Ex,8529.90.20,06,"Ex 06 - Painéis de controle com conectores, para aparelhos de áudio ou vídeo","7,5"
+Novos Ex,8529.90.20,07,Ex 07 - Tampas traseiras para televisores com tela de cristal líquido,"7,5"
+Novos Ex,8529.90.20,08,Ex 08 - Lentes de visores,"7,5"
+Novos Ex,8529.90.20,09,Ex 09 - Chassis para aparelhos de áudio ou vídeo,"7,5"
+Novos Ex,8529.90.20,10,Ex 10 - Gabinetes plásticos para aparelhos de áudio ou vídeo,"7,5"
+Novos Ex,8529.90.20,11,"Ex 11 - Chassis para aparelhos de som, composto de PCIs, VU meter, fixadores e suportes","7,5"
+Novos Ex,8529.90.20,12,Ex 12 - Peças plásticas projetadas para uso exclusivo em aparelhos de áudio ou vídeo,"7,5"
+Novos Ex,8529.90.90,01,Ex 01 - Placas de circuitos impressos montadas para aparelhos de radiotelecomando,"6,5"
+Novos Ex,8536.69.10,01,"Ex 01 - Tomadas de corrente polarizada, blindadas ou não, para corrente nominal igual ou superior a 16 A","9,75"
+Novos Ex,8536.90.90,01,Ex 01 - Barra de conexão sindal,"9,75"
+Novos Ex,8537.10.90,01,"Ex 01 - Placas de circuito impresso com componentes eletrônicos montados, próprias para o controle das principais funções de ar- condicionado","9,75"
+Novos Ex,8537.10.90,02,"Ex 02 - Placas de circuito impresso com componentes eletrônicos montados, próprias para o controle das principais funções de refrigeradores e congeladores","9,75"
+Novos Ex,8537.10.90,03,"Ex 03 - Placas de controle eletrônico para máquinas de lavar louças, mesmo com dispositivo de secagem","9,75"
+Novos Ex,8537.10.90,04,"Ex 04 - Placas de controle eletrônico, para fornos de micro-ondas","9,75"
+Novos Ex,8537.10.90,05,"Ex 05 - Placas de controle eletrônico, para aparelhos de áudio ou vídeo","9,75"
+Novos Ex,8537.10.90,06,"Ex 06 - Placas de controle eletrônico, para equipamentos de segurança","9,75"
+Novos Ex,8537.10.90,07,"Ex 07 - Placas de controle eletrônico, para aparelhos de telecomunicação","9,75"
+Novos Ex,8537.10.90,08,"Ex 08 - Placas de circuito impresso com componentes eletrônicos montados, próprias para aparelhos de controle de acesso","9,75"
+Novos Ex,8537.10.90,09,Ex 09 - Placas de circuito impresso montadas para esteiras rolantes elétricas,"9,75"
+Novos Ex,8537.10.90,10,"Ex 10 - Módulos de controle eletrônico de abertura e fechamento de vidros, para veículos automóveis","9,75"
+Novos Ex,8537.10.90,11,"Ex 11 - Sistemas de ignição sem chave, para veículos de duas rodas, triciclos ou quadriciclos","9,75"
+Novos Ex,8538.10.00,01,"Ex 01 - Peças plásticas moldadas por injeção, destinadas à montagem de quadros, painéis, consoles, cabinas, armários e outros suportes da posição 85.37, desprovidos de aparelhos elétricos incorporados","9,75"
+Novos Ex,8543.70.99,02,"Ex 02 - Controles remotos com transmissão por infravermelho, mesmo com capacidade de conexão sem fio (Wi-Fi ou Bluetooth)","6,5"
+Novos Ex,8543.70.99,03,"Ex 03 - Aparelhos eletrônicos para controle de acesso, mesmo com liberação por cartão transponder ou sensor biométrico","6,5"
+Novos Ex,8543.70.99,04,"Ex 04 - Módulos de controle eletrônico sem fio (Wi-Fi), para aparelhos de iluminação","6,5"
+Novos Ex,8543.70.99,05,"Ex 05 - Concentradores primários para Sistemas de Medição, Controle e Monitoramento de Redes de Energia Elétrica","6,5"
+Novos Ex,8543.70.99,06,"Ex 06 - Concentradores secundários para Sistemas de Medição, Controle e Monitoramento de Redes de Energia Elétrica","6,5"
+Novos Ex,8711.20.10,01,Ex 01 - De cilindrada superior a 100 cm³,35
+Novos Ex,8711.30.00,01,Ex 01 - Motocicletas e motonetas,35
+Novos Ex,8711.40.00,01,Ex 01 - Motocicletas e motonetas,35
+Novos Ex,8711.50.00,01,Ex 01 - Motocicletas,35
+Novos Ex,8711.60.00,01,"Ex 01 - Bicicletas (ciclo-elétricas), com ou sem marchas",35
+Novos Ex,8711.60.00,02,"Ex 02 - Patinetes (ciclo-elétricos), com velocidade máxima de 20 km/h",35
+Novos Ex,8711.60.00,03,Ex 03 - Skates com motor elétrico,35
+Novos Ex,8711.60.00,04,"Ex 04 - Ciclomotores (ciclo-elétricos) de duas rodas, com velocidade máxima de até 50 km/h e potência de até 4 kW",35
+Novos Ex,8711.60.00,05,"Ex 05 - Triciclos, próprios para passeio ou transporte de carga, com velocidade máxima superior a 50 km/h e potência superior a 4 kW",35
+Novos Ex,8711.60.00,06,Ex 06 - Motonetas,35
+Novos Ex,8711.60.00,07,"Ex 07 - Motocicletas, de potência nominal superior a 1,790 kW (2,4 HP)",35
+Novos Ex,8712.00.10,02,"Ex 02 - Bicicletas com câmbio de 11, 12, 16, 18, 20, 21 marchas ou mais",10
+Novos Ex,8714.10.00,02,"Ex 02 - Peças e outros elementos componentes da estrutura desses veículos, tais como chassis, tubos, reforços, suportes, bancos, pedais e tanques de combustível",9
+Novos Ex,8714.10.00,03,"Ex 03 - Peças e outros elementos componentes de motores e sistemas de exaustão e elétrico, tais como baterias, faróis, luzes traseiras, ignição e seus painéis, placas, protetores presilhas, reforços, suportes, tampas, tubos e escapamento",9
+Novos Ex,8714.10.00,04,Ex 04 - Peças e outros elementos componentes do sistema de transmissão e de embreagem,9
+Novos Ex,8714.10.00,05,Ex 05 - Peças e outros elementos componentes do sistema de suspensão e amortecimento,9
+Novos Ex,8714.10.00,06,"Ex 06 - Peças e outros elementos componentes do sistema de controle, tais como guidões e manoplas, aceleradores, freios (cálipers e cilindros mestres) e seus painéis, placas, protetores, presilhas, reforços, suportes, tampas e tubos",9
+Novos Ex,8714.10.00,07,"Ex 07 – Outras peças próprias para motocicletas ou ciclomotores, excluídos os acessórios",9
+Novos Ex,8714.99.90,01,"Ex 01 - Peças plásticas moldadas por injeção para bicicletas e outros ciclos, sem motor","6,5"
+Novos Ex,9028.30.31,01,Ex 01 - Coletores de dados para medição e monitoramento de rede de energia elétrica,"9,75"
+Novos Ex,9028.90.10,01,Ex 01 - Placas de circuito impresso montadas para medidor de eletricidade,"9,75"
+Novos Ex,9029.20.10,02,"Ex 02 - Painéis de instrumentos analógicos, completos, para veículos de duas rodas (exceto bicicletas), triciclos ou quadriciclos","9,75"
+Novos Ex,9029.20.10,03,"Ex 03 - Velocímetros analógicos de painéis de instrumentos, para veículos de duas rodas, triciclos ou quadriciclos","9,75"
+Novos Ex,9029.20.10,04,"Ex 04 - Painéis de instrumentos digitais, completos, para veículos de duas rodas (exceto bicicletas), triciclos ou quadriciclos","9,75"
+Novos Ex,9029.20.10,05,Ex 05 - Tacógrafo eletrônico,"9,75"
+Novos Ex,9032.89.29,01,Ex 01 - Para travas elétricas das portas,"9,75"
+Novos Ex,9032.89.29,02,Ex 02 - Para sistemas de ar-condicionado,"9,75"
+Novos Ex,9032.89.29,03,Ex 03 - Para gerenciamento de sistemas de direção elétrica (EPS),"9,75"
+Novos Ex,9032.90.10,01,Ex 01 - Para controladores eletrônicos do tipo dos utilizados em veículos automóveis,"9,75"
+Novos Ex,9032.90.10,02,Ex 02 - Próprios para instrumentos e aparelhos classificados nesta posição,"9,75"
+Novos Ex,9102.11.10,01,Ex 01 - Digitais,20
+Novos Ex,9102.11.90,01,"Ex 01 - Digitais, com caixa de plástico",20
+Novos Ex,9102.12.10,01,Ex 01 - Digitais,20
+Novos Ex,9102.12.20,01,"Ex 01 - Digitais, com função de monitoramento cardíaco e GPS, para fins de treinos esportivos",20
+Novos Ex,9102.12.20,02,"Ex 02 - Outros, digitais",20
+Novos Ex,9102.19.00,01,"Ex 01 - Digitais, com caixa de metal e mostradores mecânico e optoeletrônico",20
+Novos Ex,9102.19.00,02,"Ex 02 - Digitais, com caixa de plástico e mostradores mecânico e optoeletrônico",20
+Novos Ex,9102.21.00,01,Ex 01 - Com caixa de metal,20
+Novos Ex,9102.21.00,02,Ex 02 - Com caixa de plástico,20
+Novos Ex,9405.11.90,01,"Ex 01 - Luminárias, para iluminação de ambientes internos ou externos, com refletor de material metálico","9,75"
+Novos Ex,9405.11.90,02,Ex 02 - Outras luminárias,"9,75"
+Novos Ex,9405.42.00,01,"Ex 01 - De iluminação pública, com refletor de material metálico","9,75"
+Novos Ex,9503.00.10,01,Ex 01 - Skates,"6,5"
+Novos Ex,9503.00.10,02,Ex 02 - Patins,"6,5"
+Novos Ex,9503.00.10,03,Ex 03 - Patinetes infantis,"6,5"
+Novos Ex,9503.00.10,04,Ex 04 - Andadores infantis,"6,5"
+Novos Ex,9503.00.99,01,Ex 01 - Jogos cartonados,"6,5"
+Novos Ex,9503.00.99,02,Ex 02 - Pistola de brinquedo lançadora de bolas coloridas ou dardos,"6,5"
+Novos Ex,9504.90.90,03,"Ex 03 - Jogos de tabuleiro, em madeira",13
+Novos Ex,9506.91.00,02,"Ex 02 - Peças plásticas moldadas por injeção, para musculação",20
+Novos Ex,9506.91.00,03,Ex 03 - Bicicletas ergométricas,13
+Novos Ex,9506.91.00,04,Ex 04 - Steppers com movimento elíptico,13
+Novos Ex,9506.91.00,05,Ex 05 - Esteiras rolantes elétrica,13
+Novos Ex,9506.91.00,06,"Ex 06 - Bancos supino, para musculação",13
+Novos Ex,9506.91.00,07,"Ex 07 - Estações, para musculação",13
+Novos Ex,9608.10.00,01,"Ex 01 - Canetas esferográficas com corpo de plástico, de uma única cor",20
+Novos Ex,9612.10.00,02,"Ex 02 - De poliéster, em rolos",20
+Novos Ex,9613.80.00,01,"Ex 01 - Acendedores para aparelhos a gás, com mecanismos geradores de centelha pirofóricos, piezoelétricos ou eletrônicos",26
+Novos Ex,9617.00.20,01,Ex 01 - Peças plásticas moldadas por injeção,15

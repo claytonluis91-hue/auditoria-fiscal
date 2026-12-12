@@ -76,11 +76,11 @@ def gerar_excel_saneamento(df_v: pd.DataFrame, df_c: pd.DataFrame) -> bytes:
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
         cols_base = ['NCM', 'CFOP', 'Produto']
-        cols_extra = ['Novo CST', 'cClassTrib', 'DescRegra', 'Status', 'Validação TIPI']
+        cols_extra = ['XML_CST_RTC', 'XML_cClass', 'Novo CST', 'cClassTrib', 'DescRegra', 'Status', 'Validação TIPI', 'Critério local']
 
         if not df_v.empty:
             cols_presentes = [c for c in cols_base + cols_extra if c in df_v.columns]
-            df_resumo_v = df_v[cols_presentes].groupby(cols_base, as_index=False).first()
+            df_resumo_v = df_v[cols_presentes].drop_duplicates()
             df_resumo_v['Base Legal (Clique Aqui)'] = df_resumo_v['NCM'].apply(criar_link_lei)
             df_resumo_v.to_excel(writer, sheet_name='Resumo_Saidas', index=False)
             writer.sheets['Resumo_Saidas'].set_column('A:Z', 18)
@@ -88,7 +88,7 @@ def gerar_excel_saneamento(df_v: pd.DataFrame, df_c: pd.DataFrame) -> bytes:
 
         if not df_c.empty:
             cols_presentes = [c for c in cols_base + cols_extra if c in df_c.columns]
-            df_resumo_c = df_c[cols_presentes].groupby(cols_base, as_index=False).first()
+            df_resumo_c = df_c[cols_presentes].drop_duplicates()
             df_resumo_c['Base Legal (Clique Aqui)'] = df_resumo_c['NCM'].apply(criar_link_lei)
             df_resumo_c.to_excel(writer, sheet_name='Resumo_Entradas', index=False)
             writer.sheets['Resumo_Entradas'].set_column('A:Z', 18)
@@ -106,7 +106,7 @@ def gerar_excel_validacao_xml(
     output = io.BytesIO()
     with pd.ExcelWriter(
             output, engine='xlsxwriter',
-            engine_kwargs={'options': {'strings_to_urls': False}}) as writer:
+            engine_kwargs={'options': {'strings_to_urls': False, 'strings_to_formulas': False}}) as writer:
         workbook = writer.book
 
         cor_laranja = '#F97316'

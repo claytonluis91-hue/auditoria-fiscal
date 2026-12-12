@@ -4,3 +4,5 @@ openpyxl>=3.1,<4
 requests>=2.32,<3
 xlsxwriter>=3.2,<4
 fpdf2>=2.8,<3
+defusedxml>=0.7.1,<1
+lxml>=5,<8

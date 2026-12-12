@@ -1,0 +1,270 @@
+"""Verificações RTC reproduzíveis sobre os campos declarados na NF-e/NFC-e."""
+
+import logging
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from lxml import etree
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+logger = logging.getLogger(__name__)
+
+NS = {"n": "http://www.portalfiscal.inf.br/nfe"}
+FASES_RTC = (date(2026, 12, 14), date(2027, 3, 22), date(2027, 4, 26))
+PACOTES_XSD = ("010b-v1.30", "010f-v1.04", "010h-v1.03", "010i-v1.02")
+
+
+def selecionar_xsd(emissao, ambiente):
+    """Seleciona automaticamente apenas janelas de produção confirmadas."""
+    dia = data_emissao(emissao)
+    if dia and ambiente == "1":
+        if dia >= FASES_RTC[0]:
+            return "010i-v1.02"
+        if dia >= date(2026, 11, 16):
+            return "010f-v1.04"
+    return None
+
+
+def data_emissao(texto):
+    try:
+        return date.fromisoformat(str(texto)[:10])
+    except ValueError:
+        return None
+
+
+def fase_producao(emissao):
+    dia = data_emissao(emissao)
+    return sum(dia >= corte for corte in FASES_RTC) if dia else None
+
+
+def texto(grupo, caminho):
+    return grupo.findtext(caminho, default=None, namespaces=NS) if grupo is not None else None
+
+
+def numero(valor):
+    if valor is None:
+        return None
+    try:
+        decimal = Decimal(str(valor))
+    except InvalidOperation:
+        return None
+    return decimal if decimal.is_finite() else None
+
+
+def campos_item(det, imposto):
+    ibscbs = imposto.find("n:IBSCBS", NS) if imposto is not None else None
+    regular = ibscbs.find("n:gIBSCBS", NS) if ibscbs is not None else None
+    seletivo = imposto.find("n:IS", NS) if imposto is not None else None
+    mono = ibscbs.find("n:gIBSCBSMono", NS) if ibscbs is not None else None
+    campos = {
+        "XML_grupo_IBSCBS": ibscbs is not None,
+        "XML_gIBSCBS": regular is not None,
+        "XML_gIBSCBSMono": mono is not None,
+        "XML_CST_RTC": texto(ibscbs, "n:CST"),
+        "XML_cClass": texto(ibscbs, "n:cClassTrib"),
+        "XML_grupo_IS": seletivo is not None,
+        "XML_vIS": numero(texto(seletivo, "n:vIS")),
+        "XML_CSTIS": texto(seletivo, "n:CSTIS"),
+        "XML_cClassTribIS": texto(seletivo, "n:cClassTribIS"),
+        "XML_vBCIS": numero(texto(seletivo, "n:vBCIS")),
+        "XML_pIS": numero(texto(seletivo, "n:pIS")),
+        "XML_pISEspec": numero(texto(seletivo, "n:pISEspec")),
+        "XML_adRemIS": numero(texto(seletivo, "n:adRemIS")),
+        "XML_qTribIS": numero(texto(seletivo, "n:qTrib")),
+        "XML_uTribIS": texto(seletivo, "n:uTrib"),
+        "XML_vItem": numero(texto(det, "n:vItem")),
+    }
+    grupo_ibs = regular if regular is not None else ibscbs
+    campos["XML_CSTReg"] = texto(regular, "n:gTribRegular/n:CSTReg")
+    campos["XML_cClassTribReg"] = texto(regular, "n:gTribRegular/n:cClassTribReg")
+    campos["XML_vBC_RTC"] = numero(texto(grupo_ibs, "n:vBC"))
+    campos["XML_vIBS"] = numero(texto(grupo_ibs, "n:vIBS"))
+    reducao_base = grupo_ibs.find("n:gRedBC", NS) if grupo_ibs is not None else None
+    campos["XML_gRedBC"] = reducao_base is not None
+    campos["XML_indBemMovelUsado"] = texto(det, "n:prod/n:indBemMovelUsado")
+    campos["XML_dPerda"] = texto(ibscbs, "n:gEstornoCred/n:dPerda")
+    for grupo, tributo in (("n:gIBSUF", "IBSUF"), ("n:gIBSMun", "IBSMun"), ("n:gCBS", "CBS")):
+        ramo = grupo_ibs.find(grupo, NS) if grupo_ibs is not None else None
+        valor = texto(ramo, f"n:v{tributo}")
+        if ramo is None:
+            valor = texto(grupo_ibs, f"n:v{tributo}")
+        campos[f"XML_v{tributo}"] = numero(valor)
+        campos[f"XML_p{tributo}"] = numero(texto(ramo, f"n:p{tributo}"))
+        campos[f"XML_pEfet{tributo}"] = numero(texto(ramo, "n:gRed/n:pAliqEfet"))
+        if ramo is not None:
+            base = campos["XML_vBC_RTC"]
+            aliquota = campos[f"XML_p{tributo}"]
+            if ramo.find("n:gRed", NS) is not None:
+                aliquota = campos[f"XML_pEfet{tributo}"]
+            if base is not None and aliquota is not None:
+                tag_reducao = "n:vRedBCCBS" if tributo == "CBS" else "n:vRedBCIBS"
+                reducao = numero(texto(reducao_base, tag_reducao)) or Decimal("0")
+                diferido = numero(texto(ramo, "n:gDif/n:vDif")) or Decimal("0")
+                devolvido = numero(texto(ramo, "n:gDevTrib/n:vDevTrib")) or Decimal("0")
+                campos[f"Conferência_v{tributo}"] = (
+                    ((base - reducao) * aliquota / Decimal("100")) - diferido - devolvido
+                ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if mono is not None:
+        for tributo in ("IBS", "CBS"):
+            valores = [
+                numero(campo.text) for campo in mono.iter(f"{{{NS['n']}}}v{tributo}Mono")
+            ]
+            if valores and None not in valores:
+                campos[f"XML_v{tributo}Mono"] = sum(valores)
+    return campos
+
+
+@lru_cache(maxsize=len(PACOTES_XSD))
+def schema_nfe(pacote):
+    if pacote not in PACOTES_XSD:
+        raise ValueError("Pacote XSD não registrado.")
+    arquivo = Path(__file__).with_name("schemas") / "nfe" / pacote / "nfe_v4.00.xsd"
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    return etree.XMLSchema(etree.parse(str(arquivo), parser))
+
+
+def conferir_schema_nfe(raiz, emissao, modelo, ambiente, *, pacote=None):
+    if modelo not in ("55", "65"):
+        return "Modelo fora do escopo XSD", ""
+    manual = pacote is not None
+    pacote = pacote or selecionar_xsd(emissao, ambiente)
+    if pacote is None:
+        return "Selecione o pacote XSD do documento", ""
+    rotulo = pacote.replace("-", " ") + (" (seleção manual)" if manual else "")
+    nfe = raiz if raiz.tag == f"{{{NS['n']}}}NFe" else raiz.find("n:NFe", NS)
+    if nfe is None:
+        return "Estrutura NF-e inválida", "Elemento NFe ausente"
+    try:
+        schema = schema_nfe(pacote)
+    except (OSError, etree.XMLSchemaParseError, etree.XMLSyntaxError) as exc:
+        logger.warning("Falha ao carregar o pacote XSD NF-e: %s", exc)
+        return "Schema indisponível", ""
+    try:
+        no = etree.fromstring(ET.tostring(nfe), parser=etree.XMLParser(resolve_entities=False, no_network=True))
+        schema.assertValid(no)
+    except etree.DocumentInvalid as exc:
+        primeiro_erro = exc.error_log[0].message if len(exc.error_log) else str(exc)
+        return f"Inválido no XSD {rotulo}", primeiro_erro
+    return f"Válido no XSD {rotulo}", ""
+
+
+def conferir_documento(inf, itens, emissao, modelo, ambiente):
+    """Devolve alertas das regras implementadas. Escopo NF-e e NFC-e."""
+    if modelo not in ("55", "65"):
+        return ()
+    dia = data_emissao(emissao)
+    if not dia:
+        return ("B09: data de emissão ausente ou inválida",)
+    total = inf.find("n:total", NS)
+    possui_total_rtc = total is not None and total.find("n:IBSCBSTot", NS) is not None
+    valor_total = numero(texto(total, "n:vNFTot"))
+    if ambiente not in ("1", "2") or dia < date(2026, 1, 1):
+        return ()
+    alertas = []
+    tem_is = any(item.get("XML_grupo_IS") for item in itens)
+    total_is = total is not None and total.find("n:ISTot", NS) is not None
+    if tem_is and not total_is:
+        alertas.append("W31-20: total do IS ausente")
+    elif total_is and not tem_is:
+        alertas.append("W31-10: total do IS sem item com IS informado")
+    elif total_is:
+        valores_is = [item.get("XML_vIS") for item in itens if item.get("XML_grupo_IS")]
+        total_declarado = numero(texto(total, "n:ISTot/n:vIS"))
+        if total_declarado is not None and None not in valores_is and total_declarado != sum(valores_is):
+            alertas.append("Conferência informativa: total do IS difere da soma dos itens")
+    if itens and all("XML_grupo_IBSCBS" in item for item in itens):
+        tem_rtc = any(item["XML_grupo_IBSCBS"] for item in itens)
+        if tem_rtc and not possui_total_rtc:
+            alertas.append("W34-20: total de IBS/CBS ausente")
+        elif possui_total_rtc and not tem_rtc:
+            alertas.append("W34-10: total de IBS/CBS sem item com grupo IBS/CBS")
+    for tributo, regra, caminho in (
+        ("IBSUF", "W41-10", "n:gIBS/n:gIBSUF"),
+        ("IBSMun", "W46-10", "n:gIBS/n:gIBSMun"),
+        ("IBS", "W47-10", "n:gIBS"),
+        ("CBS", "W56-10", "n:gCBS"),
+        ("IBSMono", "W58-10", "n:gMono"),
+        ("CBSMono", "W59-10", "n:gMono"),
+    ):
+        declarado = numero(texto(total, f"n:IBSCBSTot/{caminho}/n:v{tributo}"))
+        partes = [item[f"XML_v{tributo}"] for item in itens if item.get(f"XML_v{tributo}") is not None]
+        if declarado is not None and partes and declarado != sum(partes):
+            alertas.append(f"{regra}: total de {tributo} difere da soma dos itens")
+    data_totais = date(2027, 3, 29) if ambiente == "2" else FASES_RTC[2]
+    if dia < data_totais:
+        return tuple(alertas)
+    if possui_total_rtc and valor_total is None:
+        alertas.append("W60-05: vNFTot ausente ou inválido com o grupo IBSCBSTot")
+    valores = [item["XML_vItem"] for item in itens]
+    if valor_total is not None and valores and None not in valores and valor_total != sum(valores):
+        alertas.append("W60-10: vNFTot difere da soma de vItem")
+    return tuple(alertas)
+
+
+def comparar_valor(declarado, esperado, tolerancia):
+    """A comparação preserva ausência, zero e indisponibilidade do cálculo."""
+    valor_xml, valor_esperado = numero(declarado), numero(esperado)
+    if valor_xml is None or valor_esperado is None:
+        return "Não comparado", None
+    diferenca = valor_xml - valor_esperado
+    return ("OK" if abs(diferenca) <= tolerancia else "Divergente"), diferenca
+
+
+
+def conferir_seletivo(campos):
+    """Conferência aritmética informativa, sem presumir incidência pela NCM."""
+    if not campos.get("XML_grupo_IS"):
+        return []
+    base, taxa, especifica, antiga, qtd, valor = (
+        numero(campos.get("XML_" + nome))
+        for nome in ("vBCIS", "pIS", "adRemIS", "pISEspec", "qTribIS", "vIS")
+    )
+    if all(v is None for v in (base, taxa, especifica, antiga, qtd, valor)):
+        return []
+    if None in (base, taxa, valor):
+        return ["IS: confira a base, a alíquota percentual e o valor declarado"]
+    if antiga is not None and especifica is not None:
+        return ["IS: duas alíquotas específicas declaradas"]
+    if especifica is None:
+        especifica = antiga
+    esperado = base * taxa / 100
+    if especifica is not None:
+        if qtd is None or not campos.get("XML_uTribIS"):
+            return ["IS: informe quantidade e unidade para a alíquota específica"]
+        esperado += qtd * especifica
+    esperado = esperado.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if abs(esperado - valor) > Decimal("0.01"):
+        return [f"Conferência informativa do IS: vIS difere do cálculo pelos campos declarados ({esperado})"]
+    return []
+
+
+def conferir_item(campos):
+    alertas = []
+    dia = data_emissao(campos.get("dhEmi"))
+    if not dia or campos.get("Modelo DF-e") not in ("55", "65"):
+        return alertas
+    ambiente = campos.get("Ambiente DF-e")
+    if ambiente not in ("1", "2"):
+        return alertas
+    alertas.extend(conferir_seletivo(campos))
+    if ambiente == "1" and campos["Modelo DF-e"] == "55":
+        usado = campos.get("XML_indBemMovelUsado")
+        if dia >= FASES_RTC[0] and campos.get("XML_gRedBC") and usado not in ("2", "3"):
+            alertas.append("UB16a-10: grupo de redução de base incompatível com indBemMovelUsado")
+        if dia >= FASES_RTC[1]:
+            perda = data_emissao(campos.get("XML_dPerda"))
+            if campos.get("XML_gIBSCBS") and usado in ("2", "3") and not campos.get("XML_gRedBC"):
+                alertas.append("UB16a-20: grupo de redução de base não informado")
+            if perda and perda < date(2027, 1, 1):
+                alertas.append("UB118a-30: data de perda anterior a 01/01/2027")
+    data_totais = date(2027, 3, 29) if ambiente == "2" else FASES_RTC[2]
+    if dia >= data_totais and campos.get("XML_gIBSCBS") and numero(campos.get("XML_vItem")) is None:
+        alertas.append("VB01-05: vItem ausente ou inválido com o grupo gIBSCBS")
+    if ambiente == "1" and dia >= FASES_RTC[0]:
+        for tributo, regra in (("IBSUF", "UB35-10"), ("IBSMun", "UB54-10"), ("CBS", "UB67-10")):
+            status, _ = comparar_valor(campos.get(f"XML_v{tributo}"), campos.get(f"Conferência_v{tributo}"), Decimal("0.01"))
+            if status == "Divergente":
+                alertas.append(f"{regra}: v{tributo} difere do cálculo com base, alíquota e ajustes do XML")
+    return alertas

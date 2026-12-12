@@ -141,9 +141,8 @@ class TestClassificarItemAnexos(unittest.TestCase):
         self.assertAlmostEqual(0.0, v_ibs, places=4)
 
     def test_anexo_vii_macarrao_retorna_reducao_60(self):
-        # NCM 1902.1x (macarrão) — Anexo VII (Alimentos, 60% de redução)
-        # 1902 (massas alimentícias) está no bloco 1902 do Anexo VII
-        result = self._classificar("19021900")
+        # Anexo VII, item 9: 1902.20.00 e 1902.30.00.
+        result = self._classificar("19022000")
         _, _, status, _, _, _, _, _, v_ibs, v_cbs = result
         self.assertIn("REDUZIDA 60%", status)
         # Com redução de 60%, v_ibs deve ser ~40% do IBS padrão
@@ -180,13 +179,6 @@ class TestClassificarItemCFOPs(unittest.TestCase):
         self.assertEqual("410", cst)
         self.assertAlmostEqual(0.0, v_ibs)
         self.assertAlmostEqual(0.0, v_cbs)
-
-    def test_zfm_cfop_5109_zero(self):
-        result = self._classificar("84714100", "5109")
-        cclass, _, status, cst, _, _, _, _, v_ibs, v_cbs = result
-        self.assertIn("ZFM", status)
-        self.assertEqual("200022", cclass)
-        self.assertAlmostEqual(0.0, v_ibs)
 
     def test_bonificacao_cfop_5910_nao_incide(self):
         result = self._classificar(
@@ -330,11 +322,8 @@ class TestClassificarItemCFOPs(unittest.TestCase):
 
     def test_cfop_5949_sem_contexto_exige_revisao(self):
         result = self._classificar("84714100", "5949")
-        self.assertEqual("410999", result[0])
-        self.assertEqual("410", result[3])
-        self.assertIn("REVISÃO FISCAL", result[2])
-        self.assertAlmostEqual(0.0, result[8])
-        self.assertAlmostEqual(0.0, result[9])
+        self.assertEqual(("", "", "REVISAR OPERAÇÃO"), (result[0], result[3], result[2]))
+        self.assertTrue(pd.isna(result[8]) and pd.isna(result[9]))
 
     def test_lote_nao_sobrescreve_949_inferido_com_api(self):
         df = pd.DataFrame([{
@@ -357,14 +346,14 @@ class TestClassificarItemCFOPs(unittest.TestCase):
             df, MAPA, JSON_DF, TIPI_VAZIO, IBS, CBS, "3",
             4314902, "RS", "https://exemplo.invalid/api",
         )
-        self.assertEqual("410003", resultado.iloc[0]["cClassTrib"])
+        self.assertEqual("", resultado.iloc[0]["cClassTrib"])
         self.assertEqual(
             "Regra operacional condicionada",
             resultado.iloc[0]["Fonte Classificação"],
         )
         self.assertTrue(resultado.iloc[0]["Requer Revisão Fiscal"])
-        self.assertAlmostEqual(0.0, resultado.iloc[0]["vIBS"])
-        self.assertAlmostEqual(0.0, resultado.iloc[0]["vCBS"])
+        self.assertTrue(pd.isna(resultado.iloc[0]["vIBS"]))
+        self.assertTrue(pd.isna(resultado.iloc[0]["vCBS"]))
 
     def test_brinde_e_tributado_pela_regra_regular(self):
         result = self._classificar(
@@ -414,13 +403,26 @@ class TestClassificarItemCFOPs(unittest.TestCase):
         self.assertIn("NÃO É CIAP", result[2])
         self.assertGreater(result[8], 0)
 
+    def test_cfop_condicional_nao_decide_tributacao(self):
+        import math
+        for cfop in ("5109", "5910", "5911", "5901", "5912", "7930", "7949"):
+            with self.subTest(cfop=cfop):
+                cclass, desc, status, cst, *_, ibs, cbs = self._classificar("84714100", cfop)
+                self.assertEqual((cclass, cst, status), ("", "", "REVISAR OPERAÇÃO"))
+                self.assertTrue(desc)
+                self.assertTrue(math.isnan(ibs) and math.isnan(cbs))
+
     def test_seletivo_bebida_alerta(self):
         # NCM 2203 = cerveja — sujeita ao Imposto Seletivo
         result = self._classificar("22030000", "5102")
         _, _, status, cst, _, _, _, _, _, _ = result
         self.assertEqual("ALERTA SELETIVO", status)
-        self.assertEqual("002", cst)
+        self.assertEqual("000", cst)
 
+
+# ===========================================================================
+# Fix #6 — Novos testes: obter_cst_final
+# ===========================================================================
 
 class TestValidacaoOperacaoCFOP(unittest.TestCase):
     def test_identifica_exportacao(self):
@@ -536,8 +538,8 @@ class TestObterCstFinal(unittest.TestCase):
     def test_retorna_cst_do_mapa_interno(self):
         self.assertEqual("200", motor.obter_cst_final("200003", pd.DataFrame()))
 
-    def test_retorna_000_quando_nao_encontrado(self):
-        self.assertEqual("000", motor.obter_cst_final("999999", pd.DataFrame()))
+    def test_cst_vazio_quando_nao_encontrado(self):
+        self.assertEqual("", motor.obter_cst_final("999999", pd.DataFrame()))
 
     def test_retorna_cst_do_json(self):
         df = pd.DataFrame({
@@ -563,8 +565,9 @@ class TestCarregarBaseLegal(unittest.TestCase):
         )
         self.assertTrue(encontrado, "Arroz não encontrado no Anexo I")
 
-    def test_farinha_capitulo_11_anexo_vii(self):
-        self.assertEqual("ANEXO VII", self.mapa.get("11"))
+    def test_anexo_vii_nao_abrange_todo_o_capitulo_11(self):
+        self.assertIsNone(self.mapa.get("11"))
+        self.assertEqual("ANEXO VII", self.mapa.get("1105"))
 
     def test_mapa_nao_vazio(self):
         self.assertGreater(len(self.mapa), 0)
@@ -637,15 +640,14 @@ class TestParserXMLTagVazia(unittest.TestCase):
 class TestMilestone4NewFuncs(unittest.TestCase):
     def test_ler_credenciais_session_state(self):
         """Verifica se ler_credenciais lê do st.session_state caso não encontre no env ou arquivos."""
-        import streamlit as st
         from unittest import mock
         import os
-        
+
         mock_session = {"RTC_CLIENT_ID": "session_id", "RTC_CLIENT_SECRET": "session_secret"}
-        
+
         with mock.patch.dict(os.environ, {}, clear=True):
             with mock.patch("os.path.exists", return_value=False):
-                with mock.patch.object(st, "session_state", mock_session):
+                with mock.patch.object(motor.st, "session_state", mock_session):
                     client_id, client_secret = motor.ler_credenciais()
                     self.assertEqual(client_id, "session_id")
                     self.assertEqual(client_secret, "session_secret")
@@ -659,7 +661,7 @@ class TestMilestone4NewFuncs(unittest.TestCase):
             df, MAPA, JSON_DF, TIPI_VAZIO, IBS, CBS, crt="1", municipio=4314902, uf="RS"
         )
         self.assertEqual(len(res_df), 1)
-        self.assertEqual(res_df.iloc[0]["cClassTrib"], "200020")
+        self.assertEqual(res_df.iloc[0]["cClassTrib"], "")
 
 
 class TestBaseIBSCBS(unittest.TestCase):
