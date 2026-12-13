@@ -86,7 +86,22 @@ def campos_item(det, imposto, ide=None):
     campos["XML_indBemMovelUsado"] = texto(det, "n:prod/n:indBemMovelUsado")
     campos["XML_dPerda"] = texto(ibscbs, "n:gEstornoCred/n:dPerda")
     governo = ide.find("n:gCompraGov", NS) if ide is not None else None
+    campos["XML_cCredPres"] = texto(ibscbs, "n:gCredPresOper/n:cCredPres")
     campos["XML_compraGov"] = governo is not None
+    campos["XML_pRedutor"] = numero(texto(governo, "n:pRedutor"))
+    campos["XML_tpOperGov"] = texto(governo, "n:tpOperGov")
+    campos["XML_tpNFDebito"] = texto(ide, "n:tpNFDebito")
+    campos["XML_finNFe"] = texto(ide, "n:finNFe")
+    campos["XML_ICMSPrevistoPagtoAntecip"] = imposto is not None and imposto.find("n:ICMS/n:ICMSPrevistoPagtoAntecip", NS) is not None
+    for tag in ("qCom", "vUnComLiq", "vProdLiq"):
+        campos["XML_" + tag] = numero(texto(det, "n:prod/n:" + tag))
+    if campos["XML_qCom"] is not None and campos["XML_vUnComLiq"] is not None:
+        campos["Conferência_vProdLiq"] = (campos["XML_qCom"] * campos["XML_vUnComLiq"]).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP)
+    for tag in ("vRedBCIBS", "vRedBCCBS"):
+        bruto = texto(reducao_base, "n:" + tag)
+        campos["XML_" + tag] = numero(bruto)
+        campos["XML_presente_" + tag] = bruto is not None
     campos["XML_creditoPresumido"] = ibscbs is not None and ibscbs.find(".//n:vCredPres", NS) is not None
     for grupo, tributo in (("n:gIBSUF", "IBSUF"), ("n:gIBSMun", "IBSMun"), ("n:gCBS", "CBS")):
         ramo = grupo_ibs.find(grupo, NS) if grupo_ibs is not None else None
@@ -104,8 +119,10 @@ def campos_item(det, imposto, ide=None):
             if ramo.find("n:gRed", NS) is not None:
                 aliquota = campos[f"XML_pEfet{tributo}"]
             if base is not None and aliquota is not None:
-                tag_reducao = "n:vRedBCCBS" if tributo == "CBS" else "n:vRedBCIBS"
-                reducao = numero(texto(reducao_base, tag_reducao)) if reducao_base is not None else Decimal(0)
+                tag_reducao = "vRedBCCBS" if tributo == "CBS" else "vRedBCIBS"
+                reducao = campos["XML_" + tag_reducao] if campos["XML_presente_" + tag_reducao] else Decimal(0)
+                if reducao is not None and reducao > base:
+                    continue
                 diferido = numero(texto(ramo, "n:gDif/n:vDif")) if ramo.find("n:gDif", NS) is not None else Decimal(0)
                 devolvido = numero(texto(ramo, "n:gDevTrib/n:vDevTrib")) if ramo.find("n:gDevTrib", NS) is not None else Decimal(0)
                 if None in (reducao, diferido, devolvido):
@@ -157,7 +174,7 @@ def conferir_schema_nfe(raiz, emissao, modelo, ambiente, *, pacote=None):
     return f"Válido no XSD {rotulo}", ""
 
 
-def conferir_documento(inf, itens, emissao, modelo, ambiente):
+def conferir_documento(inf, itens, emissao, modelo, ambiente, *, detalhes=None):
     """Devolve alertas das regras implementadas. Escopo NF-e e NFC-e."""
     if modelo not in ("55", "65"):
         return ()
@@ -169,9 +186,26 @@ def conferir_documento(inf, itens, emissao, modelo, ambiente):
     valor_total = numero(texto(total, "n:vNFTot"))
     if ambiente not in ("1", "2") or dia < date(2026, 1, 1):
         return ()
+    if detalhes is None:
+        detalhes = {}
     alertas = []
+    detalhes["XML_vNFTot"] = valor_total
+    if vigencia_liquido(dia, ambiente):
+        liquidos = [numero(i.get("XML_vProdLiq")) for i in itens]
+        informados = [v for v in liquidos if v is not None]
+        bruto = texto(total, "n:vProdLiqTot")
+        total_liq = numero(bruto)
+        if informados and bruto is None:
+            alertas.append("W01a-10: vProdLiqTot ausente com valor líquido no item")
+        elif total_liq is not None and total_liq != sum(informados):
+            alertas.append("W01a-20: vProdLiqTot difere da soma dos valores líquidos")
+        if informados or total_liq is not None:
+            detalhes["XML_vProdLiqTot"] = total_liq
+            detalhes["Conferência_vProdLiqTot"] = sum(informados) if informados else None
     tem_is = any(item.get("XML_grupo_IS") for item in itens)
     total_is = total is not None and total.find("n:ISTot", NS) is not None
+    detalhes["XML_grupoTotalRTC"] = "Presente" if possui_total_rtc else "Ausente"
+    detalhes["XML_grupoTotalIS"] = "Presente" if total_is else "Ausente"
     if tem_is and not total_is:
         alertas.append("W31-20: total do IS ausente")
     elif total_is and not tem_is:
@@ -180,6 +214,7 @@ def conferir_documento(inf, itens, emissao, modelo, ambiente):
         valores_is = [item.get("XML_vIS") for item in itens if item.get("XML_grupo_IS")]
         total_declarado = numero(texto(total, "n:ISTot/n:vIS"))
         if total_declarado is not None and None not in valores_is and total_declarado != sum(valores_is):
+            detalhes.update(XML_totalIS=total_declarado, Conferência_totalIS=sum(valores_is))
             alertas.append("Conferência informativa: total do IS difere da soma dos itens")
     if itens and all("XML_grupo_IBSCBS" in item for item in itens):
         tem_rtc = any(item["XML_grupo_IBSCBS"] for item in itens)
@@ -198,6 +233,10 @@ def conferir_documento(inf, itens, emissao, modelo, ambiente):
         declarado = numero(texto(total, f"n:IBSCBSTot/{caminho}/n:v{tributo}"))
         partes = [item[f"XML_v{tributo}"] for item in itens if item.get(f"XML_v{tributo}") is not None]
         if declarado is not None and partes and declarado != sum(partes):
+            detalhes["XML_total" + tributo] = declarado
+            grupo = "XML_gIBSCBSMono" if tributo.endswith("Mono") else "XML_gIBSCBS"
+            if not any(i.get(grupo) and i.get("XML_v" + tributo) is None for i in itens):
+                detalhes["Conferência_total" + tributo] = sum(partes)
             alertas.append(f"{regra}: total de {tributo} difere da soma dos itens")
     data_totais = date(2027, 3, 29) if ambiente == "2" else FASES_RTC[2]
     if dia < data_totais:
@@ -206,6 +245,7 @@ def conferir_documento(inf, itens, emissao, modelo, ambiente):
         alertas.append("W60-05: vNFTot ausente ou inválido com o grupo IBSCBSTot")
     valores = [item["XML_vItem"] for item in itens]
     if valor_total is not None and valores and None not in valores and valor_total != sum(valores):
+        detalhes.update(XML_totalNFTot=valor_total, Conferência_totalNFTot=sum(valores))
         alertas.append("W60-10: vNFTot difere da soma de vItem")
     return tuple(alertas)
 
@@ -245,10 +285,12 @@ def matematica_xml(campos):
                 faltam.append(f"pRedAliq ({t})")
             if efetiva is None:
                 faltam.append(f"pAliqEfet ({t})")
-            if campos.get("XML_compraGov"):
-                faltam.append("revisar redutor de compra governamental")
+            redutor = numero(campos.get("XML_pRedutor")) if campos.get("XML_compraGov") else Decimal(0)
+            if redutor is None:
+                faltam.append("pRedutor da compra governamental")
             elif None not in (nominal, reducao, efetiva):
-                esperada = (nominal * (1 - reducao / 100)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                esperada = (nominal * (1 - reducao / 100) * (1 - redutor / 100)).quantize(
+                    Decimal("0.0001"), rounding=ROUND_HALF_UP)
                 detalhes[f"Alíquota efetiva local {t} (%)"] = esperada
                 if efetiva != esperada:
                     erros.append(f"{t} · alíquota efetiva {efetiva}% difere da calculada {esperada}%")
@@ -300,6 +342,10 @@ def conferir_seletivo(campos):
     return []
 
 
+def vigencia_liquido(dia, ambiente):
+    return ambiente in ("1", "2") and dia >= (FASES_RTC[0] if ambiente == "1" else date(2026, 10, 26))
+
+
 def conferir_item(campos):
     alertas = []
     dia = data_emissao(campos.get("dhEmi"))
@@ -309,11 +355,40 @@ def conferir_item(campos):
     if ambiente not in ("1", "2"):
         return alertas
     alertas.extend(conferir_seletivo(campos))
-    if ambiente == "1" and campos["Modelo DF-e"] == "55":
+    if vigencia_liquido(dia, ambiente):
+        if campos.get("XML_finNFe") == "1" and comparar_valor(
+            campos.get("XML_vProdLiq"), campos.get("Conferência_vProdLiq"), Decimal("0.01")
+        )[0] == "Divergente":
+            alertas.append("I11c-20: vProdLiq difere da quantidade multiplicada pelo valor unitário líquido")
+        antecipado = campos.get("XML_tpNFDebito") == "06" or campos.get("XML_tpOperGov") == "4"
+        grupo = campos.get("XML_ICMSPrevistoPagtoAntecip")
+        if grupo and campos["Modelo DF-e"] == "65":
+            alertas.append("NB01-10: ICMSPrevistoPagtoAntecip indevido em NFC-e")
+        elif grupo and not antecipado:
+            alertas.append("NB01-20: ICMSPrevistoPagtoAntecip fora das hipóteses previstas")
+        elif not grupo and antecipado and campos["Modelo DF-e"] == "55" and dia >= date(2027, 3 if ambiente == "1" else 2, 1):
+            alertas.append("NB01-30: ICMSPrevistoPagtoAntecip ausente")
+    # SVRS, cCredPres IT 2025.002 v1.70, coluna "Apropria via NF?" = 0.
+    credito = campos.get("XML_cCredPres")
+    if campos["Modelo DF-e"] == "55" and dia >= date(2026, 12, 9) and credito in ("01","02","03","08","09","12"):
+        alertas.append("UB122-12: código de crédito presumido não permitido para apropriação via NF-e")
+    if campos["Modelo DF-e"] == "55" and dia >= (FASES_RTC[2] if ambiente == "1" else date(2027, 3, 29)):
+        if credito == "04" and campos.get("XML_indBemMovelUsado") != "1":
+            alertas.append("UB122-40: crédito 04 exige indBemMovelUsado igual a 1")
+    if campos["Modelo DF-e"] == "55" and dia >= (FASES_RTC[1] if ambiente == "1" else date(2027, 2, 22)):
+        if campos.get("XML_gRedBC"):
+            base = numero(campos.get("XML_vBC_RTC"))
+            ibs, cbs = (numero(campos.get("XML_vRedBC" + t)) for t in ("IBS", "CBS"))
+            if ibs is None and cbs is None:
+                alertas.append("UB16a-30: redução de base sem valores válidos")
+            for valor, regra, tag in ((ibs, "UB16b-10", "vRedBCIBS"), (cbs, "UB16c-10", "vRedBCCBS")):
+                if valor is not None and base is not None and valor > base:
+                    alertas.append(f"{regra}: {tag} maior que vBC")
+    if campos["Modelo DF-e"] == "55":
         usado = campos.get("XML_indBemMovelUsado")
-        if dia >= FASES_RTC[0] and campos.get("XML_gRedBC") and usado not in ("2", "3"):
+        if dia >= (FASES_RTC[0] if ambiente == "1" else date(2026, 12, 7)) and campos.get("XML_gRedBC") and usado not in ("2", "3"):
             alertas.append("UB16a-10: grupo de redução de base incompatível com indBemMovelUsado")
-        if dia >= FASES_RTC[1]:
+        if dia >= (FASES_RTC[1] if ambiente == "1" else date(2027, 2, 22)):
             perda = data_emissao(campos.get("XML_dPerda"))
             if campos.get("XML_gIBSCBS") and usado in ("2", "3") and not campos.get("XML_gRedBC"):
                 alertas.append("UB16a-20: grupo de redução de base não informado")

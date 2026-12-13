@@ -10,6 +10,7 @@ import io
 import pandas as pd
 
 import consulta_2027
+import biblioteca_rtc
 import motor
 import rtc_validacao
 
@@ -256,6 +257,9 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         alertas.extend(rtc_validacao.conferir_item(row))
         if row.get("Requer Revisão Fiscal"):
             avisos.append(row["Motivo Fiscal"])
+        regime_xml = row.get("XML_tpRegimeIBSCBS")
+        if pd.notna(regime_xml) and regime_xml:
+            avisos.append(f"NT 2026.005 · conferir tpRegimeIBSCBS {regime_xml} com o CRT e a opção do emitente")
         decisao = row.get("Decisão de cálculo")
         calcula = None if pd.isna(decisao) else bool(decisao)
         if row.get("XML_gIBSCBSMono") or row.get("XML_gRedBC") or not dia or dia.year < 2026:
@@ -342,6 +346,7 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
             "Fase RTC em produção": row.get("Fase RTC em produção"),
             "Grupo IBS/CBS": row.get("Alerta Obrigatoriedade"), "Validação XSD": row.get("Validação XSD"),
             "Matemática local": local, "Comparação RTC": motivo, **detalhes,
+            "Detalhe XSD": row.get("Detalhe XSD"), "Alertas RTC do DF-e": row.get("Alertas RTC do DF-e"),
             "Fonte do esperado": fonte, "Referência do enquadramento": row.get("Origem Legal"),
             "Data usada no cálculo RTC": row.get("Data usada no cálculo RTC"),
             "Origem da base consultada": row.get("Origem da base consultada"),
@@ -390,6 +395,18 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
             "Resultado": "Divergência" if alertas else "Atenção" if avisos else "Conferido",
             "Achados": " | ".join(dict.fromkeys(alertas + avisos)),
         })
+        ano = str(row.get("dhEmi"))[:4]
+        artigos = biblioteca_rtc.relacionar("CFOP cClassTrib", cfop, codigo, ano)
+        if row.get("XML_gIBSCBS"):
+            for campo in ("vBC", "gIBSUF/vIBSUF", "gCBS/vCBS"):
+                artigos.extend(biblioteca_rtc.relacionar("IBSCBS/gIBSCBS/" + campo, cfop, codigo, ano))
+        if row.get("XML_compraGov"):
+            artigos.insert(0, "472")
+        if row.get("XML_gPgtoVinc"):
+            artigos.append("31")
+        if row.get("Tipo") == "ENTRADA":
+            artigos.extend(["47","57"])
+        item["Artigos relacionados"] = ", ".join(dict.fromkeys([*artigos, "60"]))
         resultados.append(item)
     return pd.DataFrame(resultados)
 
@@ -416,13 +433,72 @@ def fornecedores(dados):
             .sort_values(["Divergências", "Atenção"], ascending=False).reset_index())
 
 
-def planilha(abas):
+def _aba_correcao(writer, nome, df):
+    """Mantém códigos como texto e valores monetários como números no Excel."""
+    from textwrap import wrap
+    livro = writer.book
+    aba = livro.add_worksheet(nome)
+    cor = {"Correções": "#B42318", "Pendências": "#335F7D", "Revisão fiscal": "#A34B00"}.get(nome, "#C2410C")
+    aba.set_tab_color(cor)
+    aba.hide_gridlines(2)
+    aba.set_landscape()
+    aba.fit_to_pages(1, 0)
+    aba.set_margins(.25, .25, .25, .25)
+    aba.repeat_rows(0, 4)
+    aba.freeze_panes(5, 1 if nome == "Resumo" else 3)
+    titulo = livro.add_format({"bold": True, "font_size": 14, "font_color": "#18334D"})
+    cab = livro.add_format({"bg_color": cor, "font_color": "#FFFFFF", "bold": True,
+                            "align": "center", "valign": "vcenter", "font_size": 10})
+    aba.set_column(0, 0, 2)
+    aba.write_string(1, 1, "Nascel Auditor Fiscal", titulo)
+    aba.write_string(2, 1, nome, livro.add_format({"bold": True, "font_color": cor}))
+    larguras = {"Controle": 26, "Orientação": 78, "Campo XML": 36, "Ação recomendada": 49, "Detalhe": 57,
+                "Origem": 26, "Encontrado": 23, "Esperado": 22, "Produto": 38, "Chave NF-e": 49,
+                "Arquivo": 49, "LC 214/2025": 28, "Referência técnica": 28, "Emissão": 29, "Item": 10, "Unidade": 12}
+    widths = [larguras.get(c, max(14, len(c) + 6)) for c in df.columns]
+    for i, (col, largura) in enumerate(zip(df.columns, widths), 1):
+        aba.set_column(i, i, largura)
+        aba.write_string(4, i, col, cab)
+    aba.set_row(4, 22)
+    if df.empty:
+        aba.write_string(5, 1, "Sem ocorrências nos controles executados.")
+        return
+    aba.autofilter(4, 1, 4 + len(df), len(df.columns))
+    formatos = {}
+    for n, linha in enumerate(df.itertuples(index=False, name=None), 5):
+        altura = 1
+        for j, (valor, largura) in enumerate(zip(linha, widths), 1):
+            if pd.isna(valor):
+                continue
+            numero = isinstance(valor, (int, float, Decimal))
+            mascara = "General"
+            if numero and df.columns[j-1] in ("Encontrado", "Esperado"):
+                mascara = "0.0000" if linha[5] == "%" else "#,##0.00##"
+            chave = (n % 2, mascara)
+            if chave not in formatos:
+                formatos[chave] = livro.add_format({"bg_color": "#FFFFFF" if n % 2 else "#F1F5F9",
+                    "font_size": 10, "valign": "vcenter", "text_wrap": True, "num_format": mascara})
+            if df.columns[j-1] == "Texto oficial" and n <= 65534 and str(valor).startswith(biblioteca_rtc.CAMARA + "#"):
+                aba.write_url(n, j, valor, string="Consultar lei")
+            elif numero:
+                aba.write_number(n, j, float(valor), formatos[chave])
+            else:
+                texto = str(valor)
+                aba.write_string(n, j, texto, formatos[chave])
+                altura = max(altura, sum(max(1, len(wrap(t, largura - 3))) for t in texto.splitlines()))
+        aba.set_row(n, min(405, 15 * altura + 5))
+
+
+def planilha(abas, *, correcoes=False):
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="xlsxwriter", engine_kwargs={"options": {
         "strings_to_formulas": False, "strings_to_urls": False,
     }}) as writer:
         for nome, df in abas.items():
-            if df.empty:
+            if df.empty and not correcoes:
+                continue
+            if correcoes:
+                _aba_correcao(writer, nome, df)
                 continue
             df.to_excel(writer, sheet_name=nome, index=False)
             aba = writer.sheets[nome]

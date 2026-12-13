@@ -132,3 +132,8 @@ Use os arquivos do certificado fora do repositório e proteja a chave com permis
 4. **Conciliação de notas importadas.** Importar a nota não libera crédito. O registro manual informa comprovante ou evento, data e valores separados de IBS e CBS. A apuração demonstra a parcela conciliada na competência do registro. A apropriação escritural provisória do simulador aplica-se a cenários simulados. Na mesma tela, é possível vincular XMLs de eventos processados da SEFAZ pelo ambiente, pela chave e pelo protocolo. O vínculo registra os dados declarados no arquivo e sua impressão SHA-256. O mero vínculo não altera a apuração. A conciliação manual aceita a identificação de um comprovante pelo nome e SHA-256.
 
 Para continuar a implantação, amplie as janelas automáticas de XSD com evidência da UF, complete os demais anexos e casos condicionais da LC 214/227 e amplie a conferência de bases com Imposto Seletivo, redução de base. Para conciliação automática, ainda é necessário obter registros oficiais de pagamento ou extinção vinculados à nota. A API pública de documentação do Split Payment descreve o acesso de participantes habilitados por mTLS. [CGIBS e os manuais do Split Payment](https://www.cgibs.gov.br/split-payment) A fase de testes de 2026 e a dispensa condicionada do recolhimento têm tratamento distinto no [Ato Conjunto RFB/CGIBS nº 1/2025](https://www.cgibs.gov.br/atos-conjuntos).
+
+
+## Reforma Tributária Explicada
+
+Consulte o [estudo de impacto das notas técnicas de NF-e em 13/12/2026](IMPACTO_RTC_2026-12-13.md) para conferir os prazos, os cálculos e os testes do emissor.

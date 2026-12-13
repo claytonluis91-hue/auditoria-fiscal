@@ -9,6 +9,8 @@ import motor
 import rtc_validacao
 import consulta_2027
 import auditoria_xml as auditoria
+import correcoes_xml
+import biblioteca_rtc
 from calendario_rtc import exibir_calendario
 from decimal import Decimal
 import nota_fiscal
@@ -447,7 +449,7 @@ with st.sidebar:
     elif pagina == visualizador:
         modo_app = "📄 Visualizador DANFE RTC"
     elif pagina == consultas:
-        modo_app = st.selectbox("Consulta", ["🔍 Consultor de Classificação", "📑 CBS e IPI 2027", "Vínculos fiscais"])
+        modo_app = st.selectbox("Consulta", ["🔍 Consultor de Classificação", "📑 CBS e IPI 2027", "Vínculos fiscais", "Reforma Tributária Explicada"])
     elif pagina == config:
         with st.expander("Ferramentas adicionais"):
             modo_app = st.selectbox("Abrir", ["Bases e preferências", "🧾 Emissão de NF-e", "🧮 Simulador DF-e & Apuração"])
@@ -566,6 +568,8 @@ if pagina == inicio:
                    type="primary" if destino == auditor else "secondary")
     exibir_calendario()
     st.caption("Bases de referência · CFOP 2.10 de 04/09/2026 · cClassTrib 1.71 de 30/10/2026 · TIPI de novembro de 2026")
+elif modo_app == "Reforma Tributária Explicada":
+    biblioteca_rtc.exibir_biblioteca(st)
 elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
     st.header("Integridade das bases" if pagina == config else "Vínculos fiscais")
     st.markdown(f"[Portal Nacional da NF-e]({auditoria.PORTAL}) · CFOP 2.10 e cClassTrib 1.71")
@@ -749,7 +753,7 @@ elif modo_app == "📊 Auditoria & Reforma":
         cache_aliq_key = f"{estado_key}_aliq"
         cache_crt_key = f"{estado_key}_crt"
         cache_url_key = f"{estado_key}_url"
-        fonte_cache = ("matematica-v3", separar_proprias, url_api, versao_api_rtc, aliquotas_nominais_rtc, semestre_hibrido, cenario, versao_tipi, pacote_schema)
+        fonte_cache = ("biblioteca-v1", separar_proprias, url_api, versao_api_rtc, aliquotas_nominais_rtc, semestre_hibrido, cenario, versao_tipi, pacote_schema)
         if (
             st.session_state.get(cache_key) != dados_hash
             or st.session_state.get(cache_aliq_key) != (aliq_ibs_frac, aliq_cbs_frac)
@@ -775,9 +779,9 @@ elif modo_app == "📊 Auditoria & Reforma":
     df_xml_c  = auditar_com_cache(compras_ativas,  "xml_c",  aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
     df_sped_v = st.session_state.sped_vendas_df
     df_sped_c = st.session_state.sped_compras_df
-    df_final_v = df_xml_v if not st.session_state.xml_vendas_df.empty else auditar_com_cache(
+    df_final_v = df_xml_v if separar_proprias or not st.session_state.xml_vendas_df.empty else auditar_com_cache(
         df_sped_v, "sped_v", aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
-    df_final_c = df_xml_c if not st.session_state.xml_compras_df.empty else auditar_com_cache(
+    df_final_c = df_xml_c if separar_proprias or not st.session_state.xml_compras_df.empty else auditar_com_cache(
         df_sped_c, "sped_c", aliq_ibs/100, aliq_cbs/100, url_api_selecionada)
     tem_dados = not df_final_v.empty or not df_final_c.empty
 
@@ -794,7 +798,7 @@ elif modo_app == "📊 Auditoria & Reforma":
                 exibir_dataframe_paginado(retirados, "fora")
         origens = [d for d in (df_xml_v, df_xml_c) if not d.empty]
         if origens:
-            chave_revisao = ("matematica-v3", separar_proprias, conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
+            chave_revisao = ("biblioteca-v1", separar_proprias, conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
                              st.session_state.last_xml_vendas, st.session_state.last_xml_compras,
                              regime_tributario, semestre_hibrido, municipio_rtc, aliquotas_nominais_rtc, cenario, _aliq_key)
             if st.session_state.get("revisao_chave") != chave_revisao:
@@ -841,6 +845,13 @@ elif modo_app == "📊 Auditoria & Reforma":
                         st.caption("Confira a natureza da operação antes de concluir a análise da base e do enquadramento.")
                         exibir_dataframe_paginado(revisar[["Número NF-e", "Item", "CFOP", "Natureza da operação",
                                                            "Motivo Fiscal", "XML_cClass", "Matemática local"]], "revisao_operacao")
+                futuro = correcoes_xml.previa_totais(revisao)
+                if not futuro.empty:
+                    with st.expander(f"Prévia 2027 · totais em {futuro['Chave NF-e'].nunique()} notas"):
+                        st.caption("Simulação de presença de vItem e vNFTot. Produção em 26/04/2027 e homologação em 29/03/2027. "
+                                   "Não altera os resultados das notas anteriores. O detalhe está no relatório de correções.")
+                        st.dataframe(futuro.groupby("Campo XML").agg(
+                            Registros=("Item","size"), Notas=("Chave NF-e","nunique")).reset_index(), hide_index=True)
                 st.markdown("#### Motivos mais frequentes")
                 motivos = revisao["Achados"].str.split(" | ", regex=False).explode()
                 st.dataframe(motivos[motivos.ne("")].value_counts().head(8).rename_axis("Motivo").reset_index(name="Itens"),
@@ -881,6 +892,24 @@ elif modo_app == "📊 Auditoria & Reforma":
                 st.info("Sem itens neste filtro.")
             else:
                 exibir_dataframe_paginado(pend.filter(items=cols), "pendencias")
+                with st.expander("Entender a regra do item"):
+                    numero_consulta = st.text_input("Número da NF-e para consulta", key="nf_lei_xml").strip()
+                    candidatos = pend.loc[pend["Número NF-e"].astype(str).eq(numero_consulta)] if numero_consulta else pend
+                    if candidatos.empty:
+                        st.info("Nenhum item desta nota no filtro atual.")
+                        st.stop()
+                    if len(candidatos) > 200:
+                        st.caption("Mostrando os primeiros 200 itens. Informe a NF-e para localizar outra nota.")
+                    opcoes = candidatos.head(200)
+                    pos = st.selectbox("Nota e item", range(len(opcoes)), format_func=lambda i:
+                        f"NF-e {opcoes.iloc[i]['Número NF-e']} · item {opcoes.iloc[i]['Item']} · {opcoes.iloc[i]['Produto']}",
+                        key="item_lei_xml")
+                    item = opcoes.iloc[pos]
+                    st.write(item["Achados"])
+                    refs = item["Artigos relacionados"].split(", ")
+                    art = st.selectbox("Fundamento para consulta", refs, format_func=lambda n: f"Art. {n}", key="lei_xml")
+                    biblioteca_rtc.exibir_artigo(st, art)
+                    st.markdown(f"[Notas técnicas e schemas da SVRS]({biblioteca_rtc.SVRS})")
         elif painel == "Tributação":
             for lado, d in (("Saídas", df_final_v), ("Entradas", df_final_c)):
                 if not d.empty:
@@ -896,9 +925,33 @@ elif modo_app == "📊 Auditoria & Reforma":
             else:
                 exibir_dataframe_paginado(ranking, "ranking")
         elif painel == "Relatórios":
-            formato = st.selectbox("Arquivo", ["Auditoria completa · Excel", "Validação por status · Excel", "Resumo executivo · PDF", "Saneamento de cadastro · Excel"])
+            formato = st.selectbox("Arquivo", ["Auditoria completa · Excel", "Relatório de correções · Excel", "Validação por status · Excel", "Resumo executivo · PDF", "Saneamento de cadastro · Excel"])
+            if formato.startswith("Relatório de correções") and not revisao.empty:
+                if st.session_state.get("revisao_chave_correcoes") != chave_revisao:
+                    st.session_state.revisao_correcoes = correcoes_xml.relatorios_com_resumo(revisao)
+                    st.session_state.revisao_chave_correcoes = chave_revisao
+                abas_correcao = st.session_state.revisao_correcoes
+                st.caption("Cada correção corresponde a um controle que apontou divergência. "
+                           "Uma nota pode ter mais de uma ocorrência. A revisão fiscal e os avisos ficam separados.")
+                st.dataframe(abas_correcao["Resumo"], hide_index=True, width="stretch")
+                disponiveis = [nome for nome in abas_correcao if nome != "Resumo" and not abas_correcao[nome].empty]
+                if disponiveis:
+                    nome_aba = st.radio("Prévia", disponiveis, horizontal=True, key="previa_correcoes")
+                    previa = abas_correcao[nome_aba].copy()
+                    for coluna in ("Encontrado", "Esperado"):
+                        if coluna in previa:
+                            previa[coluna] = previa[coluna].astype(str)
+                    exibir_dataframe_paginado(previa, "correcoes_" + nome_aba)
+                else:
+                    st.info("Nenhuma ocorrência nos itens ativos.")
             if st.button("Gerar relatório", type="primary"):
-                if formato.startswith("Auditoria"):
+                if formato.startswith("Relatório de correções"):
+                    if revisao.empty:
+                        st.info("Importe XMLs ativos para gerar o relatório de correções.")
+                    else:
+                        st.download_button("Baixar correções", auditoria.planilha(abas_correcao, correcoes=True),
+                                           "Nascel_Correcoes.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                elif formato.startswith("Auditoria"):
                     abas = {"Validação": revisao, "Saídas": preparar_exibicao(df_final_v), "Entradas": preparar_exibicao(df_final_c),
                             "Excluídos": retirados, "SPED saídas": auditoria.cruzar(df_xml_v, df_sped_v),
                             "SPED entradas": auditoria.cruzar(df_xml_c, df_sped_c),

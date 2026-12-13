@@ -1561,6 +1561,8 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA', *, pacote_schema=None):
             'Emitente': rtc_validacao.texto(emitente, "n:xNome") or "",
             'CNPJ/CPF emitente': rtc_validacao.texto(emitente, "n:CNPJ") or rtc_validacao.texto(emitente, "n:CPF") or "",
             'tpNF': rtc_validacao.texto(ide, "n:tpNF"),
+            'XML_tpRegimeIBSCBS': rtc_validacao.texto(emitente, "n:tpRegimeIBSCBS"),
+            'XML_gPgtoVinc': infNFe.find("ns:gPgtoVinc", ns) is not None,
             'IPI declarado': rtc_validacao.numero(rtc_validacao.texto(imposto, "n:IPI/n:IPITrib/n:vIPI")),
             'Num NFe': num_nfe,
             'dhEmi': dhEmi,
@@ -1603,9 +1605,11 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA', *, pacote_schema=None):
             **campos_rtc,
             'Tipo': tipo_item
         })
-    alertas = rtc_validacao.conferir_documento(infNFe, lista, dhEmi, modelo, ambiente)
+    totais = {}
+    alertas = rtc_validacao.conferir_documento(infNFe, lista, dhEmi, modelo, ambiente, detalhes=totais)
     status_xsd, erro_xsd = rtc_validacao.conferir_schema_nfe(root, dhEmi, modelo, ambiente, pacote=pacote_schema)
     for item in lista:
+        item.update(totais)
         item["Alertas RTC do DF-e"] = " | ".join(alertas)
         item["Validação XSD"] = status_xsd
         item["Detalhe XSD"] = erro_xsd
