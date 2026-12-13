@@ -708,6 +708,20 @@ elif modo_app == "📊 Auditoria & Reforma":
     vendas_ativas, fora_v = auditoria.separar_documentos(st.session_state.xml_vendas_df, eventos)
     compras_ativas, fora_c = auditoria.separar_documentos(st.session_state.xml_compras_df, eventos)
     retirados = pd.concat([fora_v, fora_c], ignore_index=True)
+    separar_proprias = False
+    if vendas_ativas.empty != compras_ativas.empty:
+        lote = compras_ativas if vendas_ativas.empty else vendas_ativas
+        if auditoria.lote_misto_proprio(lote):
+            entradas = lote.loc[lote["tpNF"].eq("0"), "Chave NFe"].nunique()
+            saidas = lote.loc[lote["tpNF"].eq("1"), "Chave NFe"].nunique()
+            st.info(f"Lote misto do mesmo emitente · {entradas} notas de entrada e {saidas} de saída. "
+                    "Para documentos de terceiros, mantenha o fluxo escolhido no envio.")
+            separar_proprias = st.checkbox(
+                "São notas de emissão própria. Separar entradas e saídas pelo tpNF.",
+                key=f"separar_proprias_{st.session_state.last_xml_vendas}_{st.session_state.last_xml_compras}",
+            )
+            if separar_proprias:
+                vendas_ativas, compras_ativas = auditoria.separar_emissao_propria(lote)
     if not sped_file and not st.session_state.get("aberta_sped") and st.session_state.get("last_sped_m1"):
         st.caption("SPED mantido nesta sessão. Use Limpar sessão antes de trocar de empresa.")
     if not sped_file and st.session_state.get("aberta_sped"):
@@ -735,7 +749,7 @@ elif modo_app == "📊 Auditoria & Reforma":
         cache_aliq_key = f"{estado_key}_aliq"
         cache_crt_key = f"{estado_key}_crt"
         cache_url_key = f"{estado_key}_url"
-        fonte_cache = (url_api, versao_api_rtc, aliquotas_nominais_rtc, semestre_hibrido, cenario, versao_tipi, pacote_schema)
+        fonte_cache = ("matematica-v3", separar_proprias, url_api, versao_api_rtc, aliquotas_nominais_rtc, semestre_hibrido, cenario, versao_tipi, pacote_schema)
         if (
             st.session_state.get(cache_key) != dados_hash
             or st.session_state.get(cache_aliq_key) != (aliq_ibs_frac, aliq_cbs_frac)
@@ -780,7 +794,7 @@ elif modo_app == "📊 Auditoria & Reforma":
                 exibir_dataframe_paginado(retirados, "fora")
         origens = [d for d in (df_xml_v, df_xml_c) if not d.empty]
         if origens:
-            chave_revisao = (conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
+            chave_revisao = ("matematica-v3", separar_proprias, conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
                              st.session_state.last_xml_vendas, st.session_state.last_xml_compras,
                              regime_tributario, semestre_hibrido, municipio_rtc, aliquotas_nominais_rtc, cenario, _aliq_key)
             if st.session_state.get("revisao_chave") != chave_revisao:
@@ -793,6 +807,7 @@ elif modo_app == "📊 Auditoria & Reforma":
                     st.session_state.revisao_chave = chave_revisao
             revisao = st.session_state.revisao
             contagem = revisao["Resultado"].value_counts()
+            revisar = auditoria.filtrar_pendencias(revisao, "Revisão fiscal")
             indicadores = st.columns(4)
             indicadores[0].metric("Itens XML", len(revisao))
             for col, nome in zip(indicadores[1:], ("Conferido", "Divergência", "Atenção")):
@@ -815,6 +830,17 @@ elif modo_app == "📊 Auditoria & Reforma":
                     st.warning("A consulta oficial falhou para parte dos itens. Confira os achados locais.")
                 if not conferir_ncm:
                     st.info("Para confirmar a aplicabilidade por NCM e data, escolha uma Calculadora em Destino e integração RTC e ative a consulta oficial.")
+                locais = revisao["Matemática local"]
+                st.caption(f"Matemática do XML · {locais.eq('Conferida').sum()} conferidos · "
+                           f"{locais.str.startswith('Divergência').sum()} divergentes · "
+                           f"{len(locais) - locais.str.startswith(('Conferida', 'Divergência')).sum()} parciais ou sem verificação. "
+                           "Usa a base e as alíquotas declaradas, sem confirmar o enquadramento fiscal.")
+                if not revisar.empty:
+                    with st.expander(f"Revisão fiscal da operação · {len(revisar)} itens em "
+                                     f"{revisar['Chave NF-e'].nunique()} notas"):
+                        st.caption("Confira a natureza da operação antes de concluir a análise da base e do enquadramento.")
+                        exibir_dataframe_paginado(revisar[["Número NF-e", "Item", "CFOP", "Natureza da operação",
+                                                           "Motivo Fiscal", "XML_cClass", "Matemática local"]], "revisao_operacao")
                 st.markdown("#### Motivos mais frequentes")
                 motivos = revisao["Achados"].str.split(" | ", regex=False).explode()
                 st.dataframe(motivos[motivos.ne("")].value_counts().head(8).rename_axis("Motivo").reset_index(name="Itens"),
@@ -843,10 +869,14 @@ elif modo_app == "📊 Auditoria & Reforma":
         elif painel in ("Divergências", "Fornecedores") and revisao.empty:
             st.info("Sem itens XML ativos para este painel.")
         elif painel == "Divergências" and not revisao.empty:
-            filtro = st.selectbox("Mostrar", ["Todas as pendências", "Divergência", "Atenção"])
-            pend = revisao[revisao["Resultado"].ne("Conferido") if filtro.startswith("Todas") else revisao["Resultado"].eq(filtro)]
-            cols = ["Resultado","Achados","Chave NF-e","Item","Produto","NCM","CFOP","Descrição CFOP",
+            filtro = st.selectbox("Mostrar", ["Todas as pendências", "Divergência", "Revisão fiscal", "Atenção"])
+            pend = auditoria.filtrar_pendencias(revisao, filtro)
+            cols = ["Resultado","Número NF-e","Item","Divergências fiscais","Avisos e pendências","Matemática local","Comparação RTC","Chave NF-e","Produto","NCM","CFOP","Descrição CFOP",
                     "XML_CST_RTC","XML_cClass","CST da tabela","Vínculo NCM e cClassTrib no RTC"]
+            if filtro == "Revisão fiscal":
+                cols[3:3] = ["CFOP", "Natureza da operação", "Motivo Fiscal"]
+                cols.remove("Descrição CFOP")
+                cols = list(dict.fromkeys(cols))
             if pend.empty:
                 st.info("Sem itens neste filtro.")
             else:
@@ -877,6 +907,13 @@ elif modo_app == "📊 Auditoria & Reforma":
                             "Eventos": pd.DataFrame(eventos),
                             "Falhas de leitura": pd.DataFrame({"Falha": st.session_state.get("erros_SAIDA", []) + st.session_state.get("erros_ENTRADA", [])})}
                     if not revisao.empty:
+                        if not revisar.empty:
+                            abas["Revisão fiscal"] = revisar[[
+                                "Número NF-e", "Item", "CFOP", "Natureza da operação", "Motivo Fiscal",
+                                "Produto", "NCM", "XML_CST_RTC", "XML_cClass", "Status Base",
+                                "Matemática local", "Comparação RTC", "Resultado", "Divergências fiscais",
+                                "Chave NF-e",
+                            ]]
                         abas["Fornecedores"] = auditoria.fornecedores(revisao)
                     st.download_button("Baixar Excel", auditoria.planilha(abas), "Nascel_Auditoria.xlsx")
                 elif formato.startswith("Validação"):

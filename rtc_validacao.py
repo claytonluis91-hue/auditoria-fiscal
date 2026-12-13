@@ -53,7 +53,7 @@ def numero(valor):
     return decimal if decimal.is_finite() else None
 
 
-def campos_item(det, imposto):
+def campos_item(det, imposto, ide=None):
     ibscbs = imposto.find("n:IBSCBS", NS) if imposto is not None else None
     regular = ibscbs.find("n:gIBSCBS", NS) if ibscbs is not None else None
     seletivo = imposto.find("n:IS", NS) if imposto is not None else None
@@ -85,6 +85,9 @@ def campos_item(det, imposto):
     campos["XML_gRedBC"] = reducao_base is not None
     campos["XML_indBemMovelUsado"] = texto(det, "n:prod/n:indBemMovelUsado")
     campos["XML_dPerda"] = texto(ibscbs, "n:gEstornoCred/n:dPerda")
+    governo = ide.find("n:gCompraGov", NS) if ide is not None else None
+    campos["XML_compraGov"] = governo is not None
+    campos["XML_creditoPresumido"] = ibscbs is not None and ibscbs.find(".//n:vCredPres", NS) is not None
     for grupo, tributo in (("n:gIBSUF", "IBSUF"), ("n:gIBSMun", "IBSMun"), ("n:gCBS", "CBS")):
         ramo = grupo_ibs.find(grupo, NS) if grupo_ibs is not None else None
         valor = texto(ramo, f"n:v{tributo}")
@@ -93,6 +96,8 @@ def campos_item(det, imposto):
         campos[f"XML_v{tributo}"] = numero(valor)
         campos[f"XML_p{tributo}"] = numero(texto(ramo, f"n:p{tributo}"))
         campos[f"XML_pEfet{tributo}"] = numero(texto(ramo, "n:gRed/n:pAliqEfet"))
+        campos[f"XML_pRedAliq{tributo}"] = numero(texto(ramo, "n:gRed/n:pRedAliq"))
+        campos[f"XML_gRed{tributo}"] = ramo is not None and ramo.find("n:gRed", NS) is not None
         if ramo is not None:
             base = campos["XML_vBC_RTC"]
             aliquota = campos[f"XML_p{tributo}"]
@@ -100,9 +105,11 @@ def campos_item(det, imposto):
                 aliquota = campos[f"XML_pEfet{tributo}"]
             if base is not None and aliquota is not None:
                 tag_reducao = "n:vRedBCCBS" if tributo == "CBS" else "n:vRedBCIBS"
-                reducao = numero(texto(reducao_base, tag_reducao)) or Decimal("0")
-                diferido = numero(texto(ramo, "n:gDif/n:vDif")) or Decimal("0")
-                devolvido = numero(texto(ramo, "n:gDevTrib/n:vDevTrib")) or Decimal("0")
+                reducao = numero(texto(reducao_base, tag_reducao)) if reducao_base is not None else Decimal(0)
+                diferido = numero(texto(ramo, "n:gDif/n:vDif")) if ramo.find("n:gDif", NS) is not None else Decimal(0)
+                devolvido = numero(texto(ramo, "n:gDevTrib/n:vDevTrib")) if ramo.find("n:gDevTrib", NS) is not None else Decimal(0)
+                if None in (reducao, diferido, devolvido):
+                    continue
                 campos[f"Conferência_v{tributo}"] = (
                     ((base - reducao) * aliquota / Decimal("100")) - diferido - devolvido
                 ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -213,6 +220,59 @@ def comparar_valor(declarado, esperado, tolerancia):
 
 
 
+def matematica_xml(campos):
+    """Recalcula os componentes com os dados do item, sem certificar o enquadramento."""
+    if campos.get("XML_gIBSCBSMono"):
+        return "Não aplicável · monofásico", [], {}
+    if not campos.get("XML_gIBSCBS") and not any(
+        numero(campos.get(f"Conferência_v{t}")) is not None for t in ("IBSUF", "IBSMun", "CBS")
+    ):
+        return "Não verificada · sem gIBSCBS", [], {}
+    if campos.get("XML_creditoPresumido"):
+        return "Revisão · crédito presumido", [], {}
+    base = numero(campos.get("XML_vBC_RTC"))
+    if base is None:
+        return "Pendente · vBC ausente ou inválida", [], {}
+    faltam, erros, detalhes = [], [], {}
+    for t in ("IBSUF", "IBSMun", "CBS"):
+        nominal = numero(campos.get(f"XML_p{t}"))
+        if nominal is None:
+            faltam.append(f"p{t}")
+        if campos.get(f"XML_gRed{t}"):
+            reducao = numero(campos.get(f"XML_pRedAliq{t}"))
+            efetiva = numero(campos.get(f"XML_pEfet{t}"))
+            if reducao is None:
+                faltam.append(f"pRedAliq ({t})")
+            if efetiva is None:
+                faltam.append(f"pAliqEfet ({t})")
+            if campos.get("XML_compraGov"):
+                faltam.append("revisar redutor de compra governamental")
+            elif None not in (nominal, reducao, efetiva):
+                esperada = (nominal * (1 - reducao / 100)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                detalhes[f"Alíquota efetiva local {t} (%)"] = esperada
+                if efetiva != esperada:
+                    erros.append(f"{t} · alíquota efetiva {efetiva}% difere da calculada {esperada}%")
+        declarado = numero(campos.get(f"XML_v{t}"))
+        esperado = numero(campos.get(f"Conferência_v{t}"))
+        if declarado is None:
+            faltam.append(f"v{t}")
+        if esperado is None and nominal is not None and not (campos.get(f"XML_gRed{t}") and efetiva is None):
+            faltam.append(f"ajustes de {t}")
+        status, diferenca = comparar_valor(declarado, esperado, Decimal("0.01"))
+        detalhes[f"Diferença local {t}"] = diferenca
+        if status == "Divergente":
+            erros.append(f"v{t} · XML {declarado:.2f}, cálculo local {esperado:.2f}")
+    partes = [numero(campos.get(f"XML_v{t}")) for t in ("IBSUF", "IBSMun")]
+    if numero(campos.get("XML_vIBS")) is None:
+        faltam.append("vIBS")
+    elif None not in partes and comparar_valor(campos.get("XML_vIBS"), sum(partes), Decimal("0.01"))[0] == "Divergente":
+        erros.append("IBS total do item difere de IBS UF + IBS município")
+    status = "Divergência" if erros else "Parcial" if faltam else "Conferida"
+    if faltam:
+        status += " · verificar " + ", ".join(dict.fromkeys(faltam))
+    return status, erros, detalhes
+
+
 def conferir_seletivo(campos):
     """Conferência aritmética informativa, sem presumir incidência pela NCM."""
     if not campos.get("XML_grupo_IS"):
@@ -262,7 +322,7 @@ def conferir_item(campos):
     data_totais = date(2027, 3, 29) if ambiente == "2" else FASES_RTC[2]
     if dia >= data_totais and campos.get("XML_gIBSCBS") and numero(campos.get("XML_vItem")) is None:
         alertas.append("VB01-05: vItem ausente ou inválido com o grupo gIBSCBS")
-    if ambiente == "1" and dia >= FASES_RTC[0]:
+    if ambiente == "1" and dia >= FASES_RTC[0] and not campos.get("XML_creditoPresumido"):
         for tributo, regra in (("IBSUF", "UB35-10"), ("IBSMun", "UB54-10"), ("CBS", "UB67-10")):
             status, _ = comparar_valor(campos.get(f"XML_v{tributo}"), campos.get(f"Conferência_v{tributo}"), Decimal("0.01"))
             if status == "Divergente":
