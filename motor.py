@@ -287,6 +287,7 @@ def obter_cst_final(c_class_trib, df_json):
 
 
 CFOP_CONDICIONAL = {
+    "1604": "Crédito de ICMS do ativo imobilizado (CIAP) · confirmar lançamento exclusivo de ICMS e revisar cClassTrib",
     **dict.fromkeys(("5109", "6109", "5110", "6110"), "ZFM ou ALC · conferir destino, origem e adquirente"),
     **dict.fromkeys(("1910", "2910", "5910", "6910"), "Bonificação, doação ou brinde · conferir condições e documento"),
     **dict.fromkeys(("1911", "2911", "5911", "6911"), "Amostra · conferir contraprestação e créditos"),
@@ -583,6 +584,13 @@ def avaliar_operacao_nao_onerosa(row):
                 'REVISÃO FISCAL — INFORMAÇÕES CONTRADITÓRIAS',
                 'CFOP 949; natureza e informações complementares da NF-e',
             )
+        natureza = _normalizar_texto(_valor_contexto(row, "Natureza Operacao", "Natureza da Operação", "natOp"))
+        if re.search(r"\bdistribuicao (?:de )?cestas? basicas?\b", natureza):
+            return _resultado_operacional(
+                "Distribuição de cesta básica", "REVISAR",
+                "Distribuição de cesta básica · conferir beneficiários, contraprestação e créditos anteriores",
+                origem="CFOP 949 · natureza da operação",
+            )
         if inferencia['cfop_inferido']:
             contexto_inferido = dict(row)
             contexto_inferido['CFOP'] = inferencia['cfop_inferido']
@@ -867,7 +875,9 @@ def identificar_operacao_cfop(cfop, contexto=None):
     }
     tipo, alcance = tipos.get(cfop[0], ('INDEFINIDA', 'Operação não identificada'))
 
-    if cfop in CFOPS_ZFM:
+    if cfop == "1604":
+        natureza = "Lançamento de crédito de ICMS do ativo imobilizado"
+    elif cfop in CFOPS_ZFM:
         natureza = 'Venda incentivada para ZFM'
     elif cfop in CFOPS_EXPORTACAO:
         natureza = 'Exportação'
@@ -1544,7 +1554,7 @@ def processar_xml_detalhado(tree, ns, tipo_op='SAIDA', *, pacote_schema=None):
             + _somar_tag_xml(imposto, 'vICMSSTRet')
         )
 
-        campos_rtc = rtc_validacao.campos_item(det, imposto)
+        campos_rtc = rtc_validacao.campos_item(det, imposto, ide)
         lista.append({
             'Chave NFe': chave,
             'Cód. Produto': c_prod,
@@ -1905,12 +1915,11 @@ def interpretar_resposta_rtc(data):
 
     for item in data.get("itens", []):
         regular = item.get("tributacaoRegular") or {}
-        yield (
-            item.get("numero"),
-            item.get("cClassTrib") or regular.get("cClassTrib", ""),
-            regular.get("valorIbs", 0.0),
-            regular.get("valorCbs", 0.0),
-        )
+        codigo = item.get("cClassTrib") or regular.get("cClassTrib")
+        ibs = rtc_validacao.numero(regular.get("valorIbs"))
+        cbs = rtc_validacao.numero(regular.get("valorCbs"))
+        if codigo and ibs is not None and cbs is not None:
+            yield item.get("numero"), codigo, float(ibs), float(cbs)
 
 
 def simular_calculadora_rtc(ncm, cfop, valor, url_api=URL_API_RTC_OFICIAL,
@@ -2272,6 +2281,7 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
             'Condições legais a conferir': condicoes_legais_rtc(row['NCM'])
         }
 
+        res_item["Cálculo RTC habilitado"] = bool(url_api)
         res_item["Critério local"] = pendencia or criterio
         res_item["Regime IBS/CBS"] = "Simples com opção regular confirmada" if hibrido else f"CRT {crt_item}"
         res_item["Data usada no cálculo RTC"] = emissao
@@ -2364,7 +2374,7 @@ def classificar_itens_lote(df: pd.DataFrame, mapa_regras: dict, df_json: pd.Data
                 resultados.append(res_item)
                 continue
             item["aliquotasNominais"] = regra.para_api()
-        contexto = json.dumps([url_api, versao_api, crt_item, versao_tabela, item], sort_keys=True)
+        contexto = json.dumps(["valores-obrigatorios-v2", url_api, versao_api, crt_item, versao_tabela, item], sort_keys=True)
         key = hashlib.sha256(contexto.encode()).hexdigest()
         cursor.execute("""
             SELECT cclass_trib, v_ibs, v_cbs, status_api

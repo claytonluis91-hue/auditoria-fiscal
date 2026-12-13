@@ -152,6 +152,22 @@ def separar_documentos(df, eventos):
     return df.loc[~fora].reset_index(drop=True), retirados
 
 
+def lote_misto_proprio(df):
+    """Permite separar pelo tpNF apenas quando o usuário confirmar a emissão própria."""
+    if df.empty or not {"tpNF", "CNPJ Emitente"}.issubset(df):
+        return False
+    cnpj = df["CNPJ Emitente"]
+    return (cnpj.nunique(dropna=False) == 1 and bool(re.fullmatch(r"[A-Z0-9]{12}[0-9]{2}", str(cnpj.iloc[0])))
+            and set(df["tpNF"]) == {"0", "1"})
+
+
+def separar_emissao_propria(df):
+    if not lote_misto_proprio(df):
+        raise ValueError("A separação requer entradas e saídas de um único emitente identificado.")
+    return tuple(df.loc[df["tpNF"].eq(tp)].assign(Tipo=tipo).reset_index(drop=True)
+                 for tp, tipo in (("1", "SAIDA"), ("0", "ENTRADA")))
+
+
 def cruzar(xml, sped):
     if xml.empty or sped.empty:
         return pd.DataFrame()
@@ -180,6 +196,45 @@ def cruzar_itens(xml, sped):
     if xml["Tipo"].eq("SAIDA").all():
         pendencia |= linhas["CFOP XML"].ne(linhas["CFOP SPED"])
     return linhas[pendencia].reset_index()
+
+
+def impedimento_rtc(row, calcula, dia, codigo, calculado):
+    """Motivo que impede o confronto com o RTC, ou None para comparar."""
+    if row.get("XML_gIBSCBSMono"):
+        return "Não aplicável · regime monofásico no cálculo regular"
+    if calcula is False:
+        return "Não aplicável · operação sem cálculo regular de IBS/CBS"
+    if not dia or dia.year < 2026:
+        return "Emissão ausente, inválida ou anterior a 2026"
+    if not row.get("XML_grupo_IBSCBS"):
+        return "Grupo IBSCBS ausente no XML"
+    if not codigo:
+        return "cClassTrib ausente no XML"
+    if row.get("XML_gRedBC"):
+        return "Redução da base exige revisão"
+    if row.get("Regime IBS/CBS") == "CRT 1":
+        return "Simples Nacional sem opção regular confirmada"
+    if calcula is None:
+        return "Enquadramento da operação exige revisão fiscal"
+    if rtc_validacao.numero(row.get("XML_vBC_RTC")) is None:
+        return "vBC ausente ou inválida no XML"
+    if not calculado:
+        situacao = row.get("Situação da consulta RTC")
+        if pd.notna(situacao) and situacao:
+            if "Sem Itens" in str(situacao):
+                return "Calculadora sem item com cClassTrib e valores de IBS e CBS válidos"
+            return str(situacao)
+        if not row.get("Cálculo RTC habilitado"):
+            return "Estimativa local selecionada"
+        return "Calculadora sem retorno utilizável para o item"
+    enviado = row.get("cClassTrib enviado ao RTC")
+    if codigo != enviado:
+        return "cClassTrib consultado difere do XML"
+    if enviado != row.get("cClassTrib"):
+        return "cClassTrib retornado difere do consultado"
+    if row.get("Origem da base consultada") != "vBC declarada no XML":
+        return "Cálculo feito com base diferente da vBC declarada"
+    return None
 
 
 def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
@@ -228,6 +283,8 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
             avisos.append("XSD não conferido")
         if vinculo_ncm == "Incompatível":
             alertas.append("NCM incompatível com o cClassTrib no RTC")
+        elif vinculo_ncm == "Sem consulta":
+            avisos.append("Vínculo NCM e cClassTrib · consulta oficial desativada")
         elif vinculo_ncm != "Compatível":
             avisos.append(f"Aplicabilidade NCM no RTC · {vinculo_ncm}")
         if row.get("XML_grupo_IBSCBS") and not codigo:
@@ -252,40 +309,39 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
                 valor = rtc_validacao.numero(row.get("XML_p" + imposto))
                 if valor is not None and valor != Decimal(taxa):
                     avisos.append(f"{imposto} difere do padrão de {dia.year} · verificar exceções")
-        if row.get("XML_gIBSCBS"):
-            partes = [rtc_validacao.numero(row.get(c)) for c in ("XML_vIBSUF", "XML_vIBSMun")]
-            if None not in partes:
-                status_soma, _ = rtc_validacao.comparar_valor(
-                    row.get("XML_vIBS"), sum(partes), Decimal("0.01")
-                )
-                if status_soma == "Divergente":
-                    alertas.append("IBS total do item difere de IBS UF + IBS município")
+        local, erros_locais, detalhes = rtc_validacao.matematica_xml(row)
+        for erro in erros_locais:
+            if not any(f"{erro.split(' · ')[0]} difere do cálculo" in alerta for alerta in alertas):
+                alertas.append(erro)
+        if not erros_locais and local != "Conferida" and calcula is not False and not row.get("XML_gIBSCBSMono"):
+            avisos.append("Matemática local · " + local)
 
         fonte = row.get("Fonte Classificação", "")
         codigo_consultado = row.get("cClassTrib enviado ao RTC")
         calculado = fonte.startswith("API Primária")
-        comparavel = (
-            calcula is True and calculado and codigo and codigo == codigo_consultado
-            and row.get("Origem da base consultada") == "vBC declarada no XML"
-        )
+        motivo = impedimento_rtc(row, calcula, dia, codigo, calculado)
+        comparavel = motivo is None
         if calculado and codigo_consultado != row.get("cClassTrib"):
             alertas.append("cClassTrib devolvido pelo RTC difere do código consultado")
-            comparavel = False
+        divergentes_rtc = []
         for tributo in ("IBS", "CBS"):
             if row.get("XML_gIBSCBSMono"):
                 break
             esperado = row.get(f"v{tributo}") if comparavel else None
             status, _ = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.00"))
             if status == "Divergente":
+                divergentes_rtc.append(tributo)
                 alertas.append(f"{tributo} difere do retorno RTC")
 
         item = {
             "Chave NF-e": row.get("Chave NFe"), "Item": row.get("Item do DF-e"),
+            "Número NF-e": row.get("Num NFe"), "Natureza da operação": row.get("Natureza Operacao"),
             "Produto": row.get("Produto"), "NCM": row.get("NCM"), "CFOP": row.get("CFOP"),
             "Emissão": row.get("dhEmi"), "Modelo": row.get("Modelo DF-e"),
             "Ambiente": row.get("Ambiente DF-e"), "CRT": row.get("CRT XML"), "CRT avaliado": row.get("CRT avaliado"),
             "Fase RTC em produção": row.get("Fase RTC em produção"),
             "Grupo IBS/CBS": row.get("Alerta Obrigatoriedade"), "Validação XSD": row.get("Validação XSD"),
+            "Matemática local": local, "Comparação RTC": motivo, **detalhes,
             "Fonte do esperado": fonte, "Referência do enquadramento": row.get("Origem Legal"),
             "Data usada no cálculo RTC": row.get("Data usada no cálculo RTC"),
             "Origem da base consultada": row.get("Origem da base consultada"),
@@ -308,12 +364,18 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
             _, diferenca = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.00"))
             item[f"{tributo} esperado (RTC)"] = esperado
             item[f"Diferença {tributo}"] = diferenca
-        comparado = (
-            comparavel and not row.get("XML_gIBSCBSMono")
-            and all(item[f"Diferença {tributo}"] is not None for tributo in ("IBS", "CBS"))
-        )
-        if not comparado:
-            avisos.append("Sem cálculo comparável")
+        if comparavel:
+            ausentes = [f"v{t} ({origem})" for t in ("IBS", "CBS")
+                        for origem, prefixo in (("XML", "XML_"), ("RTC", ""))
+                        if rtc_validacao.numero(row.get(prefixo + "v" + t)) is None]
+            if ausentes:
+                motivo = "Valor ausente ou inválido · " + ", ".join(ausentes)
+        if motivo:
+            avisos.append("RTC · " + motivo)
+        resultado_rtc = "Divergência em " + " e ".join(divergentes_rtc) if divergentes_rtc else ""
+        item["Comparação RTC"] = " · ".join(filter(None, (resultado_rtc, motivo))) or "Valores conferidos"
+        item["Divergências fiscais"] = " | ".join(dict.fromkeys(alertas))
+        item["Avisos e pendências"] = " | ".join(dict.fromkeys(avisos))
         item.update({
             "Status Base": base["status_base"], "Diferença Base": base["diferenca_base"],
             "Recomendação / Esperado": " | ".join(dict.fromkeys(alertas + avisos + [base["recomendacao"]])),
@@ -330,6 +392,16 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         })
         resultados.append(item)
     return pd.DataFrame(resultados)
+
+
+def filtrar_pendencias(dados, filtro):
+    if dados.empty:
+        return dados
+    if filtro == "Revisão fiscal":
+        return dados.loc[dados["Requer Revisão Fiscal"].eq(True)]
+    if filtro == "Todas as pendências":
+        return dados.loc[dados["Resultado"].ne("Conferido")]
+    return dados.loc[dados["Resultado"].eq(filtro)]
 
 
 def fornecedores(dados):
@@ -357,7 +429,7 @@ def planilha(abas):
             aba.freeze_panes(1, 1)
             aba.autofilter(0, 0, len(df), len(df.columns) - 1)
             for i, col in enumerate(df.columns):
-                largura = 65 if col in ("Produto", "Achados") else 47 if col.startswith("Chave") else max(18, len(col)+3)
+                largura = 65 if col in ("Produto", "Natureza da operação", "Motivo Fiscal", "Achados", "Matemática local", "Comparação RTC", "Divergências fiscais", "Avisos e pendências") else 47 if col.startswith("Chave") else max(18, len(col)+3)
                 aba.set_column(i, i, largura)
     return buffer.getvalue()
 

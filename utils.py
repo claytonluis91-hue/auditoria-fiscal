@@ -263,7 +263,8 @@ def gerar_excel_validacao_xml(
                     largura = 28
                     formato = fmt_texto_wrap
                 elif nome_coluna in {
-                        'Análise da Operação', 'Recomendação / Esperado',
+                        'Análise da Operação', 'Recomendação / Esperado', 'Matemática local',
+                        'Comparação RTC', 'Divergências fiscais', 'Avisos e pendências', 'Achados',
                         'Tratamento do Cálculo', 'Composição da Base'}:
                     largura = 42
                     formato = fmt_texto_wrap
