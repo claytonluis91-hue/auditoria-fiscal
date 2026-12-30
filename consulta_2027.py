@@ -16,6 +16,7 @@ RECEITA = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezemb
 TIPI = "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/tipi-tabela-de-incidencia-do-imposto-sobre-produtos-industrializados"
 MANTIDOS = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/arquivos-provisorios/1-produtos-com-aliquota-positiva-mantida.pdf"
 NOVOS = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/arquivos-provisorios/2-produtos-e-aliquotas-constantes-de-novos-ex.pdf"
+ATO_29 = "https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-29-de-29-de-dezembro-de-2026-753086818"
 CBS_REFERENCIA = Decimal("10.5")
 CBS_PADRAO = CBS_REFERENCIA - Decimal("0.1")
 ZERO = "Possível redução a zero"
@@ -155,6 +156,14 @@ def exibir():
     st.markdown(f"[Senado · Resolução 61/2026]({SENADO}) · [LC 214, art. 347]({LEI}). "
                 "Confira benefícios e regimes específicos. A redução de transição não se aplica "
                 "aos combustíveis do regime dos arts. 172 a 180.")
+    with st.expander("Compras governamentais em 2027 · redutor de 39,7%"):
+        st.write("Para contratos abrangidos da administração direta, autarquias e fundações públicas, "
+                 "inclusive importações, confira as exceções do art. 442, § 1º, dos regulamentos da CBS e do IBS. "
+                 "O redutor se acumula com as reduções dos regimes diferenciados e específicos.")
+        st.write("Exemplo sem outras reduções · CBS de 10,4% para 6,271% e IBS de 0,05% para 0,030% "
+                 "por esfera. No Distrito Federal, some as duas parcelas reduzidas. "
+                 "Arredonde cada etapa ao milésimo de ponto percentual mais próximo, para cima em caso de empate.")
+        st.markdown(f"[Ato Conjunto RFB/CGIBS 29/2026, arts. 6º a 8º]({ATO_29})")
     st.subheader("IPI por produto")
     st.warning("Consulta pública encerrada em 14/12/2026. Até 28/02/2027 permanece o IPI anterior. A redução a zero é uma estimativa "
                "por exclusão. Aguarde a tabela definitiva antes de alterar o cadastro fiscal.")

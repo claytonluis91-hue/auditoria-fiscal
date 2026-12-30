@@ -9,6 +9,10 @@ As quatro agendas do Codex usam o horário de São Paulo no dispositivo configur
 | Segunda às 09h | Revisão do motor, segurança, interface, exportações e testes completos dos dois projetos. |
 | Sexta às 17h | Nexus consolida evidências em `.rotinas/relatorios/AAAA-MM-DD.md`, sem publicação. |
 
+## Escopo do Streamlit
+
+Priorize o portal publicado de consulta e validação. Só inclua na lista de melhorias do Streamlit recursos executáveis no ambiente publicado, como consultas às bases, validação de XML, ZIP e SPED, filtros na sessão e relatórios para download. Verifique os limites de memória, tempo e conectividade. Mantenha separadas as propostas que dependam de infraestrutura adicional ou do Django local.
+
 ## Procedimento
 
 1. Leia os registros recentes em `.rotinas/historico/` e confirme a ponta de `main` em [auditoria-fiscal](https://github.com/claytonluis91-hue/auditoria-fiscal). Compare com os arquivos em uso. A pasta de trabalho pode ter histórico Git mais antigo que o GitHub. Nunca sincronize à força. Use uma cópia limpa da versão remota para preparar a candidata. Preserve edições do usuário e não publique arquivos desconhecidos. Se outra execução estiver publicando, aguarde e confira novamente a versão.

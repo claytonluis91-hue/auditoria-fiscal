@@ -333,6 +333,12 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
                     else:
                         avisos.append(f"{imposto} difere do padrão de {dia.year} · verificar exceções")
         local, erros_locais, detalhes = rtc_validacao.matematica_xml(row)
+        if detalhes.get("Revisão de arredondamento"):
+            avisos.append("Conferir arredondamento · " + detalhes["Revisão de arredondamento"])
+        if dia and dia.year == 2027 and row.get("XML_compraGov"):
+            redutor = rtc_validacao.numero(row.get("XML_pRedutor"))
+            if redutor is not None and redutor != Decimal("39.7"):
+                avisos.append("pRedutor difere de 39,7% · conferir abrangência e exceções do Ato 29/2026, art. 6º")
         for erro in erros_locais:
             if not any(f"{erro.split(' · ')[0]} difere do cálculo" in alerta for alerta in alertas):
                 alertas.append(erro)

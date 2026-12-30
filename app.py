@@ -21,6 +21,7 @@ import utils
 import requests
 import sqlite3
 import zipfile
+from openpyxl.utils.exceptions import InvalidFileException
 
 # --- CONFIGURAÇÃO DA PÁGINA ---
 st.set_page_config(
@@ -115,11 +116,11 @@ st.markdown("""
     .badge {
         padding: 4px 8px; border-radius: 12px; font-size: .85em; font-weight: 600; display: inline-block;
     }
-    .badge-verde { background: #E8F8F5; color: #27AE60; border: 1px solid #A3E4D7; }
-    .badge-amarelo { background: #FEF9E7; color: #F39C12; border: 1px solid #F9E79F; }
-    .badge-vermelho { background: #FDEDEC; color: #E74C3C; border: 1px solid #F5B7B1; }
-    .badge-azul { background: #EBF5FB; color: #2980B9; border: 1px solid #AED6F1; }
-    .badge-cinza { background: #F2F3F4; color: #7F8C8D; border: 1px solid #D5D8DC; }
+    .badge-verde { background: #E8F8F5; color: #13653A; border: 1px solid #A3E4D7; }
+    .badge-amarelo { background: #FEF9E7; color: #88490A; border: 1px solid #F9E79F; }
+    .badge-vermelho { background: #FDEDEC; color: #9A251B; border: 1px solid #F5B7B1; }
+    .badge-azul { background: #EBF5FB; color: #175780; border: 1px solid #AED6F1; }
+    .badge-cinza { background: #F2F3F4; color: #515C5D; border: 1px solid #D5D8DC; }
 
     .file-success { background: #e8f8f5; color: #176b5c; padding: 10px; border-radius: 10px; border: 1px solid #b8e3da; margin: 5px 0 10px; font-weight: 600; text-align: center; }
     .nfe-paper { position: relative; overflow: hidden; background: #fff; border: 1px solid #cfd9e4; border-radius: 18px; box-shadow: 0 18px 45px rgba(25, 50, 80, .1); color: #373230; }
@@ -153,6 +154,11 @@ st.markdown("""
     .cbs-total { color: #1c5db2; }
     .grand-total { margin-top: 8px; padding-top: 13px !important; border-top: 2px solid #373230; font-size: 1.1rem; }
     .nfe-footer { padding: 11px 30px; background: #373230; color: #faf8f6; text-align: center; font-size: .72rem; }
+    .stApp :is(button, a, input):focus-visible { outline: 3px solid #995005; outline-offset: 3px; }
+    .stApp [data-testid="stSidebar"] :is(button,a,input):focus-visible { outline-color:#fca422; }
+    @media (prefers-reduced-motion: reduce) {
+        div[data-testid="stMetric"] { animation: none; }
+    }
     @media (max-width: 760px) {
         .block-container { padding-top: 1rem; }
         .header-container { padding: 24px; border-radius: 16px; }
@@ -198,6 +204,22 @@ formatar_ncm_pontos      = utils.formatar_ncm_pontos
 calcular_fingerprint_uploads = utils.calcular_fingerprint_uploads
 gerar_modelo_excel        = utils.gerar_modelo_excel
 gerar_excel_final_com_links = utils.gerar_excel_final_com_links
+
+def limpar_ncm_consulta(valor):
+    valor = valor.strip()
+    return valor.replace(".", "") if utils.criar_link_lei(valor) else valor
+
+
+def pendencia_consulta(ncm, cfop, tipi, cfops):
+    if not (len(ncm) == 8 and ncm.isascii() and ncm.isdigit()):
+        return "Informe os oito dígitos da NCM, inclusive zeros à esquerda."
+    if ncm not in tipi.index:
+        return "NCM não localizada na TIPI ativa. Confira a vigência e a tabela utilizada."
+    if cfop not in cfops:
+        return "Confira o CFOP de quatro dígitos na tabela de referência."
+    return ""
+
+
 gerar_excel_saneamento    = utils.gerar_excel_saneamento
 criar_link_lei            = utils.criar_link_lei
 converter_df_para_excel   = utils.converter_df_para_excel
@@ -453,7 +475,7 @@ with st.sidebar:
         modo_app = st.selectbox("Consulta", ["🔍 Consultor de Classificação", "📑 CBS e IPI 2027", "Vínculos fiscais", "Reforma Tributária Explicada"])
     elif pagina == config:
         with st.expander("Ferramentas adicionais"):
-            modo_app = st.selectbox("Abrir", ["Bases e preferências", "🧾 Emissão de NF-e", "🧮 Simulador DF-e & Apuração"])
+            modo_app = st.selectbox("Abrir", ["Bases e preferências", "🧾 Prévia de NF-e", "🧮 Simulador DF-e & Apuração"])
     st.divider()
     cenario = "Referência de teste 2026"
     uploaded_tipi = None
@@ -507,8 +529,12 @@ with st.sidebar:
                 "Estimativa local", "Calculadora oficial local", "API Receita",
             ])
             if fonte_rtc == "Calculadora oficial local":
-                url_api_selecionada = motor.URL_API_RTC_LOCAL
                 status_rtc = motor.status_calculadora_local()
+                if status_rtc:
+                    url_api_selecionada = motor.URL_API_RTC_LOCAL
+                else:
+                    st.warning("Calculadora indisponível no servidor do portal. A auditoria usará a estimativa local. "
+                               "A versão publicada não acessa a calculadora instalada no seu computador.")
                 versao_api_rtc = status_rtc.get("versaoDbLocal")
                 if versao_api_rtc:
                     st.caption(f"Base local {versao_api_rtc} de {status_rtc.get('dataDbLocal', '')}")
@@ -654,6 +680,8 @@ elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
                     erros.append("NCM incompatível com a classificação no RTC")
                 elif status != "Compatível":
                     avisos.append("Vínculo pendente de conferência oficial")
+            else:
+                avisos.append("Vínculo NCM e cClassTrib pendente de conferência oficial. A consulta RTC está desativada.")
             for msg in erros:
                 st.error(msg)
             for msg in avisos:
@@ -1034,25 +1062,34 @@ elif modo_app == "🔍 Consultor de Classificação":
     tab1, tab2 = st.tabs(["🔍 Consulta Rápida (Individual)", "📂 Processamento em Lote (Excel)"])
 
     with tab1:
-        st.markdown("#### Simular Classificação de Item")
+        st.markdown("#### Consultar classificação de item")
+        st.caption("Estimativa pela TIPI e pelas regras locais. Para confrontar seu cadastro com a Receita, abra Vínculos fiscais.")
+        cfops_consulta = auditoria.referencia()["cfop"]
+        if regime_tributario.startswith("Simples Híbrido"):
+            st.info("A simulação considera o regime regular. Confirme a opção do emitente para o semestre da operação.")
         c1, c2 = st.columns([1, 1])
         with c1: ncm_input = st.text_input("NCM do Produto:", placeholder="Ex: 1006.30.21", max_chars=10)
-        with c2: cfop_input = st.text_input("CFOP da Operação:", value="5102", placeholder="Ex: 5102, 5910", max_chars=4)
+        with c2: cfop_input = st.text_input("CFOP da Operação:", value="5102", placeholder="Ex: 5102, 5910", max_chars=5)
+        produto_consulta = st.text_input("Descrição do produto (opcional)", max_chars=255,
+                                        help="Algumas regras dependem da descrição, como água sanitária e fraldas.")
 
         if st.button("🔍 Consultar Regra", type="primary"):
-            if ncm_input:
-                ncm_limpo = ncm_input.replace('.', '').strip()
-                ncm_formatado_pontos = formatar_ncm_pontos(ncm_limpo)
+            ncm_limpo = limpar_ncm_consulta(ncm_input)
+            cfop_limpo = cfop_input.replace('.', '').strip()
+            pendencia = pendencia_consulta(ncm_limpo, cfop_limpo, df_tipi, cfops_consulta)
+            if pendencia:
+                st.warning(pendencia)
+            else:
                 desc_tipi = buscar_descricao_tipi(ncm_limpo, df_tipi)
-                row_simulada = {'NCM': ncm_limpo, 'CFOP': cfop_input if cfop_input else '5102', 'Valor': 100.00, 'vICMS': 0, 'vPIS': 0, 'vCOFINS': 0}
-                resultado = motor.classificar_item(row_simulada, mapa_lei, df_regras_json, df_tipi, aliq_ibs/100, aliq_cbs/100)
+                row_simulada = {'NCM': ncm_limpo, 'CFOP': cfop_limpo, 'Produto': produto_consulta.strip(), 'Valor': 100.00, 'vICMS': 0, 'vPIS': 0, 'vCOFINS': 0}
+                resultado = motor.classificar_item(row_simulada, mapa_lei, df_regras_json, df_tipi, aliq_ibs/100, aliq_cbs/100, regime_tributario)
                 cClass, desc_regra, status, novo_cst, origem_legal = resultado[0], resultado[1], resultado[2], resultado[3], resultado[4]
 
                 st.markdown("---")
                 st.markdown(f"### Resultado para NCM **{ncm_input}**")
                 k1, k2 = st.columns(2)
-                k1.metric("Novo CST", novo_cst)
-                k2.metric("cClassTrib", cClass)
+                k1.metric("CST sugerido", novo_cst or "A confirmar")
+                k2.metric("cClassTrib sugerido", cClass or "A confirmar")
 
                 st.markdown("**Status Tributário:**")
                 if "ZERO" in status or "REDUZIDA" in status or "IMUNE" in status: st.success(f"✅ {status}")
@@ -1065,15 +1102,17 @@ elif modo_app == "🔍 Consultor de Classificação":
                     st.caption(f"Fonte da Regra: {origem_legal}")
 
                     link_cosmos = f"https://cosmos.bluesoft.com.br/ncms/{ncm_limpo}"
-                    link_lei = f"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#:~:text={ncm_formatado_pontos}"
+                    link_lei = utils.criar_link_lei(ncm_limpo)
 
                     st.markdown(f"📦 [**Ver Produto no Cosmos (Tira-Teima)**]({link_cosmos})")
                     st.markdown(f"⚖️ [**Ver na Lei da Reforma (LC 214)**]({link_lei})")
                 consulta_2027.consultar_item(ncm_limpo)
-            else: st.warning("Digite um NCM para pesquisar.")
+
 
     with tab2:
-        st.markdown("#### Saneamento de Cadastro (Upload Excel)")
+        st.markdown("#### Conferir cadastro em lote")
+        st.caption("Use XLSX ou CSV separado por ponto e vírgula, com a coluna NCM em texto. "
+                   "A coluna Descricao_Interna permite conferir regras por produto. CFOP em branco assume 5102.")
         c_down, c_up = st.columns([1, 2])
         with c_down:
             st.download_button(label="📥 Baixar Planilha Modelo", data=gerar_modelo_excel(), file_name="Modelo_Classificacao_NCM.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -1081,12 +1120,16 @@ elif modo_app == "🔍 Consultor de Classificação":
 
         if uploaded_lote:
             try:
-                if uploaded_lote.name.endswith('.csv'): df_lote = pd.read_csv(uploaded_lote, sep=';', dtype=str)
+                if uploaded_lote.name.lower().endswith('.csv'): df_lote = pd.read_csv(uploaded_lote, sep=';', dtype=str)
                 else: df_lote = pd.read_excel(uploaded_lote, dtype=str)
-                col_ncm = next((c for c in df_lote.columns if 'ncm' in c.lower()), None)
-                col_cfop = next((c for c in df_lote.columns if 'cfop' in c.lower()), None)
+                col_ncm = next((c for c in df_lote.columns if 'ncm' in str(c).lower()), None)
+                col_cfop = next((c for c in df_lote.columns if 'cfop' in str(c).lower()), None)
 
-                if col_ncm:
+                col_produto = next((c for c in df_lote.columns if str(c).strip().lower() in
+                                    ("produto","descricao_interna","descrição interna","descrição","descricao")), None)
+                if df_lote.empty:
+                    st.warning("A planilha não tem itens para conferir.")
+                elif col_ncm:
                     st.success(f"Processando {len(df_lote)} linhas...")
                     resultados_lote = []
                     resumo_ipi = consulta_2027.resumo_lote(consulta_2027.indice())
@@ -1094,16 +1137,26 @@ elif modo_app == "🔍 Consultor de Classificação":
                     prog_bar = st.progress(0)
                     total = len(df_lote)
                     for idx, row in df_lote.iterrows():
-                        ncm_val = str(row[col_ncm])
+                        ncm_val = str(row[col_ncm]) if pd.notna(row[col_ncm]) else ''
                         cfop_val = str(row[col_cfop]) if col_cfop and pd.notna(row[col_cfop]) else "5102"
-                        ncm_limpo = ncm_val.replace('.', '').strip()
-                        ncm_formatado_pontos = formatar_ncm_pontos(ncm_limpo)
+                        ncm_limpo = limpar_ncm_consulta(ncm_val)
+                        cfop_val = (cfop_val.strip() or "5102").replace('.', '')
+                        pendencia = pendencia_consulta(ncm_limpo, cfop_val, df_tipi, cfops_consulta)
+                        if pendencia:
+                            resultados_lote.append({
+                                'NCM Original': ncm_val, 'CFOP': cfop_val, 'Descrição TIPI': '',
+                                'Novo CST': '', 'cClassTrib': '', 'Regra Aplicada': '',
+                                'Status Tributário': pendencia, 'CBS padrão 2027 (%)': None,
+                                'IPI 2027 (preliminar)': '', 'Link Conferência (Web)': '', 'Base Legal (Clique Aqui)': ''
+                            })
+                            continue
                         row_sim = {**row.dropna().to_dict(), 'NCM': ncm_val, 'CFOP': cfop_val, 'Valor': 100.0, 'vICMS':0, 'vPIS':0, 'vCOFINS':0}
-                        res = motor.classificar_item(row_sim, mapa_lei, df_regras_json, df_tipi, aliq_ibs/100, aliq_cbs/100)
+                        if col_produto and pd.notna(row[col_produto]):
+                            row_sim["Produto"] = str(row[col_produto]).strip()
+                        res = motor.classificar_item(row_sim, mapa_lei, df_regras_json, df_tipi, aliq_ibs/100, aliq_cbs/100, regime_tributario)
                         desc_tipi = buscar_descricao_tipi(ncm_val, df_tipi)
 
-                        link_lei = f"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#:~:text={ncm_formatado_pontos}"
-                        formula_excel = f'=HYPERLINK("{link_lei}", "📜 Base Legal")'
+                        link_lei = utils.criar_link_lei(ncm_limpo)
                         link_cosmos = f"https://cosmos.bluesoft.com.br/ncms/{ncm_limpo}"
 
                         resultados_lote.append({
@@ -1113,7 +1166,7 @@ elif modo_app == "🔍 Consultor de Classificação":
                             'CBS padrão 2027 (%)': float(consulta_2027.CBS_PADRAO),
                             'IPI 2027 (preliminar)': resumo_ipi.get(ncm_limpo, "NCM não localizada"),
                             'Link Conferência (Web)': link_cosmos,
-                            'Base Legal (Clique Aqui)': formula_excel
+                            'Base Legal (Clique Aqui)': link_lei
                         })
                         if idx % 10 == 0: prog_bar.progress((idx + 1) / total)
                     prog_bar.empty()
@@ -1127,7 +1180,9 @@ elif modo_app == "🔍 Consultor de Classificação":
                     excel_data = gerar_excel_final_com_links(df_export)
                     st.download_button(label="📥 Baixar Resultado (Excel Profissional)", data=excel_data, file_name="Resultado_Classificacao.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                 else: st.error("Não encontrei a coluna 'NCM'. Verifique o cabeçalho.")
-            except Exception as e: st.error(f"Erro ao processar arquivo: {e}")
+            except (ValueError, TypeError, KeyError, OSError, EOFError, ArithmeticError,
+                    ET.ParseError, InvalidFileException, zipfile.BadZipFile):
+                st.warning("Não foi possível processar o cadastro. Confira o formato, os cabeçalhos e os valores.")
 
 # ==============================================================================
 # MODO 3: VALIDADOR XML (REFORMA)
@@ -1135,10 +1190,10 @@ elif modo_app == "🔍 Consultor de Classificação":
 # ==============================================================================
 # MODO 4: PRÉVIA DE EMISSÃO DE NF-e
 # ==============================================================================
-elif modo_app == "🧾 Emissão de NF-e":
+elif modo_app == "🧾 Prévia de NF-e":
     st.markdown("""
     <div class="header-container">
-        <div class="main-header">Emissão de NF-e</div>
+        <div class="main-header">Prévia de NF-e</div>
         <div class="sub-header">Visualize como IBS e CBS ficam destacados por fora do valor dos produtos</div>
     </div>
     """, unsafe_allow_html=True)

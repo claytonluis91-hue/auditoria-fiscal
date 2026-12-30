@@ -24,6 +24,7 @@ SIMPLES = (
     "simples-nacional-2027-entenda-os-novos-prazos-e-faca-sua-escolha-com-consciencia-e-tranquilidade"
 )
 COMUNICADO = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs/"
+ATO_28 = "https://cgibs.gov.br/upload/arquivos/202612/29230731-ato-conjunto-rfb-cgibs-28-29-12-dou.pdf"
 MARCOS = (
     Marco(date(2026, 1, 1), "Ano de teste",
           "No regime geral, confira IBS estadual de 0,1% e CBS de 0,9%. "
@@ -44,7 +45,8 @@ MARCOS = (
     Marco(date(2027, 1, 18), "Eventos RTC e emitentes sem IE", "NT 2026.011 e 2026.007. Confira devoluções e importações.", SVRS),
     Marco(date(2027, 1, 25), "Homologação · preço final e IS", "Teste os novos campos das NT 2026.012 e 013.", SVRS),
     Marco(date(2027, 2, 2), "Campos do IS em produção", "A disponibilidade dos campos não antecipa a cobrança.", COMUNICADO),
-    Marco(date(2027, 2, 28), "Fim previsto dos testes", "Último dia da tolerância técnica das taxas de 2026.", COMUNICADO),
+    Marco(date(2027, 2, 28), "Fim previsto dos testes e prazo de retificação",
+          "Último dia da tolerância técnica das taxas de 2026. No Programa de Conformidade, retifique até esta data as inconsistências comunicadas pelo Fisco nos termos do Ato 5/2026. O Ato 28/2026 estende o programa enquanto vigorar a decisão judicial.", ATO_28),
     Marco(date(2027, 3, 1), "Início anunciado da cobrança", "IBS, CBS e IS. Conferir regime, IPI e transição de PIS/Cofins. Conferir NB01-30 nos pagamentos antecipados.", COMUNICADO),
     Marco(date(2027, 3, 15), "Preço final e IS", "Conferir consistência dos valores e somatórios.", SVRS),
     Marco(FASES_RTC[1], "NF-e e NFC-e · fase 2",

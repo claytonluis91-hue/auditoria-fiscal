@@ -7,6 +7,7 @@ import unicodedata
 from urllib.parse import quote
 
 import motor
+from consulta_2027 import ATO_29
 
 PASTA = Path(__file__).resolve().parent
 CAMARA = "https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.html"
@@ -79,7 +80,7 @@ FICHAS = {
             "Confira as condições de dispensa, compensação e as obrigações acessórias do período.",
             "Separe o valor destacado na NF-e do valor efetivamente devido na apuração.", "dhEmi, CRT, vIBS, vCBS"),
     "472": ("Compras governamentais", "Setor público", "2027",
-            "Confira o adquirente e as exceções do parágrafo único. O art. 2º da Resolução 61/2026 fixa redutor de 39,7% para a CBS nas hipóteses abrangidas em 2027.",
+            "Confira o adquirente e as exceções do parágrafo único. Em 2027, o redutor de 39,7% alcança CBS, IBS estadual e municipal nos contratos abrangidos, inclusive importações. Confira também o art. 442, § 1º, dos regulamentos.",
             "Se o contrato estiver abrangido, confira o redutor indicado no grupo de compra governamental. Não aplique o percentual a toda venda para o setor público.", "gCompraGov, pRedutor, pAliqEfet"),
     "544": ("Produção de efeitos", "Todos os perfis", "2025 a 2033",
             "As datas variam entre dispositivos. Consulte os incisos e as alterações posteriores para a data do fato.",
@@ -199,6 +200,8 @@ def exibir_artigo(st, k):
     st.text(ref["inicio"])
     st.caption("Confira a redação completa, os parágrafos, a produção de efeitos e os anexos para a data da operação.")
     st.markdown(f"[Consultar na Câmara]({fonte(k)}) · [Lei consolidada no Planalto](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm)")
+    if k == "472":
+        st.markdown(f"[Ato Conjunto RFB/CGIBS 29/2026, arts. 6º a 8º]({ATO_29})")
     if k in ("347","472"):
         st.markdown(f"[Resolução do Senado nº 61/2026]({SENADO})")
 

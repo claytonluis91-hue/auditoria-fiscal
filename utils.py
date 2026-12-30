@@ -4,6 +4,7 @@ Extraídas de app.py (Fix #8) para facilitar testes e manutenção.
 """
 import io
 import hashlib
+import re
 import pandas as pd
 
 
@@ -39,10 +40,11 @@ def calcular_fingerprint_uploads(arquivos) -> str | None:
 # ---------------------------------------------------------------------------
 
 def criar_link_lei(ncm: str) -> str:
-    """Gera fórmula Excel com hyperlink para a LC 214 referente ao NCM."""
-    ncm_fmt = formatar_ncm_pontos(ncm)
-    link = f"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#:~:text={ncm_fmt}"
-    return f'=HYPERLINK("{link}", "📜 Base Legal")'
+    """Aceita somente uma NCM completa e devolve a URL oficial."""
+    codigo = str(ncm).strip()
+    if not re.fullmatch(r"[0-9]{4}(?:[0-9]{4}|[.][0-9]{2}[.][0-9]{2})", codigo):
+        return ""
+    return "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#:~:text=" + formatar_ncm_pontos(codigo)
 
 
 # ---------------------------------------------------------------------------
@@ -62,37 +64,51 @@ def gerar_modelo_excel() -> bytes:
     return output.getvalue()
 
 
+def _excel_literal(output):
+    return pd.ExcelWriter(output, engine="xlsxwriter", engine_kwargs={
+        "options": {"strings_to_urls": False, "strings_to_formulas": False}
+    })
+
+
+def _aba_consulta(writer, dados, nome):
+    dados.to_excel(writer, index=False, sheet_name=nome)
+    aba = writer.sheets[nome]
+    aba.freeze_panes(1, 1)
+    for i, coluna in enumerate(dados.columns):
+        aba.set_column(i, i, 46 if coluna in ("Produto", "Descrição TIPI", "Regra Aplicada", "DescRegra") else 22)
+    if not dados.empty:
+        aba.autofilter(0, 0, len(dados), len(dados.columns) - 1)
+    titulo = "Base Legal (Clique Aqui)"
+    campo = "NCM Original" if "NCM Original" in dados else "NCM"
+    if titulo in dados and campo in dados:
+        coluna = dados.columns.get_loc(titulo)
+        for linha, (codigo, link) in enumerate(zip(dados[campo], dados[titulo]), 1):
+            url = criar_link_lei(codigo)
+            if url and url == str(link) and linha <= 65530:
+                aba.write_url(linha, coluna, url, string="Consultar LC 214")
+
+
 def gerar_excel_final_com_links(df_para_excel: pd.DataFrame) -> bytes:
-    """Gera Excel de resultado do Consultor com formatação profissional."""
     output = io.BytesIO()
-    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-        df_para_excel.to_excel(writer, index=False, sheet_name='Classificacao_Fiscal')
-        writer.sheets['Classificacao_Fiscal'].set_column('A:Z', 20)
+    with _excel_literal(output) as writer:
+        _aba_consulta(writer, df_para_excel, "Classificacao_Fiscal")
     return output.getvalue()
 
 
 def gerar_excel_saneamento(df_v: pd.DataFrame, df_c: pd.DataFrame) -> bytes:
     """Gera Excel de resumo consolidado por NCM/Produto para saneamento de ERP."""
     output = io.BytesIO()
-    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
+    with _excel_literal(output) as writer:
         cols_base = ['NCM', 'CFOP', 'Produto']
         cols_extra = ['XML_CST_RTC', 'XML_cClass', 'Novo CST', 'cClassTrib', 'DescRegra', 'Status', 'Validação TIPI', 'Critério local']
 
-        if not df_v.empty:
-            cols_presentes = [c for c in cols_base + cols_extra if c in df_v.columns]
-            df_resumo_v = df_v[cols_presentes].drop_duplicates()
-            df_resumo_v['Base Legal (Clique Aqui)'] = df_resumo_v['NCM'].apply(criar_link_lei)
-            df_resumo_v.to_excel(writer, sheet_name='Resumo_Saidas', index=False)
-            writer.sheets['Resumo_Saidas'].set_column('A:Z', 18)
-            writer.sheets['Resumo_Saidas'].set_column('C:C', 40)
-
-        if not df_c.empty:
-            cols_presentes = [c for c in cols_base + cols_extra if c in df_c.columns]
-            df_resumo_c = df_c[cols_presentes].drop_duplicates()
-            df_resumo_c['Base Legal (Clique Aqui)'] = df_resumo_c['NCM'].apply(criar_link_lei)
-            df_resumo_c.to_excel(writer, sheet_name='Resumo_Entradas', index=False)
-            writer.sheets['Resumo_Entradas'].set_column('A:Z', 18)
-            writer.sheets['Resumo_Entradas'].set_column('C:C', 40)
+        for dados, nome in ((df_v, "Resumo_Saidas"), (df_c, "Resumo_Entradas")):
+            if dados.empty:
+                continue
+            presentes = [c for c in cols_base + cols_extra if c in dados.columns]
+            resumo = dados[presentes].drop_duplicates().copy()
+            resumo["Base Legal (Clique Aqui)"] = resumo["NCM"].apply(criar_link_lei)
+            _aba_consulta(writer, resumo, nome)
 
     return output.getvalue()
 

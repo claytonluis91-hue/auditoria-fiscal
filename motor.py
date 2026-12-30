@@ -1236,7 +1236,8 @@ def condicao_cfop(cfop):
 
 
 def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt="3"):
-    ncm = str(row['NCM']).replace('.', '')
+    original = str(row['NCM']).strip()
+    ncm = original.replace('.', '') if re.fullmatch(r'[0-9](?:[.]?[0-9]){7}', original) else original
     cfop = normalizar_cfop(row.get('CFOP')) or '0000'
     tipo_op = row.get('Tipo', 'SAIDA')
 
@@ -1248,6 +1249,9 @@ def classificar_item(row, mapa_regras, df_json, df_tipi, aliq_ibs, aliq_cbs, crt
 
     if re.match(r"^(?:CRT=)?1(?:\b|$)", str(crt)):
         return '', 'Conferir opção do Simples e operação (CRT=1)', 'SIMPLES NACIONAL', '', 'Regime Tributário', '✅ CRT=1', imposto_atual, 0.0, 0.0, 0.0
+
+    if ncm != 'SEM_DETALHE' and not re.fullmatch(r'[0-9]{2,8}', ncm):
+        return '', 'Conferir NCM', 'REVISAR', '', 'Cadastro', '⚠️ NCM inválida', imposto_atual, float('nan'), float('nan'), float('nan')
 
     # Base Padrão
     base_liquida = calcular_base_ibs_cbs(row)['base_calculo']
@@ -1846,6 +1850,8 @@ def consultar_vinculo_ncm_rtc(url, ncm, cclass, dia, versao_api):
     params = {"ncm": ncm, "cClassTrib": cclass, "dataOcorrenciaFatoGerador": dia}
     resposta = requests.get(url, params=params, timeout=8, allow_redirects=False)
     resposta.raise_for_status()
+    if "text/html" in str(resposta.headers.get("Content-Type", "")).lower() or resposta.is_redirect is True:
+        raise requests.ConnectionError("Serviço de aplicabilidade indisponível")
     dados = resposta.json()
     if not isinstance(dados, dict) or any(dados.get(campo) != valor for campo, valor in params.items()):
         raise ValueError("A resposta da validação de NCM diverge dos dados enviados.")
@@ -1860,7 +1866,9 @@ def conferir_vinculos_ncm_rtc(df, url_api, versao_api=None):
         return ["Sem consulta"] * len(df)
     consultas = []
     for _, row in df.iterrows():
-        ncm = str(row.get("NCM", "")).replace(".", "").strip()
+        ncm = str(row.get("NCM", "")).strip()
+        if re.fullmatch(r"[0-9]{4}[.][0-9]{2}[.][0-9]{2}", ncm):
+            ncm = ncm.replace(".", "")
         cclass = str(row.get("XML_cClass", "")).strip()
         dia = rtc_validacao.data_emissao(row.get("dhEmi"))
         if dia and ncm != "00000000" and re.fullmatch(r"[0-9]{8}", ncm) and re.fullmatch(r"[0-9]{6}", cclass):
@@ -1877,12 +1885,27 @@ def conferir_vinculos_ncm_rtc(df, url_api, versao_api=None):
             try:
                 valido = consultar_vinculo_ncm_rtc(url, *chave, versao_api)
             except (requests.RequestException, ValueError) as exc:
-                logger.warning("Falha na consulta de aplicabilidade de NCM no RTC (%s)", type(exc).__name__)
-                return "Consulta indisponível"
-            return "Compatível" if valido else "Incompatível"
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                geral = (isinstance(exc, (requests.ConnectionError, requests.Timeout))
+                         or status in (401, 403, 429) or isinstance(status, int) and status >= 500)
+                return "Consulta indisponível", geral
+            return ("Compatível" if valido else "Incompatível"), False
 
+        chaves = list(distintos)
+        distintos = dict.fromkeys(chaves, "Consulta indisponível")
+        # Uma primeira consulta limita o impacto de indisponibilidade em lotes grandes.
         with ThreadPoolExecutor(max_workers=4) as executor:
-            distintos = dict(zip(distintos, executor.map(conferir, distintos), strict=True))
+            inicio = 0
+            while inicio < len(chaves):
+                lote = chaves[inicio:inicio + (4 if inicio else 1)]
+                parar = False
+                for chave, (resultado, indisponivel) in zip(lote, executor.map(conferir, lote), strict=True):
+                    distintos[chave] = resultado
+                    parar |= indisponivel
+                if parar:
+                    logger.warning("RTC indisponível. Consultas de aplicabilidade restantes suspensas neste lote.")
+                    break
+                inicio += len(lote)
     return [distintos.get(chave, "Dados insuficientes") for chave in consultas]
 
 

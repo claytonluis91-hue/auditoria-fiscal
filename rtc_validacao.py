@@ -301,7 +301,9 @@ def matematica_xml(campos):
     base = numero(campos.get("XML_vBC_RTC"))
     if base is None:
         return "Pendente · vBC ausente ou inválida", [], {}
+    dia = data_emissao(campos.get("dhEmi"))
     faltam, erros, detalhes = [], [], {}
+    revisoes = []
     for t in ("IBSUF", "IBSMun", "CBS"):
         nominal = numero(campos.get(f"XML_p{t}"))
         if nominal is None:
@@ -317,11 +319,22 @@ def matematica_xml(campos):
             if redutor is None:
                 faltam.append("pRedutor da compra governamental")
             elif None not in (nominal, reducao, efetiva):
-                esperada = (nominal * (1 - reducao / 100) * (1 - redutor / 100)).quantize(
-                    Decimal("0.0001"), rounding=ROUND_HALF_UP)
+                parcial = nominal * (1 - reducao / 100)
+                fator = 1 - redutor / 100
+                esperada = (parcial * fator).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
                 detalhes[f"Alíquota efetiva local {t} (%)"] = esperada
-                if efetiva != esperada:
-                    erros.append(f"{t} · alíquota efetiva {efetiva}% difere da calculada {esperada}%")
+                # Preserve o confronto técnico e compare também as etapas do Ato 29, art. 7º.
+                legal = esperada
+                if dia and dia.year == 2027:
+                    milesimo = Decimal("0.001")
+                    intermediaria = parcial.quantize(milesimo, rounding=ROUND_HALF_UP)
+                    legal = (intermediaria * fator).quantize(milesimo, rounding=ROUND_HALF_UP)
+                    detalhes[f"Alíquota Ato 29 {t} (%)"] = legal
+                if efetiva not in (esperada, legal):
+                    alternativas = f" ou {legal}% pelo Ato 29" if legal != esperada else ""
+                    erros.append(f"{t} · alíquota efetiva {efetiva}% difere da calculada {esperada}%{alternativas}")
+                elif legal != esperada:
+                    revisoes.append(f"{t} · XML {efetiva}%, cálculo técnico {esperada}%, Ato 29 {legal}%")
         declarado = numero(campos.get(f"XML_v{t}"))
         esperado = numero(campos.get(f"Conferência_v{t}"))
         if declarado is None:
@@ -337,6 +350,8 @@ def matematica_xml(campos):
         faltam.append("vIBS")
     elif None not in partes and comparar_valor(campos.get("XML_vIBS"), sum(partes), Decimal("0.01"))[0] == "Divergente":
         erros.append("IBS total do item difere de IBS UF + IBS município")
+    if revisoes:
+        detalhes["Revisão de arredondamento"] = " | ".join(revisoes)
     status = "Divergência" if erros else "Parcial" if faltam else "Conferida"
     if faltam:
         status += " · verificar " + ", ".join(dict.fromkeys(faltam))
