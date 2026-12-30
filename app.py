@@ -5,6 +5,10 @@ from defusedxml.common import DefusedXmlException
 import io
 import math
 from datetime import date
+from inicio_streamlit import sincronizar_modulos
+
+sincronizar_modulos()
+
 import motor
 import rtc_validacao
 import consulta_2027
