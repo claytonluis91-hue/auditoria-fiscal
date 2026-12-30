@@ -256,7 +256,7 @@ def processar_arquivos_com_barra(arquivos, tipo, is_zip=False, *, pacote_schema=
         st.toast(f"✅ Processamento concluído: {len(lista)} itens.", icon="🚀")
     return lista
 
-def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=motor.URL_API_RTC_OFICIAL, versao_api=None, aliquotas_nominais=None):
+def auditar_df(df, a_ibs, a_cbs, crt="3", url_api=None, versao_api=None, aliquotas_nominais=None):
     if df.empty: return df
 
     if "NCM" not in df.columns:
@@ -442,6 +442,27 @@ def exibir_dataframe_paginado(df, key, page_size_default=50, **kwargs):
     else:
         st.dataframe(df_page, width='stretch', **kwargs)
 
+def conectar_calculadora():
+    status = motor.status_calculadora_local()
+    if not status:
+        st.warning("Calculadora oficial indisponível no servidor. A análise permanece local, sem confirmação RTC.")
+        st.caption("Para usar o módulo offline, execute o portal e a Calculadora no mesmo computador. "
+                   "O Streamlit Cloud não acessa o serviço instalado no seu PC.")
+        return None, None
+    versao = status.get("versaoDbLocal") or status.get("versaoDb") or status.get("versaoApp")
+    if str(status.get("ambiente", "")).lower() in ("apr", "piloto", "homologacao", "homologação") or not motor.conferir_amostra_local_rtc(versao):
+        st.warning("Calculadora local não habilitada. Ambiente de teste ou cálculo de controle de 10/12/2026 "
+                   "sem confirmação. Confira a base de produção. A análise permanece local.")
+        return None, None
+    if status.get("versaoDbLocal"):
+        st.caption(f"Base local {versao} · {status.get('dataDbLocal', '')}")
+    else:
+        st.caption(f"Calculadora {versao} · atualização da base não verificada")
+    if status.get("dbAtualizada") is False:
+        st.warning("Existe atualização disponível para a base da Calculadora.")
+    return motor.URL_API_RTC_LOCAL, versao
+
+
 def navegar(destino):
     st.session_state.pagina = destino
 
@@ -526,23 +547,12 @@ with st.sidebar:
     if modo_app in ("📊 Auditoria & Reforma",):
         with st.expander("🔌 Destino e integração RTC"):
             fonte_rtc = st.selectbox("Origem do cálculo RTC", [
-                "Estimativa local", "Calculadora oficial local", "API Receita",
+                "Estimativa local", "Calculadora oficial local",
             ])
             if fonte_rtc == "Calculadora oficial local":
-                status_rtc = motor.status_calculadora_local()
-                if status_rtc:
-                    url_api_selecionada = motor.URL_API_RTC_LOCAL
-                else:
-                    st.warning("Calculadora indisponível no servidor do portal. A auditoria usará a estimativa local. "
-                               "A versão publicada não acessa a calculadora instalada no seu computador.")
-                versao_api_rtc = status_rtc.get("versaoDbLocal")
-                if versao_api_rtc:
-                    st.caption(f"Base local {versao_api_rtc} de {status_rtc.get('dataDbLocal', '')}")
-                if status_rtc.get("dbAtualizada") is False:
-                    st.warning(f"Base oficial disponível para atualização ({status_rtc.get('versaoDbRemota', '')}).")
-            elif fonte_rtc == "API Receita":
-                url_api_selecionada = motor.URL_API_RTC_OFICIAL
-                st.caption("Envia os dados necessários ao cálculo por item à Receita Federal.")
+                url_api_selecionada, versao_api_rtc = conectar_calculadora()
+            st.caption("A Receita disponibiliza o cálculo integrado pelo módulo offline. "
+                       "Para conferir NCM e cClassTrib, abra Consultas fiscais → Vínculos fiscais.")
             municipio_rtc = st.number_input(
                 "Cód. IBGE do destino",
                 min_value=1000000, max_value=9999999, value=4314902, step=1,
@@ -653,7 +663,20 @@ elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
             linha = df_regras_json[df_regras_json[auditoria.CLASSE] == codigo]
             if not linha.empty:
                 st.write(linha.iloc[0]["Descrição do Código da Classificação Tributária"])
-        oficial = st.checkbox("Consultar NCM, cClassTrib e data na API da Receita")
+        origem_vinculo = st.selectbox("Conferência de aplicabilidade RTC", [
+            "Somente bases locais", "Dados abertos da Receita", "Calculadora oficial local"])
+        url_vinculo, versao_vinculo = None, None
+        if origem_vinculo == "Dados abertos da Receita":
+            st.caption("Teste com exemplo público. Ao conferir, a consulta envia somente NCM, cClassTrib e data.")
+            if motor.testar_dados_abertos_rtc():
+                url_vinculo = motor.URL_API_RTC_OFICIAL
+                st.caption("Dados abertos disponíveis no último teste. Confira o retorno de cada item.")
+            else:
+                st.warning("Dados abertos indisponíveis ou sem resposta válida. A conferência usará as bases locais. "
+                           "A aplicabilidade ficará pendente. Novo teste disponível em até um minuto.")
+                st.markdown("[Consultar avisos do Portal RTC](https://consumo.tributos.gov.br/)")
+        elif origem_vinculo == "Calculadora oficial local":
+            url_vinculo, versao_vinculo = conectar_calculadora()
         with st.expander("Verificar arquivo de vínculos · CSV ou Excel"):
             st.caption("Colunas CFOP, NCM, CST e cClassTrib em formato texto, com zeros à esquerda. "
                        "Use CSV UTF-8 separado por ponto e vírgula ou XLSX. A data, o modelo e a opção de consulta acima valem para todo o arquivo.")
@@ -663,7 +686,7 @@ elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
                     cadastro = (pd.read_csv(arq, sep=";", dtype=str, encoding="utf-8-sig", keep_default_na=False)
                                 if arq.name.lower().endswith(".csv") else pd.read_excel(arq, dtype=str, keep_default_na=False))
                     revisados = auditoria.revisar_cadastro(cadastro, df_tipi, data, modelo,
-                                                           motor.URL_API_RTC_OFICIAL if oficial else None)
+                                                           url_vinculo, versao_vinculo)
                 except (ValueError, OSError, KeyError, zipfile.BadZipFile) as erro:
                     st.warning(f"Não foi possível conferir o cadastro. {erro}")
                 else:
@@ -672,16 +695,16 @@ elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
                     st.download_button("Baixar conferência", auditoria.planilha({"Vínculos": revisados}), "Nascel_Vinculos.xlsx")
         if st.button("Conferir vínculos", type="primary"):
             erros, avisos = auditoria.conferir_vinculo(cf, ncm, cst, codigo, data, modelo, df_tipi)
-            if oficial:
+            if url_vinculo:
                 status = motor.conferir_vinculos_ncm_rtc(pd.DataFrame([{"NCM": ncm, "XML_cClass": codigo,
-                    "dhEmi": data.isoformat()}]), motor.URL_API_RTC_OFICIAL)[0]
+                    "dhEmi": data.isoformat()}]), url_vinculo, versao_vinculo)[0]
                 st.write("Aplicabilidade no RTC", status)
                 if status == "Incompatível":
                     erros.append("NCM incompatível com a classificação no RTC")
                 elif status != "Compatível":
                     avisos.append("Vínculo pendente de conferência oficial")
             else:
-                avisos.append("Vínculo NCM e cClassTrib pendente de conferência oficial. A consulta RTC está desativada.")
+                avisos.append("Vínculo NCM e cClassTrib pendente de conferência oficial. Sem consulta RTC nesta análise.")
             for msg in erros:
                 st.error(msg)
             for msg in avisos:

@@ -1847,6 +1847,10 @@ def validar_url_api_rtc(url_api):
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def consultar_vinculo_ncm_rtc(url, ncm, cclass, dia, versao_api):
+    return _ler_vinculo_rtc(url, ncm, cclass, dia)
+
+
+def _ler_vinculo_rtc(url, ncm, cclass, dia):
     params = {"ncm": ncm, "cClassTrib": cclass, "dataOcorrenciaFatoGerador": dia}
     resposta = requests.get(url, params=params, timeout=8, allow_redirects=False)
     resposta.raise_for_status()
@@ -1911,15 +1915,63 @@ def conferir_vinculos_ncm_rtc(df, url_api, versao_api=None):
 
 @st.cache_data(ttl=60, show_spinner=False)
 def status_calculadora_local():
-    url = URL_API_RTC_LOCAL.rsplit("/calculadora/", 1)[0] + "/versao/status"
-    try:
-        resposta = requests.get(url, timeout=2, allow_redirects=False)
-        if resposta.status_code == 200:
-            dados = resposta.json()
-            return dados if isinstance(dados, dict) else {}
-    except (requests.exceptions.RequestException, ValueError):
-        pass
+    base = URL_API_RTC_LOCAL.rsplit("/calculadora/", 1)[0]
+    # A consulta de atualização pode falhar mesmo com o módulo offline ativo.
+    for rota, chave in (("/versao/status", "versaoDbLocal"),
+                        ("/calculadora/dados-abertos/versao", "versaoApp")):
+        try:
+            resposta = requests.get(base + rota, timeout=2, allow_redirects=False)
+            if resposta.status_code == 200:
+                dados = resposta.json()
+                if isinstance(dados, dict) and isinstance(dados.get(chave), str) and dados[chave].strip():
+                    return dados
+        except (requests.RequestException, ValueError) as exc:
+            logger.warning("Status RTC local indisponível (%s)", type(exc).__name__)
+            if isinstance(exc, requests.ConnectionError):
+                break
     return {}
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def testar_dados_abertos_rtc():
+    """Testa o contrato com o exemplo público, sem dados do usuário ou cache de vínculos."""
+    base = URL_API_RTC_OFICIAL.rsplit("/calculadora/", 1)[0]
+    url = base + "/calculadora/dados-abertos/classificacoes-tributarias/ncm-aplicavel"
+    try:
+        _ler_vinculo_rtc(url, "09024000", "000001", "2026-01-01")
+    except (requests.RequestException, ValueError) as exc:
+        logger.warning("Teste de dados abertos RTC indisponível (%s)", type(exc).__name__)
+        return False
+    return True
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def conferir_amostra_local_rtc(versao):
+    """Controle histórico do regime regular, sem enviar itens do usuário."""
+    emissao = "2026-12-10T12:00:00-03:00"
+    payload = {
+        "id": "teste-nascel", "versao": "1.0.0", "municipio": 4314902, "uf": "RS",
+        "dhFatoGerador": emissao, "dataHoraEmissao": emissao,
+        "itens": [{"numero": 1, "ncm": "85171300", "cfop": "5102", "quantidade": 1,
+                   "unidade": "UN", "cst": "000", "cClassTrib": "000001", "baseCalculo": 100.0}]
+    }
+    try:
+        resposta = requests.post(URL_API_RTC_LOCAL, json=payload, timeout=5, allow_redirects=False)
+        dados = _ler_calculo_rtc(resposta)
+        return list(interpretar_resposta_rtc(dados)) == [(1, "000001", 0.10, 0.90)]
+    except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
+        logger.warning("Controle da Calculadora local falhou (%s)", type(exc).__name__)
+        return False
+
+
+def _ler_calculo_rtc(response):
+    response.raise_for_status()
+    if getattr(response, "is_redirect", False) is True or "text/html" in str(getattr(response, "headers", {}).get("Content-Type", "")).lower():
+        raise ValueError("Calculadora indisponível. A resposta não contém um cálculo RTC.")
+    dados = response.json()
+    if not isinstance(dados, dict):
+        raise ValueError("Formato inesperado da Calculadora RTC.")
+    return dados
 
 
 def interpretar_resposta_rtc(data):
@@ -2005,9 +2057,8 @@ def simular_calculadora_rtc(ncm, cfop, valor, url_api=URL_API_RTC_OFICIAL,
     }
 
     try:
-        response = requests.post(url_api, json=payload, headers=headers, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        response = requests.post(url_api, json=payload, headers=headers, timeout=10, allow_redirects=False)
+        data = _ler_calculo_rtc(response)
 
         for _, c_class, v_ibs, v_cbs in interpretar_resposta_rtc(data):
             return {
@@ -2136,11 +2187,10 @@ async def simular_calculadora_rtc_lote(itens: list, url_api: str = URL_API_RTC_O
                 "itens": itens_validos
             }
             def fazer_post():
-                return requests.post(url_api, json=payload, headers=headers, timeout=10)
+                return requests.post(url_api, json=payload, headers=headers, timeout=10, allow_redirects=False)
             try:
                 response = await asyncio.to_thread(fazer_post)
-                response.raise_for_status()
-                data = response.json()
+                data = _ler_calculo_rtc(response)
                 for num, c_class, v_ibs, v_cbs in interpretar_resposta_rtc(data):
                     if num is not None:
                         resultados_map[num] = {

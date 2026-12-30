@@ -856,7 +856,8 @@ class TestTier3CrossFeatureCombinations(TestE2EBase):
         
         df = pd.DataFrame(itens)
         with mock.patch("streamlit.progress"):
-            res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="3")
+            res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="3",
+                                    url_api=motor.URL_API_RTC_LOCAL)
             
         self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "✅ Grupo IBS/CBS informado")
         self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
@@ -950,9 +951,9 @@ class TestTier4RealWorldWorkloads(TestE2EBase):
             {"NCM": "10063021", "CFOP": "5102", "Valor": 100.0, "dhEmi": "2026-08-04T12:00:00", "XML_cClass": "200003", "XML_vIBS": 0.0, "XML_vCBS": 0.0}
         ]
         df = pd.DataFrame(data)
-        with mock.patch("streamlit.progress"):
+        with mock.patch("streamlit.progress"), mock.patch("requests.post") as post:
             res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="3")
-            
+        post.assert_not_called()
         # Row 0: Pre-reform
         self.assertEqual(res_df.iloc[0]["Alerta Obrigatoriedade"], "🟢 Antes da Reforma")
         # Row 1: Post-reform, tags missing
@@ -1017,7 +1018,8 @@ class TestTier4RealWorldWorkloads(TestE2EBase):
             app.municipio_rtc = 4314902
             app.uf_rtc = "RS"
             
-            res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="3")
+            res_df = app.auditar_df(df, self.aliq_ibs, self.aliq_cbs, crt="3",
+                                    url_api=motor.URL_API_RTC_LOCAL)
             
         self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
         self.assertEqual(res_df.iloc[0]["Fonte Classificação"], "API Primária")

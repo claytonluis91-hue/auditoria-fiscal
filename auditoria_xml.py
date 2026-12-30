@@ -583,7 +583,7 @@ def ler_documentos(arquivos, tipo, pacote=None, progresso=None):
             progresso((i+1)/len(arquivos))
     return pd.DataFrame(itens), eventos, erros
 
-def revisar_cadastro(dados, tipi, dia, modelo="55", url=None):
+def revisar_cadastro(dados, tipi, dia, modelo="55", url=None, versao=None):
     """Confere as combinações informadas pelo usuário sem inventar o par esperado."""
     colunas = ("CFOP", "NCM", "CST", "cClassTrib")
     nomes = {str(k).strip().casefold(): k for k in dados}
@@ -598,7 +598,7 @@ def revisar_cadastro(dados, tipi, dia, modelo="55", url=None):
     if base.empty:
         raise ValueError("O cadastro não tem linhas para conferir.")
     consulta = base.rename(columns={"cClassTrib": "XML_cClass"}).assign(dhEmi=dia.isoformat())
-    vinculos = motor.conferir_vinculos_ncm_rtc(consulta, url)
+    vinculos = motor.conferir_vinculos_ncm_rtc(consulta, url, versao)
     pares = base[["CST", "cClassTrib"]].agg("/".join, axis=1)
     variantes = pares.groupby([base.CFOP, base.NCM]).transform("nunique")
     saida = []
