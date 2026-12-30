@@ -31,3 +31,18 @@ calculadora_api/calculadora.tar.gz
 calculadora_api/codigo-fonte-backend.zip
 rtc_cache.db
 repo_temp/
+
+# Histórico interno e artefatos privados
+/.rotinas/
+.env
+.env.*
+*.sqlite3*
+*.pfx
+*.p12
+*.key
+*.pem
+*.db
+*.zip
+*.xml
+*.xlsx
+*.pdf

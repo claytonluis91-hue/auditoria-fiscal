@@ -1,0 +1,14 @@
+.local/
+.venv/
+.env*
+*.sqlite3*
+*.db*
+*.log
+*.xlsx
+*.xml
+*.zip
+__pycache__/
+*.py[cod]
+staticfiles/
+uploads/
+media/

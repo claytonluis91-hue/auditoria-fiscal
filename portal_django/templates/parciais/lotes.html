@@ -1,0 +1,24 @@
+{% if lotes %}
+<div class="scroll">
+  <table>
+    <thead><tr><th>Lote</th><th>Fluxo</th><th>Notas</th><th>Itens</th><th>Divergências</th><th>Relatório</th></tr></thead>
+    <tbody>
+      {% for lote in lotes %}
+        <tr>
+          <td class="filename"><a href="{% url 'lote' lote.pk %}">{{ lote.nome|default:"Lote fiscal" }}</a><small>{{ lote.criado_em|date:"d/m/Y · H:i" }}</small></td>
+          <td>{% if lote.fluxo == "ENTRADA" %}Entrada{% else %}Saída{% endif %}</td>
+          <td>{{ lote.notas }}</td><td>{{ lote.itens }}</td>
+          <td><span class="badge {% if lote.divergencias %}error{% else %}success{% endif %}">{{ lote.divergencias }}</span></td>
+          <td><a class="link" href="{% url 'relatorio' lote.pk %}"><svg><use href="#download"/></svg> Excel</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <svg class="empty-icon"><use href="#stack"/></svg>
+  <strong>Nenhuma auditoria registrada</strong>
+  <p>Envie seu primeiro lote de XMLs para acompanhar os resultados aqui.</p>
+</div>
+{% endif %}

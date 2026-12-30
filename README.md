@@ -10,7 +10,7 @@
 
 ### Controles e limites
 
-Os 619 CFOP da tabela 2.10 e os 173 registros cClassTrib do IT 2025.002 v1.71 foram extraídos do [Portal Nacional da NF-e](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D) em `referencia_nfe.json`. A verificação confere os campos de CST, vigência, reduções, NF-e e NFC-e contra o JSON de trabalho. Ao atualizar as referências, confira as versões, os testes e o relatório em Configurações.
+Os 619 CFOP da tabela 2.10 e os 182 registros cClassTrib do IT 2025.002 v1.80 foram extraídos do [Portal Nacional da NF-e](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D) em `referencia_nfe.json`. A verificação confere os campos de CST, vigência, reduções, NF-e e NFC-e contra o JSON de trabalho. Ao atualizar as referências, confira as versões, os testes e o relatório em Configurações.
 
 Em 12/12/2026 foram simuladas as 10.516 NCM completas da TIPI do projeto com CFOP 5102 e a descrição da tabela. Os 502 pares que receberam estimativa de benefício nos anexos I, VII, VIII e XV foram consultados no endpoint ncm-aplicavel da [Calculadora da Receita](https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/api/swagger-ui/index.html). Todos foram compatíveis naquela data. O histórico em `vinculos_rtc_20261212.csv` não é usado para decidir outras operações. As NCM 9021.90.89 e 2827.39.98 dos anexos condicionais IV e VI requerem revisão por ausência na TIPI local. Não houve substituição presumida.
 
@@ -101,7 +101,7 @@ Os arquivos fiscais e os relatórios permanecem na sessão do Streamlit. Quando 
 
 ## Bases fiscais locais
 
-- `classificacao_tributaria.json` contém a tabela CST/cClassTrib do [IT 2025.002 v1.71, publicado em 30/10/2026 pela SVRS](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos). O aplicativo usa essa base no modo offline.
+- `classificacao_tributaria.json` contém a tabela CST/cClassTrib do [IT 2025.002 v1.80, publicado em 23/12/2026 pela SVRS](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos). O aplicativo usa essa base no modo offline.
 - `tipi.csv` foi extraído da [TIPI consolidada até novembro de 2026 pela Receita Federal](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/tipi-tabela-de-incidencia-do-imposto-sobre-produtos-industrializados). Na raiz do projeto, o CSV tem prioridade sobre `tipi.xlsx`. O arquivo enviado na interface tem prioridade sobre ambos.
 - O [Anexo VIII v1.02.00 da NFS-e, de 26/10/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/rtc) é uma referência de correlação entre itens de serviço, NBS, cIndOp e cClassTrib.
 
@@ -126,7 +126,7 @@ Use os arquivos do certificado fora do repositório e proteja a chave com permis
 
 ## Implementação da auditoria RTC
 
-1. **Vigência, XML e cálculo histórico.** O validador aplica um conjunto de regras da NT 2025.002 v1.61 para NF-e/NFC-e, identifica a fase de produção e preserva a diferença entre ausência e zero. A rejeição geral UB12-10 segue sem data de produção na nota técnica. A seleção automática usa o XSD 010f v1.04 em produção de 16/11/2026 a 13/12/2026 e o 010i v1.02 a partir de 14/12/2026. No validador, a seleção manual inclui os pacotes 010b v1.30 e 010h v1.03 para conferência histórica ou de homologação conforme o pacote da UF. A validação abrange o elemento NF-e e não verifica autenticidade ou o protocolo. [SVRS](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos)
+1. **Vigência, XML e cálculo histórico.** O validador aplica um conjunto de regras da NT 2025.002 v1.62 para NF-e/NFC-e, identifica a fase de produção e preserva a diferença entre ausência e zero. A rejeição geral UB12-10 segue sem data de produção na nota técnica. A seleção automática usa o XSD 010f v1.04 em produção de 16/11/2026 a 13/12/2026 e o 010i v1.02 de 14 a 20/12/2026 e o [010i v1.03](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2ZYbFrRFKL8%3D) a partir de sua publicação em 21/12/2026. No validador, a seleção manual inclui os pacotes 010b v1.30 e 010h v1.03 para conferência histórica ou de homologação conforme o pacote da UF. A validação abrange o elemento NF-e e não verifica autenticidade ou o protocolo. [SVRS](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos)
 2. **Contexto da Calculadora.** O lote usa data de emissão do XML ou data do documento no C100 do SPED. Quando o XML informa cMunFGIBS e a base vBC do grupo regular, a consulta usa esses valores e explicita sua origem no relatório. O cache inclui data, CRT, destino, parâmetros da chamada, endpoint, versão da tabela de classificação e versão do banco da Calculadora local quando disponível. Entradas do cache antigo não são reaproveitadas. O seletor RTC permite usar a Calculadora oficial instalada localmente.
 3. **Estimativa e rastreabilidade.** A referência de teste de 2026 e o cenário personalizado aparecem como alíquotas da estimativa local. O relatório registra origem do cálculo, cClassTrib/CST, valores declarados, comparações, regras e achados por item. Na validação, **Consultar aplicabilidade oficial de NCM e cClassTrib** verifica o vínculo para a data da operação nos dados abertos da Calculadora. As estimativas dos Anexos I, VII, VIII e XV usam os códigos expressos no texto compilado, com exceções de carnes, peixes, moluscos e hortícolas e indicação de condições que exigem conferência da descrição. Destinação ao consumo humano e outros requisitos da operação precisam de evidência. O relatório indica requisitos de descrição, registro, destinação e adquirente para os Anexos IV, V, VI, XII e XIII, além dos medicamentos tratados pelos arts. 133 e 146 após a LC 227. [LC 214 compilada](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm)
 4. **Conciliação de notas importadas.** Importar a nota não libera crédito. O registro manual informa comprovante ou evento, data e valores separados de IBS e CBS. A apuração demonstra a parcela conciliada na competência do registro. A apropriação escritural provisória do simulador aplica-se a cenários simulados. Na mesma tela, é possível vincular XMLs de eventos processados da SEFAZ pelo ambiente, pela chave e pelo protocolo. O vínculo registra os dados declarados no arquivo e sua impressão SHA-256. O mero vínculo não altera a apuração. A conciliação manual aceita a identificação de um comprovante pelo nome e SHA-256.
@@ -137,3 +137,16 @@ Para continuar a implantação, amplie as janelas automáticas de XSD com evidê
 ## Reforma Tributária Explicada
 
 Consulte o [estudo de impacto das notas técnicas de NF-e em 13/12/2026](IMPACTO_RTC_2026-12-13.md) para conferir os prazos, os cálculos e os testes do emissor.
+
+
+## Revisão de 30/12/2026
+
+A [orientação conjunta da Receita e do CGIBS](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs/) separa o destaque de janeiro e fevereiro da cobrança iniciada em março. Até 28/02/2027 o simulador exclui IBS e CBS de teste do pagamento. A simulação de créditos é didática. O auditor identifica coincidências entre o destaque e a diferença entre vNF e pagamentos líquidos ou duplicatas. A confirmação exige conciliação financeira. Notas sem referências comparáveis ficam sem valor de repasse estimado.
+
+A tabela 1.80 mantém os indicadores históricos de modelo da 1.71 para documentos anteriores a 04/01/2027. A implantação pode variar por autorizador. Consulte a [tabela NCMIS](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=4IkCi0Sj3AY%3D) e a [classificação do IS](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=nJEwqis0Fl8%3D). O arquivo seletivo_20261218.json contém os campos usados na conferência. A incidência e tratamentos dependentes de características do bem exigem revisão. Novos grupos sem XSD correspondente ficam pendentes no modo automático. Os eventos são conferidos localmente, sem transmissão ou confirmação de assinatura.
+
+## Portais e manutenção
+
+O Streamlit continua em `app.py` e usa `iniciar.bat`. O [segundo projeto Django](portal_django/README.md) é executado separadamente, com autenticação e histórico local. Ele usa o motor e as referências fiscais desta árvore. Mantenha o repositório completo ao clonar. Não aponte um serviço público para o servidor de desenvolvimento.
+
+Consulte [as rotinas do Nexus](ROTINAS.md) e [os perfis de agentes](.codex/agents). A verificação de publicação fica em [validar_entrega.py](ferramentas/validar_entrega.py). Não inclua relatórios ou documentos de clientes no repositório.

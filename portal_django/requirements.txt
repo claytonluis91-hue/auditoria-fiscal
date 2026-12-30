@@ -1,0 +1,4 @@
+-r ../requirements.txt
+Django>=6.0,<6.2
+whitenoise>=6.8,<7
+tzdata>=2025.1

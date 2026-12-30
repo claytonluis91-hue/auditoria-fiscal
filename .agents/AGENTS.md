@@ -17,13 +17,12 @@ Sempre logar o erro com `logging.warning()` ou `st.warning()` — nunca silencia
 - Animações CSS suaves em transições de métricas e loading
 - Manter fonte Inter e paleta laranja/branco como base
 
-## Reforma Tributária - Referências
-- **Alíquotas teste 2026:** IBS 0,1% / CBS 0,9%
-- **Alíquotas referência (quando aprovadas):** IBS 17,7% / CBS 8,8%
-- **Data obrigatoriedade:** 03/ago/2026 — NF-e sem IBS/CBS será rejeitada (regra UB12-10)
-- **Nota Técnica vigente:** NT 2025.002 versão 1.60
-- O sistema deve alertar quando XMLs datados >= 03/08/2026 não possuírem tags IBS/CBS
-- Suportar CRT=1 (Simples) e CRT=3 (Regime Normal)
+## Reforma Tributária e manutenção
+- Consulte AGENTS.md e ROTINAS.md na raiz e os perfis de .codex/agents para manutenção e entrega.
+- Consulte os atos e manuais vigentes para a data da operação. Separe produção, homologação, destaque, incidência e cobrança.
+- Trate a ausência do grupo IBS/CBS conforme o regime e a regra aplicável. Evite presumir rejeição automática geral pela data.
+- Suporte CRT 1 e 3, respeitando a opção de regime regular quando comprovada.
+- Se houver indisponibilidade do RTC, indique que o vínculo não foi confirmado. Preserve os históricos de validação.
 
 ## Exceções a Benefícios de Prefixo (LC 214)
 - A lei concede benefícios por grupos de NCM (Capítulo, Posição ou Subposição), mas define exceções pontuais.

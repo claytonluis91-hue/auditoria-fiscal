@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Auditoria XML{% endblock %}
+{% block caminho %}Auditoria XML{% endblock %}
+{% block content %}
+<header class="heading">
+  <div><h1>Auditoria XML</h1><p>Confira IBS e CBS nos documentos fiscais de entrada ou saída.</p></div>
+</header>
+<form class="card audit-form" method="post" enctype="multipart/form-data" id="upload-form">
+  {% csrf_token %}
+  <h2>Novo lote</h2>
+  <fieldset>
+    <legend>Fluxo dos documentos</legend>
+    <div class="switch">
+      <label><input type="radio" name="fluxo" value="ENTRADA" {% if request.POST.fluxo != 'SAIDA' %}checked{% endif %}> Entradas</label>
+      <label><input type="radio" name="fluxo" value="SAIDA" {% if request.POST.fluxo == 'SAIDA' %}checked{% endif %}> Saídas</label>
+    </div>
+  </fieldset>
+  <label class="drop" id="drop">
+    <svg><use href="#upload"/></svg>
+    <strong>Arraste arquivos XML ou ZIP para cá</strong>
+    <span class="small">Até 20 arquivos e 25 MB por envio. Máximo de 250 XMLs de até 5 MB cada e 50 MB descompactados.</span>
+    <input type="file" name="arquivos" accept=".xml,.zip" multiple required>
+    <span class="small" id="file-info" aria-live="polite"></span>
+  </label>
+  <details><summary>Comparar com o SPED · opcional</summary>
+    <p class="small">Confira o mesmo período e fluxo. O Excel mostrará diferenças entre notas e itens.</p>
+    <label>SPED em TXT de até 10 MB<input type="file" name="sped" accept=".txt"></label>
+  </details>
+  <div class="actions">
+    <p class="small"><svg><use href="#lock"/></svg>Processamento local. Os XMLs são descartados após a leitura. Os resultados e relatórios ficam no seu histórico.</p>
+    <button class="button primary" id="submit-audit"><svg><use href="#audit"/></svg>Auditar arquivos</button>
+  </div>
+</form>
+<section class="card" id="historico">
+  <div class="section-title"><h2>Histórico de auditorias</h2></div>
+  {% include 'parciais/lotes.html' with lotes=page_obj %}
+  {% include 'parciais/paginacao.html' %}
+</section>
+{% endblock %}

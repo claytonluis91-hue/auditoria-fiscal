@@ -9,6 +9,7 @@ import motor
 import rtc_validacao
 import consulta_2027
 import auditoria_xml as auditoria
+import transicao_rtc as tr
 import correcoes_xml
 import biblioteca_rtc
 from calendario_rtc import exibir_calendario
@@ -567,12 +568,21 @@ if pagina == inicio:
         col.button(destino, on_click=navegar, args=(destino,), width="stretch",
                    type="primary" if destino == auditor else "secondary")
     exibir_calendario()
-    st.caption("Bases de referência · CFOP 2.10 de 04/09/2026 · cClassTrib 1.71 de 30/10/2026 · TIPI de novembro de 2026")
+    st.caption("Bases de referência · CFOP 2.10 de 04/09/2026 · cClassTrib 1.80 de 23/12/2026 · TIPI de novembro de 2026")
 elif modo_app == "Reforma Tributária Explicada":
     biblioteca_rtc.exibir_biblioteca(st)
 elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
     st.header("Integridade das bases" if pagina == config else "Vínculos fiscais")
-    st.markdown(f"[Portal Nacional da NF-e]({auditoria.PORTAL}) · CFOP 2.10 e cClassTrib 1.71")
+    st.markdown(f"[Portal Nacional da NF-e]({auditoria.PORTAL}) · CFOP 2.10 e cClassTrib 1.80")
+    with st.expander("Versões das bases e vigências · revisão de 30/12/2026"):
+        st.table(pd.DataFrame([
+            ("CST e cClassTrib", "1.80 · 182 códigos", "23/12/2026 · implantação até 04/01/2027"),
+            ("Imposto Seletivo", "IT 2026.004 · 149 linhas NCM/EX", "18/12/2026 · conferir operação"),
+            ("CBS e compras públicas", "IT 2026.002 v2.00 e 2026.005 v1.00", "2027 · conferir regime"),
+            ("Esquemas NF-e", "010i v1.03 · 21/12/2026", "Campos das NT 012/013 pendentes de XSD"),
+            ("Vínculos CFOP × NCM", "Amostra histórica", "12/12/2026 · consultar RTC por operação"),
+        ], columns=["Base","Versão","Referência"]))
+        st.caption("Referências locais. A consulta oficial depende da disponibilidade da Receita.")
     st.caption("Conferência da base local por vigência, CST, reduções e modelos. "
                "CFOP e NCM isolados não comprovam um enquadramento tributário.")
     ref = auditoria.referencia()
@@ -600,6 +610,7 @@ elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
             carregar_bases.clear()
             carregar_tipi_cache.clear()
             auditoria.referencia.cache_clear()
+            tr.tabelas.cache_clear()
             consulta_2027.indice.clear()
             st.session_state.versao_bases = st.session_state.get("versao_bases", 0) + 1
             st.rerun()
@@ -707,6 +718,7 @@ elif modo_app == "📊 Auditoria & Reforma":
                 st.code("\n".join(erros))
     eventos = st.session_state.get("eventos_SAIDA", []) + st.session_state.get("eventos_ENTRADA", [])
     if eventos:
+        eventos = tr.validar_eventos(eventos,st.session_state.xml_vendas_df,st.session_state.xml_compras_df)
         with st.expander(f"{len(eventos)} evento(s) processado(s) · assinatura não verificada"):
             st.dataframe(pd.DataFrame(eventos), hide_index=True)
     vendas_ativas, fora_v = auditoria.separar_documentos(st.session_state.xml_vendas_df, eventos)
@@ -845,10 +857,18 @@ elif modo_app == "📊 Auditoria & Reforma":
                         st.caption("Confira a natureza da operação antes de concluir a análise da base e do enquadramento.")
                         exibir_dataframe_paginado(revisar[["Número NF-e", "Item", "CFOP", "Natureza da operação",
                                                            "Motivo Fiscal", "XML_cClass", "Matemática local"]], "revisao_operacao")
+                notas_fin, fornecedores_fin = tr.financeiro(revisao)
+                if not notas_fin.empty:
+                    risco = notas_fin["Possível repasse"].sum(min_count=1)
+                    with st.expander("Destaque e cobrança · " + ("sem comparação" if pd.isna(risco) else
+                            f"R$ {risco:,.2f}".translate(str.maketrans(",.",".,")) + " em possíveis repasses"), expanded=pd.notna(risco) and risco > 0):
+                        st.caption("Até 28/02/2027, compare vNF com pagamentos menos troco e duplicatas. "
+                                   "A diferença igual ao destaque é um indício. Confirme no financeiro. Cada nota conta uma vez.")
+                        exibir_dataframe_paginado(notas_fin,"financeiro_notas")
                 futuro = correcoes_xml.previa_totais(revisao)
                 if not futuro.empty:
                     with st.expander(f"Prévia 2027 · totais em {futuro['Chave NF-e'].nunique()} notas"):
-                        st.caption("Simulação de presença de vItem e vNFTot. Produção em 26/04/2027 e homologação em 29/03/2027. "
+                        st.caption("Preço final em 05/04/2027. Para vItem e vNFTot, Produção em 26/04/2027 e homologação em 29/03/2027. "
                                    "Não altera os resultados das notas anteriores. O detalhe está no relatório de correções.")
                         st.dataframe(futuro.groupby("Campo XML").agg(
                             Registros=("Item","size"), Notas=("Chave NF-e","nunique")).reset_index(), hide_index=True)
@@ -919,6 +939,11 @@ elif modo_app == "📊 Auditoria & Reforma":
                 with st.expander("Validação completa · XML, XSD, valores declarados e esperados"):
                     exibir_dataframe_paginado(revisao, "completa")
         elif painel == "Fornecedores" and not revisao.empty:
+            _, impacto = tr.financeiro(revisao)
+            if not impacto.empty:
+                with st.expander("Impacto financeiro por fornecedor · entradas em produção"):
+                    st.caption("Somente entradas com tpNF=1. Notas próprias de entrada ficam fora. Vazio indica falta de comparação.")
+                    exibir_dataframe_paginado(impacto, "impacto_fornecedores")
             ranking = auditoria.fornecedores(revisao)
             if ranking.empty:
                 st.info("Importe XMLs de compras para comparar fornecedores.")
@@ -968,6 +993,11 @@ elif modo_app == "📊 Auditoria & Reforma":
                                 "Chave NF-e",
                             ]]
                         abas["Fornecedores"] = auditoria.fornecedores(revisao)
+                        notas, impacto = tr.financeiro(revisao)
+                        if not notas.empty:
+                            abas["Destaque e cobrança"] = notas
+                        if not impacto.empty:
+                            abas["Impacto por fornecedor"] = impacto
                     st.download_button("Baixar Excel", auditoria.planilha(abas), "Nascel_Auditoria.xlsx")
                 elif formato.startswith("Validação"):
                     if revisao.empty:
@@ -1140,6 +1170,8 @@ elif modo_app == "🧾 Emissão de NF-e":
         st.markdown("### Itens da nota")
         st.caption("Confira as alíquotas de cada item. Alterar a data de emissão preserva os valores editados.")
         if data_emissao.year == 2027:
+            if data_emissao < tr.COBRANCA:
+                st.warning("Destaque de teste até 28/02. Não somar IBS e CBS ao valor a pagar. PIS/Cofins e IPI continuam vigentes.")
             st.info("Regime geral de 2027 · CBS padrão de 10,4% e IBS de 0,1%. Confira os regimes específicos.")
         itens_editados = st.data_editor(
             st.session_state.itens_nota,
@@ -1160,15 +1192,18 @@ elif modo_app == "🧾 Emissão de NF-e":
         )
         st.session_state.itens_nota = itens_editados
 
-        itens_calculados, totais_nota = nota_fiscal.calcular_itens_nota(itens_editados)
+        teste_nota = "2026-01-01" <= data_emissao.isoformat() < tr.COBRANCA.isoformat()
+        itens_calculados, totais_nota = nota_fiscal.calcular_itens_nota(itens_editados,teste=teste_nota)
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Produtos", nota_fiscal.formatar_moeda(totais_nota["produtos"]))
         m2.metric("IBS por fora", nota_fiscal.formatar_moeda(totais_nota["ibs"]))
         m3.metric("CBS por fora", nota_fiscal.formatar_moeda(totais_nota["cbs"]))
         m4.metric("Total ilustrativo", nota_fiscal.formatar_moeda(totais_nota["nota"]))
-        st.caption("Fórmula demonstrada: total da nota = valor dos produtos + IBS destacado + CBS destacada.")
+        st.caption("Destaque de teste sem acréscimo ao valor dos produtos." if teste_nota else
+                   "Total ilustrativo com IBS e CBS adicionados ao valor dos produtos.")
 
     dados_nota = {
+        "teste": teste_nota,
         "numero": numero_nota,
         "serie": serie_nota,
         "emissao": data_emissao.strftime("%d/%m/%Y"),

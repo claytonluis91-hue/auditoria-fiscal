@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block shell %}
+<main id="conteudo" class="login">
+  <div class="login-panel">
+    <div>{% include 'parciais/marca.html' %}</div>
+    <div class="login-title">
+      <p class="eyebrow">IBS e CBS</p>
+      <h1>Auditoria fiscal</h1>
+      <p>Confira documentos, acompanhe divergências e consulte a legislação da reforma tributária.</p>
+    </div>
+    <div class="line-art" aria-hidden="true"></div>
+  </div>
+  <div class="login-form">
+    <form method="post">
+      {% csrf_token %}
+      <p class="eyebrow">Acesso ao portal</p>
+      <h2>Entrar na sua conta</h2>
+      {% include 'parciais/mensagens.html' %}
+      {% if form.errors %}<p class="notice error" role="alert">Não foi possível entrar. Confira seu usuário e senha.</p>{% endif %}
+      <label for="id_username">Usuário</label>{{ form.username }}
+      <label for="id_password">Senha</label>{{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button primary">Entrar <svg><use href="#arrow"/></svg></button>
+      <p class="small">Se precisar de acesso, procure o administrador do portal.</p>
+    </form>
+  </div>
+</main>
+{% endblock %}

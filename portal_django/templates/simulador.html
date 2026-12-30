@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Simulador{% endblock %}
+{% block caminho %}Simulador{% endblock %}
+{% block content %}
+<header class="heading"><div><h1>Simulador de IBS e CBS</h1><p>Operação simples sem benefícios, frete ou outros ajustes</p></div></header>
+<form class="card padded" method="post">{% csrf_token %}
+<h2>Dados do item</h2>
+{{ form.non_field_errors }}
+<div class="sim-grid">{% for campo in form %}<div>{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</div>{% endfor %}</div>
+<div class="actions"><p class="small">Alíquotas em branco usam o padrão geral de 2026 ou 2027. Para simular uma alíquota zero, informe 0.</p>
+<button class="button primary">Calcular <svg><use href="#arrow"/></svg></button></div></form>
+{% if valores %}
+<div class="metrics">{% for nome, valor in valores %}<div><span>{{ nome }}</span><strong style="font-size:1.25rem">{{ valor }}</strong></div>{% endfor %}</div>
+<section class="card padded"><h2>Alíquotas aplicadas</h2><p>IBS estadual {{ taxas.0 }}% · IBS municipal {{ taxas.1 }}% · CBS {{ taxas.2 }}%</p>
+{% if teste %}<p>Destaque de teste sem acréscimo ao pagamento até 28/02/2027.</p>{% else %}<p>Simulação por fora com as alíquotas indicadas. Confira a vigência e o regime da operação.</p>{% endif %}</section>{% endif %}
+{% endblock %}

@@ -11,7 +11,7 @@ import motor
 PASTA = Path(__file__).resolve().parent
 CAMARA = "https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.html"
 SVRS = "https://dfe-portal.svrs.rs.gov.br/NFe/Documentos"
-DATA = "13/12/2026"
+DATA = "30/12/2026"
 SENADO = "https://legis.senado.leg.br/norma/44612226/publicacao/44616287"
 # Título, público, período de referência, explicação, exemplo e campos.
 FICHAS = {
@@ -163,8 +163,12 @@ def fonte(art):
 
 
 def tecnica(campo, detalhe=""):
-    if detalhe.startswith("UB122-"):
-        return "NT 2025.002 v1.61"
+    if "Final" in campo or detalhe.startswith(("Preço final","I11f","W01b","W01c","W01d","W01e","W01f","W01g","W01h","W01i","W01j")):
+        return "NT 2026.012 v1.00"
+    if detalhe.startswith(("IS:", "Conferência informativa do IS")):
+        return "NT 2026.013 v1.00"
+    if detalhe.startswith(("UB122-","B25-")):
+        return "NT 2025.002 v1.62"
     if "ProdLiq" in campo or "ICMSPrevisto" in campo or detalhe.startswith(("I11c-", "NB01-", "W01a-")):
         return "NT 2026.008 v1.02"
     if "tpRegimeIBSCBS" in campo:
@@ -172,9 +176,9 @@ def tecnica(campo, detalhe=""):
     if "gPgtoVinc" in campo:
         return "NT 2026.006 v1.02"
     if "cClassTrib" in campo or "CST" in campo:
-        return "IT 2025.002 v1.71"
+        return "IT 2025.002 v1.80"
     if "IBSCBS" in campo or detalhe.startswith(("UB","VB","W60","W34","W41","W46","W47","W56")):
-        return "NT 2025.002 v1.61"
+        return "NT 2025.002 v1.62"
     return ""
 
 
@@ -228,13 +232,17 @@ def exibir_biblioteca(st):
     with notas:
         st.caption("Datas de produção para NF-e e NFC-e. A publicação do schema não ativa todas as rejeições.")
         for versao, texto in [
-            ("NT 2025.002 v1.61", "Ajustes imediatos, inclusive UB122-12 sobre crédito presumido. O pacote 010i v1.02 entra em produção em 14/12/2026. A rejeição geral UB12-10 segue sem data em produção."),
+            ("Transição de 2027", "Até 28/02, destaque de teste sem repasse. Desde janeiro, destaque orientado de 10,4% de CBS e 0,1% de IBS no regime geral. A NF-e aceita também as taxas de 2026 no período. Confira o Simples e regimes específicos."),
+            ("NT 2026.007 v1.12", "18/01. Conferir emitentes sem IE em importações e devoluções."),
+            ("NT 2026.012 v1.00", "15/03. Consistência do preço final. Em 05/04, obrigatoriedade dos valores finais nas hipóteses previstas."),
+            ("NT 2026.013 e IT 2026.004", "IS por produto e EX TIPI. Confira a operação antes de concluir a incidência."),
+            ("NT 2025.002 v1.62", "Ajustes imediatos, inclusive UB122-12 sobre crédito presumido. O pacote 010i v1.02 entra em produção em 14/12/2026. A rejeição geral UB12-10 segue sem data em produção."),
             ("NT 2026.005 v1.01", "14/12/2026. Confira tpRegimeIBSCBS com o CRT e a opção do emitente. Não presuma crédito pelo destaque."),
             ("NT 2026.006 v1.02", "14/12/2026. gPgtoVinc identifica vínculos de pagamento. A informação não comprova a liquidação."),
             ("NT 2026.008 v1.02", "14/12/2026. Confira vUnComLiq, vProdLiq e vProdLiqTot quando informados. NB01-30 em 01/03/2027. O valor líquido não substitui a base de IBS/CBS."),
-            ("NT 2026.011 v1.00", "18/01 e 05/04/2027. Novos eventos em etapas. O auditor não transmite eventos e trata cancelamentos separadamente."),
+            ("NT 2026.011 v1.01", "18/01 e 05/04/2027. Novos eventos em etapas. O auditor não transmite eventos e trata cancelamentos separadamente."),
             ("NT 2025.002 · fases de 2027", "22/03. Confira reduções de base por tributo. 26/04. Confira vItem quando houver gIBSCBS e vNFTot quando houver IBSCBSTot. Não antecipe essas exigências."),
-            ("IT 2025.002 v1.71", "A tabela de classificação relaciona CST e cClassTrib. Confira a vigência e os indicadores antes de concluir a análise."),
+            ("IT 2025.002 v1.80", "A tabela de classificação relaciona CST e cClassTrib. Confira a vigência e os indicadores antes de concluir a análise."),
         ]:
             st.markdown(f"**{versao}**")
             st.write(texto)

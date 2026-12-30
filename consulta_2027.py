@@ -1,4 +1,4 @@
-"""Consulta indicativa da transição de 2027. Base de 12/12/2026."""
+"""Consulta indicativa da transição de 2027. Base de 30/12/2026."""
 import csv
 import io
 import re
@@ -118,7 +118,7 @@ def exportar(dados):
         for i, largura in enumerate((16, 12, 80, 16, 24, 32)):
             aba.set_column(i, i, largura)
         pd.DataFrame([
-            ("Revisão", "12/12/2026 · Consulta pública, sujeita a alterações"),
+            ("Revisão", "30/12/2026 · Consulta pública, sujeita a alterações"),
             ("Possível redução", "Triagem por exclusão, não autoriza alterar cadastros fiscais."),
             ("TIPI", TIPI), ("Manutenção proposta", MANTIDOS), ("Novos Ex", NOVOS),
             ("Consulta pública", RECEITA),
@@ -130,6 +130,7 @@ def exportar(dados):
 
 def consultar_item(ncm):
     st.markdown("#### CBS e IPI · 2027")
+    st.caption("Até 28/02/2027, CBS de teste sem cobrança e IPI mantido.")
     st.caption("CBS padrão de 10,4% antes de benefícios e regimes específicos. "
                "O IPI abaixo é preliminar. Confira a descrição de cada Ex.")
     if not re.fullmatch("[0-9]{8}", ncm):
@@ -144,17 +145,18 @@ def consultar_item(ncm):
 
 def exibir():
     st.markdown("""<div class="header-container"><div class="main-header">CBS e IPI em 2027</div>
-    <div class="sub-header">Regime geral · Consulta por produto · Revisão de 12/12/2026</div></div>""",
+    <div class="sub-header">Regime geral · Consulta por produto · Revisão de 30/12/2026</div></div>""",
                 unsafe_allow_html=True)
     a, b, c = st.columns(3)
     a.metric("CBS de referência", f"{CBS_REFERENCIA}%".replace(".", ","))
     b.metric("Redução de transição", "0,1 p.p.")
+    st.info("Janeiro e fevereiro de 2027 · destaque sem repasse ao adquirente. Confira o regime aplicável.")
     c.metric("CBS padrão em 2027", f"{CBS_PADRAO}%".replace(".", ","))
     st.markdown(f"[Senado · Resolução 61/2026]({SENADO}) · [LC 214, art. 347]({LEI}). "
                 "Confira benefícios e regimes específicos. A redução de transição não se aplica "
                 "aos combustíveis do regime dos arts. 172 a 180.")
     st.subheader("IPI por produto")
-    st.warning("Consulta preliminar da Receita Federal até 14/12/2026. A redução a zero é uma estimativa "
+    st.warning("Consulta pública encerrada em 14/12/2026. Até 28/02/2027 permanece o IPI anterior. A redução a zero é uma estimativa "
                "por exclusão. Aguarde a tabela definitiva antes de alterar o cadastro fiscal.")
     dados = indice()
     busca, filtro = st.columns([3, 2])

@@ -12,14 +12,18 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 logger = logging.getLogger(__name__)
 
 NS = {"n": "http://www.portalfiscal.inf.br/nfe"}
+import transicao_rtc as tr
+
 FASES_RTC = (date(2026, 12, 14), date(2027, 3, 22), date(2027, 4, 26))
-PACOTES_XSD = ("010b-v1.30", "010f-v1.04", "010h-v1.03", "010i-v1.02")
+PACOTES_XSD = ("010b-v1.30", "010f-v1.04", "010h-v1.03", "010i-v1.02", "010i-v1.03")
 
 
 def selecionar_xsd(emissao, ambiente):
     """Seleciona automaticamente apenas janelas de produção confirmadas."""
     dia = data_emissao(emissao)
     if dia and ambiente == "1":
+        if dia >= date(2026,12,21):
+            return "010i-v1.03"
         if dia >= FASES_RTC[0]:
             return "010i-v1.02"
         if dia >= date(2026, 11, 16):
@@ -76,6 +80,27 @@ def campos_item(det, imposto, ide=None):
         "XML_uTribIS": texto(seletivo, "n:uTrib"),
         "XML_vItem": numero(texto(det, "n:vItem")),
     }
+    campos["XML_CBSAdRem"] = mono is not None and mono.find("n:gCBSMonoAdRem",NS) is not None
+    campos["XML_CBSAdValorem"] = mono is not None and mono.find("n:gCBSMonoAdValorem",NS) is not None
+    for nome, grupo, caminho in (("cab",ide,"n:NFref/n:refNFe"),("item",det,"n:DFeReferenciado/n:chaveAcesso")):
+        campos["XML_refs_"+nome] = ",".join(el.text[2:6] for el in grupo.findall(caminho,NS)
+            if el.text and len(el.text)==44 and el.text[2:6].isdigit() and "01"<=el.text[4:6]<="12") if grupo is not None else ""
+    campos["XML_EXTIPI"] = texto(det, "n:prod/n:EXTIPI") or ""
+    campos["XML_tpNFCredito"] = texto(ide, "n:tpNFCredito")
+    campos["XML_gruposAntigos"] = ",".join(t for t in ("ICMS","ISSQN","IPI","II","PIS","PISST","COFINS","COFINSST","ICMSUFDest")
+        if imposto is not None and imposto.find("n:"+t, NS) is not None)
+    if det.find("n:impostoDevol", NS) is not None:
+        campos["XML_gruposAntigos"] += ",impostoDevol"
+    gis = seletivo.find("n:gIS", NS) if seletivo is not None else None
+    campos["XML_gIS"] = gis is not None
+    campos["XML_gRedIS"] = gis is not None and gis.find("n:gRed",NS) is not None
+    if gis is not None:
+        for tag in ("vBCIS","pIS","vIS","adRemIS"):
+            campos["XML_"+tag] = numero(texto(gis,"n:"+tag))
+        campos["XML_qTribIS"] = numero(texto(gis,"n:qTrib"))
+        campos["XML_uTribIS"] = texto(gis,"n:uTrib")
+        campos["XML_pAliqEfetIS"] = numero(texto(gis,"n:gRed/n:pAliqEfetIS"))
+        campos["XML_pRedAliqIS"] = numero(texto(gis,"n:gRed/n:pRedAliqIS"))
     grupo_ibs = regular if regular is not None else ibscbs
     campos["XML_CSTReg"] = texto(regular, "n:gTribRegular/n:CSTReg")
     campos["XML_cClassTribReg"] = texto(regular, "n:gTribRegular/n:cClassTribReg")
@@ -93,7 +118,7 @@ def campos_item(det, imposto, ide=None):
     campos["XML_tpNFDebito"] = texto(ide, "n:tpNFDebito")
     campos["XML_finNFe"] = texto(ide, "n:finNFe")
     campos["XML_ICMSPrevistoPagtoAntecip"] = imposto is not None and imposto.find("n:ICMS/n:ICMSPrevistoPagtoAntecip", NS) is not None
-    for tag in ("qCom", "vUnComLiq", "vProdLiq"):
+    for tag in ("qCom", "vUnComLiq", "vProdLiq", *tr.TAGS):
         campos["XML_" + tag] = numero(texto(det, "n:prod/n:" + tag))
     if campos["XML_qCom"] is not None and campos["XML_vUnComLiq"] is not None:
         campos["Conferência_vProdLiq"] = (campos["XML_qCom"] * campos["XML_vUnComLiq"]).quantize(
@@ -158,6 +183,8 @@ def conferir_schema_nfe(raiz, emissao, modelo, ambiente, *, pacote=None):
         return "Selecione o pacote XSD do documento", ""
     rotulo = pacote.replace("-", " ") + (" (seleção manual)" if manual else "")
     nfe = raiz if raiz.tag == f"{{{NS['n']}}}NFe" else raiz.find("n:NFe", NS)
+    if not manual and nfe is not None and any(nfe.find(".//n:"+tag,NS) is not None for tag in (*tr.FINAIS,"gIS","vUnComFinal")):
+        return "XSD pendente · campos das NT 2026.012/013", ""
     if nfe is None:
         return "Estrutura NF-e inválida", "Elemento NFe ausente"
     try:
@@ -189,6 +216,7 @@ def conferir_documento(inf, itens, emissao, modelo, ambiente, *, detalhes=None):
     if detalhes is None:
         detalhes = {}
     alertas = []
+    alertas.extend(tr.documento(inf,itens,dia,ambiente,detalhes))
     detalhes["XML_vNFTot"] = valor_total
     if vigencia_liquido(dia, ambiente):
         liquidos = [numero(i.get("XML_vProdLiq")) for i in itens]
@@ -331,6 +359,11 @@ def conferir_seletivo(campos):
         return ["IS: duas alíquotas específicas declaradas"]
     if especifica is None:
         especifica = antiga
+    if campos.get("XML_gRedIS"):
+        efetiva, red = numero(campos.get("XML_pAliqEfetIS")), numero(campos.get("XML_pRedAliqIS"))
+        if None in (efetiva,red) or abs(efetiva-taxa*(100-red)/100)>Decimal("0.0001"):
+            return ["IS: conferir redução e alíquota efetiva"]
+        taxa = efetiva
     esperado = base * taxa / 100
     if especifica is not None:
         if qtd is None or not campos.get("XML_uTribIS"):
@@ -354,7 +387,22 @@ def conferir_item(campos):
     ambiente = campos.get("Ambiente DF-e")
     if ambiente not in ("1", "2"):
         return alertas
+    alertas.extend(tr.finais_item(campos,dia,ambiente))
+    alertas.extend(tr.seletivo(campos,dia))
     alertas.extend(conferir_seletivo(campos))
+    debito = campos.get("XML_tpNFDebito")
+    if (dia >= date(2026,12,24) and campos["Modelo DF-e"]=="55"
+            and (campos.get("XML_finNFe") in ("5","6") or campos.get("XML_tpOperGov")=="2")
+            and campos.get("XML_tpNFCredito") not in ("03","04","06") and debito not in ("07","09")):
+        grupos = set(str(campos.get("XML_gruposAntigos","")).split(",")) - {""}
+        if debito=="06":
+            grupos.discard("IPI")
+            if campos.get("XML_ICMSPrevistoPagtoAntecip"):
+                grupos.discard("ICMS")
+            if dia < tr.COBRANCA:
+                grupos -= {"PIS","PISST","COFINS","COFINSST"}
+        if grupos:
+            alertas.append("B25-80: grupos incompatíveis com a finalidade · " + ", ".join(sorted(grupos)))
     if vigencia_liquido(dia, ambiente):
         if campos.get("XML_finNFe") == "1" and comparar_valor(
             campos.get("XML_vProdLiq"), campos.get("Conferência_vProdLiq"), Decimal("0.01")
@@ -403,3 +451,25 @@ def conferir_item(campos):
             if status == "Divergente":
                 alertas.append(f"{regra}: v{tributo} difere do cálculo com base, alíquota e ajustes do XML")
     return alertas
+
+def validar_evento_rtc(raiz, tipo):
+    """Confere apenas o detEvento quando há esquema publicado para o tipo."""
+    if not str(tipo).isdigit() or len(tipo)!=6:
+        return "Tipo inválido"
+    arquivo = Path(__file__).with_name("schemas")/"nfe"/"010i-v1.03"/"Evento"/f"e{tipo}_v1.00.xsd"
+    if not arquivo.is_file():
+        return "Sem XSD local para este evento"
+    det = raiz.find("n:evento/n:infEvento/n:detEvento",NS)
+    if det is None:
+        return "detEvento ausente"
+    from xml.etree import ElementTree
+    parser = etree.XMLParser(resolve_entities=False,no_network=True)
+    try:
+        schema = etree.XMLSchema(etree.parse(str(arquivo),parser))
+        elemento = etree.fromstring(ElementTree.tostring(det),parser)
+        if schema.validate(elemento):
+            return "detEvento válido · 010i v1.03"
+        return "Conferir detEvento · "+schema.error_log.last_error.message
+    except (OSError,etree.XMLSchemaParseError,etree.XMLSyntaxError) as exc:
+        logger.warning("XSD de evento indisponível: %s",exc)
+        return "XSD indisponível"

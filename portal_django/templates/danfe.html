@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Visualizador DANFE{% endblock %}
+{% block caminho %}Visualizador DANFE{% endblock %}
+{% block content %}
+<header class="heading"><div><h1>Visualizador DANFE</h1><p>Consulta local de NF-e modelo 55</p></div></header>
+<form class="card padded" method="post" enctype="multipart/form-data">{% csrf_token %}
+<label class="drop"><svg><use href="#note"/></svg><strong>Selecione a nota fiscal</strong>
+<span class="small">Um XML de até 5 MB com no máximo 500 itens</span>
+<input type="file" name="documento" accept=".xml" required></label>
+<div class="actions"><p class="small">A prévia não verifica assinatura ou autorização na SEFAZ. O arquivo não fica no histórico.</p>
+<button class="button primary">Abrir PDF <svg><use href="#external"/></svg></button></div></form>
+{% endblock %}

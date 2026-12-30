@@ -26,7 +26,7 @@ class SimuladorFiscalTestCase(unittest.TestCase):
         )
 
     def test_evento_processado_vincula_nota_e_preserva_credito_pendente(self):
-        nota = fiscal.gerar_xml_rtc(self.documento()).replace(b"</ide>", b"<tpAmb>2</tpAmb></ide>")
+        nota = fiscal.gerar_xml_rtc(self.documento())
         doc = fiscal.parse_xml_documento(nota, "nota.xml")
         self.estado["documentos"].append(doc)
         chave = doc["chave"]
@@ -68,14 +68,14 @@ class SimuladorFiscalTestCase(unittest.TestCase):
         self.assertEqual(registro["comprovante"], {"nome": "teste.txt", "sha256": hashlib.sha256(comprovante).hexdigest()})
         self.assertEqual(doc["status_debito"], "Parcial")
 
-    def test_calculo_2026_por_fora_e_duplicatas(self):
+    def test_destaque_2026_fora_das_duplicatas(self):
         doc = self.documento()
         self.assertEqual(doc["v_ibs_uf"], 1.0)
         self.assertEqual(doc["v_ibs_mun"], 0.0)
         self.assertEqual(doc["v_cbs"], 9.0)
-        self.assertEqual(doc["total"], 1010.0)
+        self.assertEqual(doc["total"], 1000.0)
         self.assertEqual(len(doc["parcelas"]), 2)
-        self.assertEqual(sum(p["valor"] for p in doc["parcelas"]), 1010.0)
+        self.assertEqual(sum(p["valor"] for p in doc["parcelas"]), 1000.0)
         self.assertEqual(len(doc["chave"]), 44)
 
     def test_xml_rtc_roundtrip_preserva_grupos_e_totais(self):
@@ -90,8 +90,26 @@ class SimuladorFiscalTestCase(unittest.TestCase):
         self.assertEqual(lido["numero"], "123")
         self.assertEqual(lido["v_ibs"], 1.0)
         self.assertEqual(lido["v_cbs"], 9.0)
-        self.assertEqual(lido["total"], 1010.0)
+        self.assertEqual(lido["total"], 1000.0)
         self.assertEqual(len(lido["parcelas"]), 2)
+
+    def test_importacao_preserva_vnf_quando_vnftot_ausente_e_respeita_zero_explicito(self):
+        raiz = ET.fromstring(fiscal.gerar_xml_rtc(self.documento()))
+        grupo = raiz.find(".//{*}total")
+        campo = grupo.find("{*}vNFTot")
+        campo.text = "0.00"
+        grupo.find("{*}ICMSTot/{*}vNF").text = "975.50"
+        grupo.find("{*}IBSCBSTot/{*}gCBS/{*}vCBS").text = "0.00"
+        primeiro = fiscal.parse_xml_documento(ET.tostring(raiz))
+        self.assertEqual(primeiro["total"], 0.0)
+        self.assertEqual(primeiro["v_cbs"], 0.0)
+        grupo.remove(campo)
+        segundo = fiscal.parse_xml_documento(ET.tostring(raiz))
+        self.assertEqual(segundo["total"], 975.50)
+        self.assertEqual(segundo["itens"][0]["total"], 1000.0)
+        grupo.find("{*}ICMSTot").remove(grupo.find("{*}ICMSTot/{*}vNF"))
+        terceiro = fiscal.parse_xml_documento(ET.tostring(raiz))
+        self.assertEqual(terceiro["total"], 1000.0)
 
     def test_danfe_pdf_a4_e_code128_e_gerado(self):
         pdf = fiscal.gerar_danfe_pdf(self.documento())
@@ -109,8 +127,17 @@ class SimuladorFiscalTestCase(unittest.TestCase):
         depois = fiscal.apuracao(self.estado, self.beta["cnpj"], "01/2026")
         self.assertEqual(depois["creditos_ibs"], 1.0)
         self.assertEqual(doc["status_credito"], "Disponível")
-        self.assertEqual(doc["rad"]["tributo"], 10.0)
+        self.assertEqual(doc["rad"]["tributo"], 0.0)
         self.assertEqual(doc["rad"]["liquido_fornecedor"], 1000.0)
+
+    def test_rad_apos_transicao(self):
+        doc = fiscal.criar_documento(self.alfa,self.beta,dict(self.item,p_cbs=10.4,p_ibs_uf=.05,p_ibs_mun=.05),
+                                      emissao=date(2027,3,1))
+        self.estado["documentos"].append(doc)
+        fiscal.extinguir_debito(self.estado,doc["id"],"rad")
+        self.assertEqual(doc["total"],1105)
+        self.assertEqual(doc["rad"]["tributo"],105)
+        self.assertEqual(doc["rad"]["liquido_fornecedor"],1000)
 
     def test_regra_transitoria_e_conciliacao_geram_estornos(self):
         doc = self.documento()

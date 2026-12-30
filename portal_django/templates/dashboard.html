@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Visão geral{% endblock %}
+{% block caminho %}Visão geral{% endblock %}
+{% block content %}
+<header class="heading">
+  <div><h1>Visão geral</h1><p>{{ hoje|date:"l, d \d\e F \d\e Y"|capfirst }}</p></div>
+  <a class="button primary" href="{% url 'auditoria' %}"><svg><use href="#add"/></svg>Nova auditoria</a>
+</header>
+<div class="metrics">
+  <div><span><svg><use href="#stack"/></svg>Lotes</span><strong>{{ totais.lotes|default:"0" }}</strong></div>
+  <div><span><svg><use href="#note"/></svg>Notas fiscais</span><strong>{{ totais.notas|default:"0" }}</strong></div>
+  <div><span><svg><use href="#audit"/></svg>Itens auditados</span><strong>{{ totais.itens|default:"0" }}</strong></div>
+  <div><span><svg><use href="#alert"/></svg>Divergências</span><strong {% if totais.divergencias %}class="negative"{% endif %}>{{ totais.divergencias|default:"0" }}</strong></div>
+</div>
+<section class="card">
+  <div class="section-title"><h2>Calendário da reforma</h2>
+    <a class="link" href="{% url 'calendario' %}">Ver calendário <svg><use href="#arrow"/></svg></a>
+  </div>
+  <ol class="horizon">
+    {% for marco in marcos %}
+      <li><time datetime="{{ marco.dia|date:'Y-m-d' }}">{{ marco.dia|date:"d M Y" }}</time>
+        <strong>{{ marco.titulo }}</strong><p>{{ marco.acao }}</p>
+      </li>
+    {% empty %}<li>Sem novos marcos cadastrados.</li>{% endfor %}
+  </ol>
+</section>
+<section class="card">
+  <div class="section-title"><h2>Auditorias recentes</h2>
+    <a class="link" href="{% url 'auditoria' %}#historico">Ver histórico <svg><use href="#arrow"/></svg></a>
+  </div>
+  {% include 'parciais/lotes.html' %}
+</section>
+{% endblock %}

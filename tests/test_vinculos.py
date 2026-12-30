@@ -18,7 +18,7 @@ def tipi():
 def test_referencia_oficial_e_anexos(tipi):
     tabela = motor.carregar_json_regras()
     assert len(auditoria.referencia()["cfop"]) == 619
-    assert len(auditoria.referencia()["classificacoes"]) == 173
+    assert len(auditoria.referencia()["classificacoes"]) == 182
     pendencias = auditoria.verificar_bases(tabela, tipi)
     assert set(pendencias["Código"]) == {"90219089", "28273998"}
     tabela.loc[0, auditoria.CST] = "410"
@@ -51,7 +51,7 @@ def test_zip_com_evento_e_duplicidade():
     estado = fiscal.estado_inicial()
     nota = fiscal.criar_documento(*estado["empresas"][:2], {"quantidade": 1, "valor_unitario": 100},
                                    emissao=date(2026, 12, 10))
-    xml = fiscal.gerar_xml_rtc(nota).replace(b"</ide>", b"<tpAmb>2</tpAmb></ide>")
+    xml = fiscal.gerar_xml_rtc(nota)
     chave = nota["chave"]
     campos = f"<chNFe>{chave}</chNFe><tpAmb>2</tpAmb><tpEvento>110111</tpEvento><nSeqEvento>1</nSeqEvento>"
     evento = f"""<procEventoNFe xmlns="http://www.portalfiscal.inf.br/nfe">

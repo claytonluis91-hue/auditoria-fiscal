@@ -193,7 +193,7 @@ def _emissor(estado: dict) -> None:
     m3.metric("IBS Mun", fiscal.moeda(doc["v_ibs_mun"]))
     m4.metric("Total IBS", fiscal.moeda(doc["v_ibs"]))
     m5.metric("CBS", fiscal.moeda(doc["v_cbs"]))
-    m6.metric("vNFTot", fiscal.moeda(doc["total"]), help="Valor total da NF-e com IBS/CBS por fora.")
+    m6.metric("vNFTot", fiscal.moeda(doc["total"]), help="Até 28/02/2027, IBS e CBS de teste ficam fora das parcelas e do total a pagar.")
     erros = []
     if emitente["cnpj"] == destinatario["cnpj"]:
         erros.append("Emitente e destinatário devem ser empresas diferentes.")

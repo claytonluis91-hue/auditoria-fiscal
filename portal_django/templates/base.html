@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}Auditor Fiscal{% endblock %} · Nascel</title>
+  <link rel="stylesheet" href="{% static 'portal.css' %}">
+  <script src="{% static 'portal.js' %}" defer></script>
+</head>
+<body>
+  {% include 'parciais/icones.html' %}
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  {% block shell %}
+    {% with rota=request.resolver_match.url_name %}
+    <aside class="sidebar">
+      <div class="brand-row">
+        <a href="{% url 'dashboard' %}">{% include 'parciais/marca.html' %}</a>
+        <button class="mobile-toggle" type="button" aria-expanded="false" aria-controls="navegacao" aria-label="Abrir ou fechar menu">
+          <svg><use href="#menu"/></svg>
+        </button>
+      </div>
+      <div class="nav-wrap" id="navegacao">
+        <nav aria-label="Menu principal">
+          <p class="eyebrow">Área de trabalho</p>
+          <a href="{% url 'dashboard' %}" {% if rota == 'dashboard' %}aria-current="page"{% endif %}><svg><use href="#home"/></svg>Visão geral</a>
+          <a href="{% url 'auditoria' %}" {% if rota == 'auditoria' or rota == 'lote' %}aria-current="page"{% endif %}><svg><use href="#audit"/></svg>Auditoria XML</a>
+          <a href="{% url 'danfe' %}" {% if rota == 'danfe' %}aria-current="page"{% endif %}><svg><use href="#note"/></svg>Visualizador DANFE</a>
+          <a href="{% url 'simulador' %}" {% if rota == 'simulador' %}aria-current="page"{% endif %}><svg><use href="#stack"/></svg>Simulador</a>
+          <p class="eyebrow">Reforma tributária</p>
+          <a href="{% url 'consultas' %}" {% if rota == 'consultas' %}aria-current="page"{% endif %}><svg><use href="#book"/></svg>Consultas fiscais</a>
+          <a href="{% url 'calendario' %}" {% if rota == 'calendario' %}aria-current="page"{% endif %}><svg><use href="#calendar"/></svg>Calendário</a>
+        </nav>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+          <div><strong>{{ user.get_short_name|default:user.get_username }}</strong><small>Minha conta</small></div>
+          <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+            <button class="icon-only" title="Sair" aria-label="Sair"><svg><use href="#logout"/></svg></button>
+          </form>
+        </div>
+      </div>
+    </aside>
+    {% endwith %}
+    <main class="workspace" id="conteudo">
+      <div class="breadcrumbs">
+        <a href="{% url 'dashboard' %}">Nascel</a><span>/</span>{% block caminho %}Auditor Fiscal{% endblock %}
+      </div>
+      {% include 'parciais/mensagens.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  {% endblock %}
+</body>
+</html>

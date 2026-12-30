@@ -31,7 +31,7 @@ def formatar_moeda(valor) -> str:
     return f"R$ {formatado}"
 
 
-def calcular_itens_nota(itens: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
+def calcular_itens_nota(itens: pd.DataFrame, *, teste=False) -> tuple[pd.DataFrame, dict[str, float]]:
     """Calcula IBS e CBS por fora para cada item e retorna os totais da nota."""
     colunas = [
         "Descrição", "NCM", "CFOP", "Qtd.", "Un.", "Valor unitário",
@@ -54,7 +54,7 @@ def calcular_itens_nota(itens: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, fl
         valor_produtos = (quantidade * valor_unitario).quantize(CENTAVOS, rounding=ROUND_HALF_UP)
         valor_ibs = (valor_produtos * aliquota_ibs / Decimal("100")).quantize(CENTAVOS, rounding=ROUND_HALF_UP)
         valor_cbs = (valor_produtos * aliquota_cbs / Decimal("100")).quantize(CENTAVOS, rounding=ROUND_HALF_UP)
-        total_item = valor_produtos + valor_ibs + valor_cbs
+        total_item = valor_produtos if teste else valor_produtos + valor_ibs + valor_cbs
 
         calculados.append({
             "Descrição": descricao,
@@ -81,7 +81,7 @@ def calcular_itens_nota(itens: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, fl
         "ibs": float(ibs),
         "cbs": float(cbs),
         "tributos": float(tributos),
-        "nota": float(produtos + tributos),
+        "nota": float(produtos if teste else produtos + tributos),
     }
 
 
@@ -132,11 +132,11 @@ def gerar_preview_nota_html(dados: dict, itens: pd.DataFrame, totais: dict[str, 
         </table>
       </div>
       <div class="nfe-summary">
-        <div class="explain-box"><strong>Como ler esta prévia</strong><p>O valor dos produtos permanece separado. IBS e CBS são destacados e adicionados ao total apenas para demonstrar o conceito de tributação “por fora”.</p></div>
+        <div class="explain-box"><strong>Como ler esta prévia</strong><p>{"Destaque de teste sem acréscimo ao total." if dados.get("teste") else "O total inclui IBS e CBS destacados por fora."}</p></div>
         <div class="totals-box">
           <div><span>Produtos</span><strong>{formatar_moeda(totais['produtos'])}</strong></div>
-          <div class="ibs-total"><span>IBS destacado</span><strong>+ {formatar_moeda(totais['ibs'])}</strong></div>
-          <div class="cbs-total"><span>CBS destacada</span><strong>+ {formatar_moeda(totais['cbs'])}</strong></div>
+          <div class="ibs-total"><span>IBS destacado</span><strong>{formatar_moeda(totais['ibs'])}</strong></div>
+          <div class="cbs-total"><span>CBS destacada</span><strong>{formatar_moeda(totais['cbs'])}</strong></div>
           <div class="grand-total"><span>Total da nota</span><strong>{formatar_moeda(totais['nota'])}</strong></div>
         </div>
       </div>

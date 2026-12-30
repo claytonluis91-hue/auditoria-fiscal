@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Consultas fiscais{% endblock %}
+{% block caminho %}Consultas fiscais{% endblock %}
+{% block content %}
+<header class="heading">
+  <div><h1>Consultas fiscais</h1><p>Reforma Tributária Explicada · LC 214/2025</p></div>
+</header>
+<section class="card">
+  <form class="filters" method="get">
+    <label>Consultar por<select name="tipo">
+      {% for t in tipos %}<option {% if t == tipo %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select></label>
+    <label class="grow">Termo ou código<input type="search" name="q" value="{{ q }}" placeholder="Ex. 12, 5102 ou 000001" required></label>
+    <button class="button primary"><svg><use href="#search"/></svg>Consultar</button>
+  </form>
+  <div class="examples">
+    <span>Exemplos</span>
+    <a href="?tipo=Artigo&amp;q=12">Art. 12</a>
+    <a href="?tipo=CFOP&amp;q=5102">CFOP 5102</a>
+    <a href="?tipo=NCM&amp;q=10063021">NCM 10063021</a>
+    <a href="?tipo=cClassTrib&amp;q=000001">cClassTrib 000001</a>
+  </div>
+</section>
+<p class="small">{{ indicadores.artigos }} artigos indexados · {{ indicadores.classes }} classificações locais. Consulte a vigência e as condições da operação antes do enquadramento.</p>
+{% if produto %}
+  <section class="card padded"><span class="eyebrow">NCM {{ produto.ncm }}</span>
+    <h2>{{ produto.descricao }}</h2>
+    {% if produto.ipi %}<p>IPI 2027 · {{ produto.ipi }}</p><p class="small">Consulta preliminar. Até 28/02/2027, confira o IPI pelo regime anterior.</p>{% endif %}
+  </section>
+{% endif %}
+{% if operacao %}<section class="card padded"><span class="eyebrow">CFOP {{ operacao.cfop }}</span><h2>{{ operacao.titulo }}</h2></section>{% endif %}
+{% if codigos %}
+  <section class="card">
+    <div class="section-title"><h2>Classificações tributárias</h2></div>
+    <div class="scroll">
+      <table><thead><tr><th>CST</th><th>cClassTrib</th><th>Descrição</th><th>Redução IBS</th><th>Redução CBS</th></tr></thead>
+      <tbody>{% for c in codigos %}<tr><td>{{ c.cst }}</td><td>{{ c.classe }}</td><td>{{ c.descricao }}</td><td>{{ c.ibs }}%</td><td>{{ c.cbs }}%</td></tr>{% endfor %}</tbody></table>
+    </div>
+  </section>
+{% endif %}
+{% if resultados %}
+  <section class="card results">
+    <div class="section-title"><h2>Legislação relacionada</h2></div>
+    {% for r in resultados %}
+      <details {% if forloop.first %}open{% endif %}>
+        <summary><span>Art. {{ r.numero }}</span> {{ r.titulo }}</summary>
+        <p>{{ r.texto|linebreaksbr }}</p>
+        {% if r.comentario %}<div class="notice">{{ r.comentario|linebreaksbr }}</div>{% endif %}
+        {% if r.url %}<a class="link" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Texto oficial <svg><use href="#external"/></svg></a>{% endif %}
+      </details>
+    {% endfor %}
+    {% include 'parciais/paginacao.html' %}
+  </section>
+{% elif q and not codigos and not produto and not operacao %}
+  <div class="card empty"><strong>Nenhum resultado encontrado</strong><p>Confira o tipo de consulta e o código informado.</p></div>
+{% endif %}
+{% endblock %}

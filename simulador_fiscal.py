@@ -184,6 +184,8 @@ def criar_documento(
 ) -> dict[str, Any]:
     emissao = emissao or date.today()
     calculado = calcular_item(item)
+    if date(2026,1,1) <= emissao < date(2027,3,1):
+        calculado["total"] = calculado["base"]
     modelo = "56" if "NFS-e" in tipo_operacao or "Serviço" in tipo_operacao else "55"
     chave = gerar_chave(emitente, numero, serie, emissao, "55" if modelo == "56" else modelo)
     prazo = 0
@@ -295,6 +297,7 @@ def gerar_xml_rtc(doc: dict[str, Any]) -> bytes:
     _sub(ide, f"{{{NAMESPACE_NFE}}}nNF", doc.get("numero", "1"))
     _sub(ide, f"{{{NAMESPACE_NFE}}}dhEmi", f"{doc['emissao']}T10:00:00-03:00")
     _sub(ide, f"{{{NAMESPACE_NFE}}}tpNF", "1")
+    _sub(ide, f"{{{NAMESPACE_NFE}}}tpAmb", "2")
     _sub(ide, f"{{{NAMESPACE_NFE}}}finNFe", doc.get("finNFe", "1"))
     _sub(ide, f"{{{NAMESPACE_NFE}}}cMunFGIBS", doc["destinatario"].get("cMun", "3550308"))
     if doc.get("tpNFDebito"):
@@ -357,7 +360,8 @@ def gerar_xml_rtc(doc: dict[str, Any]) -> bytes:
     _sub(gibs, f"{{{NAMESPACE_NFE}}}vIBSUF", _numero(doc["v_ibs_uf"]))
     _sub(gibs, f"{{{NAMESPACE_NFE}}}vIBSMun", _numero(doc["v_ibs_mun"]))
     _sub(gibs, f"{{{NAMESPACE_NFE}}}vIBS", _numero(doc["v_ibs"]))
-    _sub(rtc_tot, f"{{{NAMESPACE_NFE}}}vCBS", _numero(doc["v_cbs"]))
+    gcbs_total = _sub(rtc_tot, f"{{{NAMESPACE_NFE}}}gCBS")
+    _sub(gcbs_total, f"{{{NAMESPACE_NFE}}}vCBS", _numero(doc["v_cbs"]))
     _sub(rtc_tot, f"{{{NAMESPACE_NFE}}}vCredPres", "0.00")
     _sub(total, f"{{{NAMESPACE_NFE}}}vNFTot", _numero(doc["total"]))
 
@@ -380,6 +384,7 @@ def gerar_xml_rtc(doc: dict[str, Any]) -> bytes:
     prot = _sub(proc, f"{{{NAMESPACE_NFE}}}protNFe")
     prot.set("versao", "4.00")
     inf_prot = _sub(prot, f"{{{NAMESPACE_NFE}}}infProt")
+    _sub(inf_prot, f"{{{NAMESPACE_NFE}}}tpAmb", "2")
     _sub(inf_prot, f"{{{NAMESPACE_NFE}}}chNFe", doc["chave"])
     _sub(inf_prot, f"{{{NAMESPACE_NFE}}}nProt", doc.get("protocolo", "SEM-PROTOCOLO"))
     _sub(inf_prot, f"{{{NAMESPACE_NFE}}}cStat", "100")
@@ -454,6 +459,7 @@ def _parse_documento(root: ET.Element, conteudo: bytes | str, nome_arquivo: str)
         emissao = date.fromisoformat(emissao_texto)
     except ValueError:
         emissao = date.today()
+    teste = date(2026, 1, 1) <= emissao < date(2027, 3, 1)
     itens: list[dict[str, Any]] = []
     for det in [e for e in root.iter() if _local(e) == "det"]:
         prod_encontrado = _filho(det, "prod")
@@ -466,7 +472,9 @@ def _parse_documento(root: ET.Element, conteudo: bytes | str, nome_arquivo: str)
         unitario = decimal(_desc(prod, "vUnCom")) or (base / quantidade if quantidade else base)
         v_uf = decimal(_desc(ibscbs, "vIBSUF"))
         v_mun = decimal(_desc(ibscbs, "vIBSMun"))
-        v_ibs = decimal(_desc(ibscbs, "vIBS")) or v_uf + v_mun
+        valor_ibs = _desc(ibscbs, "vIBS")
+        v_ibs = decimal(valor_ibs) if valor_ibs else v_uf + v_mun
+        valor_item = _desc(det, "vItem")
         v_cbs = decimal(_desc(ibscbs, "vCBS"))
         itens.append({
             "codigo": _desc(prod, "cProd"), "descricao": _desc(prod, "xProd") or "Item importado",
@@ -478,7 +486,8 @@ def _parse_documento(root: ET.Element, conteudo: bytes | str, nome_arquivo: str)
             "v_ibs_uf": float(v_uf), "p_ibs_mun": float(decimal(_desc(ibscbs, "pIBSMun"))),
             "v_ibs_mun": float(v_mun), "v_ibs": float(v_ibs),
             "p_cbs": float(decimal(_desc(ibscbs, "pCBS"))), "v_cbs": float(v_cbs),
-            "tributos": float(v_ibs + v_cbs), "total": float(base + v_ibs + v_cbs),
+            "tributos": float(v_ibs + v_cbs),
+            "total": float(decimal(valor_item) if valor_item else (base if teste else base + v_ibs + v_cbs)),
             "v_icms": float(decimal(_desc(imposto, "vICMS"))), "v_ipi": float(decimal(_desc(imposto, "vIPI"))),
             "v_pis": float(decimal(_desc(imposto, "vPIS"))), "v_cofins": float(decimal(_desc(imposto, "vCOFINS"))),
             "reducao": _desc(ibscbs, "pRedAliq"), "diferimento": _desc(ibscbs, "pDif"),
@@ -494,11 +503,24 @@ def _parse_documento(root: ET.Element, conteudo: bytes | str, nome_arquivo: str)
             "p_cbs": 0, "v_cbs": float(decimal(_desc(root, "vCBS"))),
         })
     base = sum(decimal(i.get("base")) for i in itens)
-    v_uf = decimal(_desc(_filho(root, "IBSCBSTot"), "vIBSUF")) or sum(decimal(i.get("v_ibs_uf")) for i in itens)
-    v_mun = decimal(_desc(_filho(root, "IBSCBSTot"), "vIBSMun")) or sum(decimal(i.get("v_ibs_mun")) for i in itens)
-    v_ibs = decimal(_desc(_filho(root, "IBSCBSTot"), "vIBS")) or v_uf + v_mun
-    v_cbs = decimal(_desc(_filho(root, "IBSCBSTot"), "vCBS")) or sum(decimal(i.get("v_cbs")) for i in itens)
-    total = decimal(_desc(_filho(root, "total"), "vNFTot")) or base + v_ibs + v_cbs
+    # Converter a ausência para zero antes do fallback apaga vNF e os totais dos itens.
+    grupo_total = _filho(inf, "total")
+    grupo_rtc = _filho(grupo_total, "IBSCBSTot")
+
+    def total_tributo(tag, soma):
+        informado = _desc(grupo_rtc, tag)
+        return decimal(informado) if informado else soma
+
+    v_uf = total_tributo("vIBSUF", sum(decimal(i.get("v_ibs_uf")) for i in itens))
+    v_mun = total_tributo("vIBSMun", sum(decimal(i.get("v_ibs_mun")) for i in itens))
+    v_ibs = total_tributo("vIBS", sum(decimal(i.get("v_ibs")) for i in itens))
+    v_cbs = total_tributo("vCBS", sum(decimal(i.get("v_cbs")) for i in itens))
+    valor_nota = _desc(grupo_total, "vNFTot") or _desc(grupo_total, "vNF")
+    if valor_nota:
+        total = decimal(valor_nota)
+    else:
+        total = sum(decimal(i["total"]) for i in itens) if all("total" in i for i in itens) else (
+            base if teste else base + v_ibs + v_cbs)
     parcelas = []
     for dup in [e for e in root.iter() if _local(e) == "dup"]:
         parcelas.append({"numero": _desc(dup, "nDup"), "vencimento": _desc(dup, "dVenc"), "valor": float(decimal(_desc(dup, "vDup")))})
@@ -656,6 +678,20 @@ def documento_importado(doc):
 
 
 EVENTOS_FISCAIS = {
+    "211122": "Crédito de CBS em devolução ou recusa",
+    "211134": "Aceite de crédito por nota de débito",
+    "412150": "Apresentação para desembaraço em área incentivada",
+    "412154": "Conclusão do desembaraço em área incentivada",
+    "112124": "Tributo de bem não internalizado em área incentivada",
+    "112160": "Informação de pagamento antecipado",
+    "211114": "Estorno de crédito presumido via nota",
+    "211118": "Estorno de crédito presumido via evento",
+    "211144": "Estorno de crédito de combustível",
+    "211154": "Estorno de crédito conforme atividade do adquirente",
+    "211158": "Estorno de crédito conforme atividade do adquirente",
+    "211170": "IBS sobre entrada em área incentivada",
+    "211180": "Participação na aquisição de consórcio",
+    "211190": "Estorno de crédito genérico",
     "110001": "Cancelamento de evento RTC",
     "110111": "Cancelamento da NF-e/NFC-e",
     "110112": "Cancelamento por substituição",
@@ -846,9 +882,10 @@ def extinguir_debito(estado: dict[str, Any], documento_id: str, modalidade: str)
     doc["status_credito"] = "Disponível"
     doc["modalidade_extincao"] = MODALIDADES.get(modalidade, modalidade)
     if modalidade == "rad":
+        descontar = 0 if "2026-01-01" <= doc["emissao"] < "2027-03-01" else doc["tributos"]
         doc["rad"] = {
-            "valor_bruto": doc["total"], "tributo": doc["tributos"],
-            "liquido_fornecedor": float(centavos(decimal(doc["total"]) - decimal(doc["tributos"]))),
+            "valor_bruto": doc["total"], "tributo": descontar,
+            "liquido_fornecedor": float(centavos(decimal(doc["total"]) - decimal(descontar))),
         }
     log_evento(estado, doc["modalidade_extincao"], f"Crédito liberado no valor de {moeda(doc['tributos'])}", doc["id"])
     return doc

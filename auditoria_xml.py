@@ -11,6 +11,7 @@ import pandas as pd
 
 import consulta_2027
 import biblioteca_rtc
+import transicao_rtc as tr
 import motor
 import rtc_validacao
 
@@ -42,7 +43,7 @@ def verificar_bases(regras, tipi):
         presentes[codigo] += 1
         esperado = classes.get(codigo)
         if not esperado:
-            registrar("JSON", codigo, "Ausente na referência v1.71")
+            registrar("JSON", codigo, "Ausente na referência v1.80")
             continue
         for campo, valor in esperado.items():
             atual = linha.get(campo)
@@ -84,6 +85,10 @@ def conferir_vinculo(cfop, ncm, cst, codigo, dia, modelo, tipi, sentido=None):
     operacao = ref["cfop"].get(cfop)
     classe = ref["classificacoes"].get(codigo)
     erros, avisos = [], []
+    if dia and dia < tr.TABELA:
+        classe = ref.get("historico_171",{}).get(codigo,classe)
+        if codigo in ref.get("novos_180",[]):
+            avisos.append("Código novo da v1.80 · confirmar disponibilidade na data da emissão")
     if not operacao:
         avisos.append("CFOP ausente da tabela 2.10")
     else:
@@ -99,7 +104,7 @@ def conferir_vinculo(cfop, ncm, cst, codigo, dia, modelo, tipi, sentido=None):
     if not re.fullmatch(r"[0-9]{8}", ncm) or ncm not in tipi.index:
         avisos.append("Conferir NCM completa e vigência na TIPI")
     if not classe:
-        avisos.append("cClassTrib ausente ou não localizado na v1.71")
+        avisos.append("cClassTrib ausente ou não localizado na v1.80")
     else:
         if cst != classe[CST]:
             erros.append(f"CST incompatível com {codigo} · tabela indica {classe[CST]}")
@@ -255,6 +260,8 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         alertas, avisos = conferir_vinculo(cfop, ncm, row.get("XML_CST_RTC"), codigo, dia,
                                            row.get("Modelo DF-e"), tipi, row.get("tpNF"))
         alertas.extend(rtc_validacao.conferir_item(row))
+        if dia and row.get("XML_gIBSCBSMono") and dia >= tr.COBRANCA and row.get("Ambiente DF-e")=="1":
+            alertas.extend(tr.monofasia(row,regra))
         if row.get("Requer Revisão Fiscal"):
             avisos.append(row["Motivo Fiscal"])
         regime_xml = row.get("XML_tpRegimeIBSCBS")
@@ -300,19 +307,31 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
         sugestao = row.get("cClassTrib sugerido (estimativa)", row.get("cClassTrib"))
         if codigo and sugestao and not pd.isna(sugestao) and codigo != sugestao:
             avisos.append("Enquadramento diferente da estimativa local")
-        if motor.verificar_seletivo(ncm) or row.get("XML_grupo_IS"):
+        if str(row.get("XML_conciliacao","")).startswith(("Possível repasse","Diferença a conciliar")):
+            avisos.append(row["XML_conciliacao"])
+        if (dia and dia >= tr.COBRANCA and motor.verificar_seletivo(ncm)) or row.get("XML_grupo_IS"):
             avisos.append("Revisar incidência do IS separadamente")
-        situacao_ipi = ipi.get(ncm, "") if dia and dia.year == 2027 else ""
+        situacao_ipi = ipi.get(ncm, "") if dia and dia.year == 2027 and dia >= tr.COBRANCA else ""
         if situacao_ipi == consulta_2027.CONFERIR or (
             situacao_ipi == consulta_2027.ZERO and (rtc_validacao.numero(row.get("IPI declarado")) or 0) > 0
         ):
             avisos.append("IPI preliminar · revisar descrição e vigência")
+        taxas_de_teste = set()
+        if dia and dia.year == 2027 and dia < tr.COBRANCA:
+            if rtc_validacao.numero(row.get("XML_pCBS")) == Decimal("0.9"):
+                taxas_de_teste.add("CBS")
+            if (rtc_validacao.numero(row.get("XML_pIBSUF")) == Decimal("0.1") and
+                    rtc_validacao.numero(row.get("XML_pIBSMun")) == Decimal("0")):
+                taxas_de_teste.add("IBS")
         if codigo == "000001" and dia and dia.year in (2026, 2027) and row.get("CRT XML") == "3":
             taxas = ("0.1", "0", "0.9") if dia.year == 2026 else ("0.05", "0.05", str(consulta_2027.CBS_PADRAO))
-            for imposto, taxa in zip(("IBSUF", "IBSMun", "CBS"), taxas):
+            for imposto, taxa, antiga in zip(("IBSUF", "IBSMun", "CBS"), taxas, ("0.1","0","0.9")):
                 valor = rtc_validacao.numero(row.get("XML_p" + imposto))
                 if valor is not None and valor != Decimal(taxa):
-                    avisos.append(f"{imposto} difere do padrão de {dia.year} · verificar exceções")
+                    if dia < tr.COBRANCA and valor == Decimal(antiga):
+                        avisos.append(f"{imposto} de 2026 aceito em teste até 28/02 · destaque orientado {taxa}%")
+                    else:
+                        avisos.append(f"{imposto} difere do padrão de {dia.year} · verificar exceções")
         local, erros_locais, detalhes = rtc_validacao.matematica_xml(row)
         for erro in erros_locais:
             if not any(f"{erro.split(' · ')[0]} difere do cálculo" in alerta for alerta in alertas):
@@ -335,7 +354,9 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
             status, _ = rtc_validacao.comparar_valor(row.get(f"XML_v{tributo}"), esperado, Decimal("0.00"))
             if status == "Divergente":
                 divergentes_rtc.append(tributo)
-                alertas.append(f"{tributo} difere do retorno RTC")
+                # A tolerância das alíquotas antigas não dispensa os demais confrontos.
+                destino = avisos if tributo in taxas_de_teste else alertas
+                destino.append(f"{tributo} difere do retorno RTC")
 
         item = {
             "Chave NF-e": row.get("Chave NFe"), "Item": row.get("Item do DF-e"),
@@ -389,8 +410,10 @@ def relatorio_itens(df_auditado, df_regras_json, tipi, url, versao, campos):
                 "Requer Revisão Fiscal", "Motivo Fiscal", "Hipótese para revisão")},
             "Arquivo": row.get("Arquivo XML"), "Fluxo": row.get("Tipo"), "Emitente": row.get("Emitente"),
             "CNPJ/CPF emitente": row.get("CNPJ/CPF emitente"),
+            "Direção emitente":row.get("tpNF"),
             "Descrição CFOP": referencia()["cfop"].get(cfop, {}).get("titulo"),
             "CST da tabela": referencia()["classificacoes"].get(codigo, {}).get(CST),
+            "Tabela aplicada": "1.71" if dia and dia < tr.TABELA and codigo not in referencia().get("novos_180",[]) else "1.80",
             "IPI 2027 (preliminar)": situacao_ipi, "IPI declarado": row.get("IPI declarado"),
             "Resultado": "Divergência" if alertas else "Atenção" if avisos else "Conferido",
             "Achados": " | ".join(dict.fromkeys(alertas + avisos)),
@@ -522,7 +545,9 @@ def ler_documentos(arquivos, tipo, pacote=None, progresso=None):
         try:
             tree = motor.parse_xml_seguro(io.BytesIO(conteudo), forbid_dtd=True)
             if tree.getroot().tag == "{" + ns["ns"] + "}procEventoNFe":
-                eventos.append(simulador_fiscal.ler_evento_fiscal(conteudo, nome))
+                evento = simulador_fiscal.ler_evento_fiscal(conteudo, nome)
+                evento["XSD do evento"] = rtc_validacao.validar_evento_rtc(tree.getroot(),evento["tipo"])
+                eventos.append(evento)
                 return
             linhas = motor.processar_xml_detalhado(tree, ns, tipo, pacote_schema=pacote)
             if not linhas:

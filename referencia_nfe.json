@@ -3966,7 +3966,7 @@
       "Início da vigência": "2026-01-01",
       "Fim da vigência": "",
       "NFe": "Sim",
-      "NFCe": "Sim"
+      "NFCe": "Não"
     },
     "200016": {
       "Código da Situação Tributária": "200",
@@ -4335,6 +4335,33 @@
       "Início da vigência": "2026-01-01",
       "Fim da vigência": "",
       "NFe": "Não",
+      "NFCe": "Não"
+    },
+    "200057": {
+      "Código da Situação Tributária": "200",
+      "Percentual Redução IBS": "100",
+      "Percentual Redução CBS": "100",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
+    "200058": {
+      "Código da Situação Tributária": "200",
+      "Percentual Redução IBS": "100",
+      "Percentual Redução CBS": "100",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
+    "200059": {
+      "Código da Situação Tributária": "200",
+      "Percentual Redução IBS": "100",
+      "Percentual Redução CBS": "100",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
       "NFCe": "Não"
     },
     "220001": {
@@ -4778,6 +4805,24 @@
       "NFe": "Não",
       "NFCe": "Não"
     },
+    "410038": {
+      "Código da Situação Tributária": "410",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
+    "410039": {
+      "Código da Situação Tributária": "410",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
     "410999": {
       "Código da Situação Tributária": "410",
       "Percentual Redução IBS": "0",
@@ -4794,6 +4839,15 @@
       "Início da vigência": "2026-01-01",
       "Fim da vigência": "",
       "NFe": "Sim",
+      "NFCe": "Não"
+    },
+    "510002": {
+      "Código da Situação Tributária": "510",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Não",
       "NFCe": "Não"
     },
     "515001": {
@@ -5018,7 +5072,7 @@
       "Percentual Redução CBS": "0",
       "Início da vigência": "2026-01-01",
       "Fim da vigência": "",
-      "NFe": "Não",
+      "NFe": "Sim",
       "NFCe": "Não"
     },
     "550025": {
@@ -5027,7 +5081,7 @@
       "Percentual Redução CBS": "0",
       "Início da vigência": "2026-01-01",
       "Fim da vigência": "",
-      "NFe": "Não",
+      "NFe": "Sim",
       "NFCe": "Não"
     },
     "550026": {
@@ -5058,6 +5112,24 @@
       "NFCe": "Não"
     },
     "550029": {
+      "Código da Situação Tributária": "550",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
+    "550030": {
+      "Código da Situação Tributária": "550",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
+    "550031": {
       "Código da Situação Tributária": "550",
       "Percentual Redução IBS": "0",
       "Percentual Redução CBS": "0",
@@ -5264,6 +5336,15 @@
       "NFe": "Não",
       "NFCe": "Não"
     },
+    "820010": {
+      "Código da Situação Tributária": "820",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Não"
+    },
     "830001": {
       "Código da Situação Tributária": "830",
       "Percentual Redução IBS": "0",
@@ -5273,5 +5354,45 @@
       "NFe": "Sim",
       "NFCe": "Não"
     }
-  }
+  },
+  "historico_171": {
+    "200015": {
+      "Código da Situação Tributária": "200",
+      "Percentual Redução IBS": "100",
+      "Percentual Redução CBS": "100",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Sim",
+      "NFCe": "Sim"
+    },
+    "550024": {
+      "Código da Situação Tributária": "550",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Não",
+      "NFCe": "Não"
+    },
+    "550025": {
+      "Código da Situação Tributária": "550",
+      "Percentual Redução IBS": "0",
+      "Percentual Redução CBS": "0",
+      "Início da vigência": "2026-01-01",
+      "Fim da vigência": "",
+      "NFe": "Não",
+      "NFCe": "Não"
+    }
+  },
+  "novos_180": [
+    "200057",
+    "200058",
+    "200059",
+    "410038",
+    "410039",
+    "510002",
+    "550030",
+    "550031",
+    "820010"
+  ]
 }

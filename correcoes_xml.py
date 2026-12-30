@@ -88,7 +88,7 @@ def _diagnostico(r, erro):
                 "Confira a coluna Apropria via NF da tabela cCredPres e o evento aplicável.", "IT 2025.002 v1.70")
     if erro.startswith("UB122-40"):
         return ("prod/indBemMovelUsado", r.get("XML_indBemMovelUsado"), "1", "",
-                "Confirme a natureza do bem e o código 04 antes de alterar o indicador.", "NT 2025.002 v1.61")
+                "Confirme a natureza do bem e o código 04 antes de alterar o indicador.", "NT 2025.002 v1.62")
     if erro.startswith("I11c-20"):
         return ("prod/vProdLiq", r.get("XML_vProdLiq"), r.get("Conferência_vProdLiq"), "R$",
                 "Confira qCom e vUnComLiq. Não substitua a base tributável pelo valor líquido.", "Matemática local")
@@ -178,6 +178,13 @@ def relatorio(revisao):
             (("Correções", correcoes), ("Revisão fiscal", operacoes), ("Pendências", pendencias))}
 
 
+import transicao_rtc as tr
+
+for _tag, _letra in zip(tr.FINAIS,"bcdefghij",strict=True):
+    for _tipo in ("10","20"):
+        TOTAIS[f"W01{_letra}-{_tipo}"] = ("total/"+_tag+"Tot","XML_"+_tag+"Tot","Conferência_"+_tag+"Tot")
+
+
 def relatorios_com_resumo(revisao):
     abas = relatorio(revisao)
     descricoes = {
@@ -195,7 +202,15 @@ def relatorios_com_resumo(revisao):
     if not futuro.empty:
         abas["Prévia 2027"] = futuro
         resumo.append({"Controle": "Prévia 2027", "Registros": len(futuro), "Notas": futuro["Chave NF-e"].nunique(),
-                       "Orientação": "Teste de presença dos totais da NT 2025.002. Não altera a validação histórica."})
+                       "Orientação": "Teste dos valores finais e totais das NT 2026.012 e 2025.002. Não altera a validação histórica."})
+    notas, fornecedores = tr.financeiro(revisao)
+    if not notas.empty:
+        abas["Destaque e cobrança"] = notas
+        resumo.append({"Controle":"Possível repasse", "Registros":int(notas["Possível repasse"].gt(0).sum()),
+            "Notas":int(notas["Possível repasse"].gt(0).sum()),
+            "Orientação":"Indício por nota em produção. Confirmar no financeiro. Campo vazio indica ausência de comparação."})
+    if not fornecedores.empty:
+        abas["Impacto por fornecedor"] = fornecedores
     return {"Resumo": pd.DataFrame(resumo), **abas}
 
 
@@ -216,5 +231,21 @@ def previa_totais(revisao):
         dados["Referência técnica"] = "NT 2025.002 " + regra
         dados["Ação recomendada"] = "Teste o preenchimento e a composição do total no emissor."
         dados["Ativação"] = dados["Ambiente"].map({"1":"26/04/2027", "2":"29/03/2027"})
-    return pd.concat([itens,notas],ignore_index=True)[["Número NF-e","Item","Campo XML","Ativação","Referência técnica",
+    partes = [itens, notas]
+    prazo = revisao["Ambiente"].map({"1":"2027-04-05","2":"2027-03-15"})
+    if "XML_vProdFinal" in revisao:
+        antes = prazo.notna() & data.str.fullmatch(r"\d{4}-\d{2}-\d{2}") & data.lt(prazo.fillna(""))
+        for nome in ("vProd", *tr.ACESSORIOS):
+            falta = revisao["XML_"+nome+"Final"].isna()
+            if nome == "vProd":
+                falta |= revisao["XML_vUnComFinal"].isna()
+            else:
+                falta &= pd.to_numeric(revisao["XML_"+nome],errors="coerce").gt(0)
+            previsao = revisao.loc[antes & falta,campos].copy()
+            previsao["Campo XML"] = "prod/"+nome+"Final" + (" / vUnComFinal" if nome=="vProd" else "")
+            previsao["Ativação"] = previsao["Ambiente"].map({"1":"05/04/2027","2":"15/03/2027"})
+            previsao["Referência técnica"] = "NT 2026.012 v1.00"
+            previsao["Ação recomendada"] = "Teste os valores finais no emissor sem alterar o XML histórico."
+            partes.append(previsao)
+    return pd.concat(partes,ignore_index=True)[["Número NF-e","Item","Campo XML","Ativação","Referência técnica",
                                                         "Ação recomendada", *campos[2:]]]

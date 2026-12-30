@@ -40,7 +40,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art4",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "000",
@@ -83,7 +87,11 @@
     "Número do Anexo": "90111",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art11",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "000",
@@ -126,7 +134,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art311",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "000",
@@ -169,7 +181,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art312",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "000",
@@ -212,7 +228,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art179",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "000",
@@ -226,7 +246,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "000006",
-    "Descrição do Código da Classificação Tributária": "Situações tributadas integralmente pelo IBS e CBS.realizadas por autônomo",
+    "Descrição do Código da Classificação Tributária": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Não",
@@ -255,7 +275,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art4",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "010",
@@ -298,11 +322,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art212",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "010",
-    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes - operações setor financeiro",
+    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes - operações do FGTS",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Não",
@@ -341,7 +369,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art233",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "011",
@@ -384,7 +416,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art236",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "011",
@@ -427,7 +463,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art237",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "011",
@@ -470,11 +510,15 @@
     "Número do Anexo": "92401",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art240",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "011",
-    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes",
+    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes reduzidas em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -513,11 +557,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art246",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "011",
-    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes reduzidas em 30%",
+    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes reduzidas em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -556,7 +604,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art243",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
@@ -599,7 +651,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art103",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "3",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -642,7 +698,11 @@
     "Número do Anexo": "81971",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art110",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -685,7 +745,11 @@
     "Número do Anexo": "1",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art125",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -728,7 +792,11 @@
     "Número do Anexo": "12",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art144",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -771,7 +839,11 @@
     "Número do Anexo": "4",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art144",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -814,7 +886,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art144",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -857,7 +933,11 @@
     "Número do Anexo": "13",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art145",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -900,7 +980,11 @@
     "Número do Anexo": "5",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art145",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -943,7 +1027,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art146",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -986,7 +1074,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art146",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1029,7 +1121,11 @@
     "Número do Anexo": "6",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art146",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1072,7 +1168,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art146",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1115,7 +1215,11 @@
     "Número do Anexo": "91471",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art147",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1158,7 +1262,11 @@
     "Número do Anexo": "15",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art148",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1172,7 +1280,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "200015",
-    "Descrição do Código da Classificação Tributária": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi), ou por pessoas com deficiência física, visual, auditiva, deficiência mental severa ou profunda, transtorno do espectro autista, com prejuízos na comunicação social e em padrões restritos ou repetitivos de comportamento de nível moderado ou grave, nos termos da legislação relativa à matéria, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "Descrição do Código da Classificação Tributária": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi), observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
     "Percentual Redução IBS": "100",
     "Percentual Redução CBS": "100",
     "Tributação Regular": "Não",
@@ -1184,7 +1292,7 @@
     "Tributação Monofásica de Combustível com diferimento": "Não",
     "Tipo de Alíquota": "2 - Padrão",
     "NFe": "Sim",
-    "NFCe": "Sim",
+    "NFCe": "Não",
     "CTe": "Não",
     "CTe OS": "Não",
     "BPe": "Não",
@@ -1201,7 +1309,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1244,7 +1356,11 @@
     "Número do Anexo": "91561",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art156",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1287,7 +1403,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art212",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1330,7 +1450,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art223",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1373,7 +1497,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art231",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1416,7 +1544,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art271",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1459,7 +1591,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art285",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1502,7 +1638,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art445",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1545,7 +1685,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art448",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -1588,11 +1732,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art463",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero apenas CBS e reduzida em 60% para IBS",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1631,11 +1779,15 @@
     "Número do Anexo": "93081",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art308",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 80%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1674,11 +1826,15 @@
     "Número do Anexo": "91581",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art158",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 70%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1717,11 +1873,15 @@
     "Número do Anexo": "92611",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art261",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1760,11 +1920,15 @@
     "Número do Anexo": "2",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art129",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1803,11 +1967,15 @@
     "Número do Anexo": "3",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art130",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1846,11 +2014,15 @@
     "Número do Anexo": "4",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art131",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1889,11 +2061,15 @@
     "Número do Anexo": "5",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art132",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1932,11 +2108,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art133",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1975,11 +2155,15 @@
     "Número do Anexo": "6",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art133",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2018,11 +2202,15 @@
     "Número do Anexo": "7",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art135",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2061,11 +2249,15 @@
     "Número do Anexo": "8",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art136",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2104,11 +2296,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art137",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2147,11 +2343,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art137",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2190,11 +2390,15 @@
     "Número do Anexo": "9",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art138",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2233,11 +2437,15 @@
     "Número do Anexo": "10",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art139",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2276,11 +2484,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art140",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2319,11 +2531,15 @@
     "Número do Anexo": "91411",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art141",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2362,11 +2578,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art141",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2405,11 +2625,15 @@
     "Número do Anexo": "11",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art142",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2448,11 +2672,15 @@
     "Número do Anexo": "11",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art142",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2491,11 +2719,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art158",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 50%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2534,11 +2766,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art261",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2577,11 +2813,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art275",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2620,11 +2860,15 @@
     "Número do Anexo": "92811",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art281",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2663,11 +2907,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art286",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2706,11 +2954,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art287",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2749,11 +3001,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art289",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 30%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2792,7 +3048,11 @@
     "Número do Anexo": "91271",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art127",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
@@ -2835,7 +3095,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art146",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
@@ -2878,11 +3142,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art271",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2921,11 +3189,15 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art128",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota reduzida em 30%",
+    "Descrição da Situação Tributária": "Alíquota zero",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2964,7 +3236,152 @@
     "Número do Anexo": "91271",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art127",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "2"
+  },
+  {
+    "Código da Situação Tributária": "200",
+    "Descrição da Situação Tributária": "Alíquota zero",
+    "Exige Tributação": "Sim",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Sim",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "200057",
+    "Descrição do Código da Classificação Tributária": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com deficiência física, visual ou auditiva, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "100",
+    "Percentual Redução CBS": "100",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "2 - Padrão",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "200",
+    "Descrição da Situação Tributária": "Alíquota zero",
+    "Exige Tributação": "Sim",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Sim",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "200058",
+    "Descrição do Código da Classificação Tributária": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com deficiência mental severa ou profunda, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "100",
+    "Percentual Redução CBS": "100",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "2 - Padrão",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "200",
+    "Descrição da Situação Tributária": "Alíquota zero",
+    "Exige Tributação": "Sim",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Sim",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "200059",
+    "Descrição do Código da Classificação Tributária": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com transtorno do espectro autista, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "100",
+    "Percentual Redução CBS": "100",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "2 - Padrão",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "220",
@@ -3007,7 +3424,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art485",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": "2026-01-01"
+    "Fim da vigência": "2026-01-01",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "220",
@@ -3050,7 +3471,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art485",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": "2026-01-01"
+    "Fim da vigência": "2026-01-01",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "220",
@@ -3093,7 +3518,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art486",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": "2026-01-01"
+    "Fim da vigência": "2026-01-01",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "221",
@@ -3136,7 +3565,11 @@
     "Número do Anexo": "94871",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art487",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "221",
@@ -3179,7 +3612,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art485",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "221",
@@ -3222,7 +3659,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art485",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "221",
@@ -3265,7 +3706,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art486",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "222",
@@ -3308,7 +3753,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art12",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "5",
+    "tpDoacao": "2"
   },
   {
     "Código da Situação Tributária": "400",
@@ -3351,7 +3800,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art157",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "400",
@@ -3394,7 +3847,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art157",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "400",
@@ -3437,7 +3894,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art94",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "400",
@@ -3480,7 +3941,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art94",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3523,7 +3988,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art5",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3566,7 +4035,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art6",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3609,7 +4082,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art6",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "1"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3652,7 +4129,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art8",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "3",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3695,7 +4176,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3738,7 +4223,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3781,7 +4270,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3824,7 +4317,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "2",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3867,7 +4364,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "2",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3910,7 +4411,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "2",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3953,7 +4458,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art9",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "2",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -3996,7 +4505,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art26",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4039,7 +4552,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art98",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "3",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4082,7 +4599,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art164",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4125,7 +4646,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art169",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4168,7 +4693,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art170",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4211,7 +4740,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art171",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4254,7 +4787,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art213",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4297,7 +4834,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art274",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4340,7 +4881,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art274",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4383,7 +4928,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art12",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4426,7 +4975,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art200",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4469,7 +5022,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art200",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4512,7 +5069,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art204",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4555,7 +5116,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art204",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4598,7 +5163,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art6",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "1"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4641,7 +5210,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art80",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "3",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4684,7 +5257,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art251",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4715,7 +5292,7 @@
     "CTe OS": "Não",
     "BPe": "Não",
     "NF3e": "Não",
-    "NFCom": "Não",
+    "NFCom": "Sim",
     "NFSE": "Não",
     "BPe TM": "Não",
     "BPe TA": "Não",
@@ -4727,7 +5304,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art4",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4770,7 +5351,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art47",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4813,7 +5398,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art544",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4856,7 +5445,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art12",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4899,7 +5492,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art26",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4942,7 +5539,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art26",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -4985,7 +5586,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art26",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -5028,7 +5633,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art12",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -5071,7 +5680,105 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art66",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "410",
+    "Descrição da Situação Tributária": "Imunidade e não incidência",
+    "Exige Tributação": "Não",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Não",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "410038",
+    "Descrição do Código da Classificação Tributária": "Incorporação do bem ao ativo imobilizado pelo fabricante, observado o art. 412 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "0",
+    "Percentual Redução CBS": "0",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "3 - Sem aliquota",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art412",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "410",
+    "Descrição da Situação Tributária": "Imunidade e não incidência",
+    "Exige Tributação": "Não",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Não",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "410039",
+    "Descrição do Código da Classificação Tributária": "Extração de bem mineral, observado o art. 412 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "0",
+    "Percentual Redução CBS": "0",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "3 - Sem aliquota",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art412",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "410",
@@ -5114,7 +5821,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art4",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Sim",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "510",
@@ -5157,7 +5868,58 @@
     "Número do Anexo": "90281",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art28",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "2",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "510",
+    "Descrição da Situação Tributária": "Diferimento",
+    "Exige Tributação": "Sim",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Não",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Sim",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "510002",
+    "Descrição do Código da Classificação Tributária": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas, observado o art. 138 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "0",
+    "Percentual Redução CBS": "0",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "3 - Sem aliquota",
+    "NFe": "Não",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "9",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art138",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "515",
@@ -5200,7 +5962,11 @@
     "Número do Anexo": "9",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art138",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5243,7 +6009,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art82",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "4",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5286,7 +6056,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art84",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5329,7 +6103,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art85",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5372,7 +6150,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art87",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "4",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5415,7 +6197,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art87",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "4",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5458,7 +6244,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art88",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5501,7 +6291,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art90",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5544,7 +6338,11 @@
     "Número do Anexo": "81641",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5587,7 +6385,11 @@
     "Número do Anexo": "81642",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5630,7 +6432,11 @@
     "Número do Anexo": "81643",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5673,7 +6479,11 @@
     "Número do Anexo": "81643",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5716,7 +6526,11 @@
     "Número do Anexo": "81643",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5759,7 +6573,11 @@
     "Número do Anexo": "81644",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5802,7 +6620,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art99",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "4",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5845,7 +6667,11 @@
     "Número do Anexo": "81861",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art105",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5888,7 +6714,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art106",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5931,7 +6761,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art107",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -5974,7 +6808,11 @@
     "Número do Anexo": "81961",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art109",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6017,7 +6855,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art443",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6060,7 +6902,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art461",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6103,7 +6949,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art82",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "4",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6146,7 +6996,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art106",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6189,7 +7043,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art172",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6203,7 +7061,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "550024",
-    "Descrição do Código da Classificação Tributária": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso IIIdo art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
+    "Descrição do Código da Classificação Tributária": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso III do art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Sim",
@@ -6214,7 +7072,7 @@
     "Tributação Monofásica retida anteriormente": "Não",
     "Tributação Monofásica de Combustível com diferimento": "Não",
     "Tipo de Alíquota": "3 - Sem aliquota",
-    "NFe": "Não",
+    "NFe": "Sim",
     "NFCe": "Não",
     "CTe": "Não",
     "CTe OS": "Não",
@@ -6232,7 +7090,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art107",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6257,7 +7119,7 @@
     "Tributação Monofásica retida anteriormente": "Não",
     "Tributação Monofásica de Combustível com diferimento": "Não",
     "Tipo de Alíquota": "3 - Sem aliquota",
-    "NFe": "Não",
+    "NFe": "Sim",
     "NFCe": "Não",
     "CTe": "Não",
     "CTe OS": "Não",
@@ -6275,7 +7137,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art107",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "1",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6318,7 +7184,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6361,7 +7231,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art90",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6404,7 +7278,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art90",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "550",
@@ -6445,9 +7323,107 @@
     "NFGas": "Não",
     "DERE": "Não",
     "Número do Anexo": "",
-    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art99",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art102",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "4",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "550",
+    "Descrição da Situação Tributária": "Suspensão",
+    "Exige Tributação": "Sim",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Não",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "550030",
+    "Descrição do Código da Classificação Tributária": "Regimes de Permanência Temporária para utilização econômica com pagamento proporcional, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "0",
+    "Percentual Redução CBS": "0",
+    "Tributação Regular": "Sim",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "3 - Sem aliquota",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "550",
+    "Descrição da Situação Tributária": "Suspensão",
+    "Exige Tributação": "Sim",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Não",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "550031",
+    "Descrição do Código da Classificação Tributária": "Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "0",
+    "Percentual Redução CBS": "0",
+    "Tributação Regular": "Sim",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "3 - Sem aliquota",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6490,7 +7466,11 @@
     "Número do Anexo": "91721",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art172",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6533,7 +7513,11 @@
     "Número do Anexo": "91722",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art178",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6576,7 +7560,11 @@
     "Número do Anexo": "91723",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art178",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Sim",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6619,7 +7607,11 @@
     "Número do Anexo": "91724",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art179",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6662,7 +7654,11 @@
     "Número do Anexo": "91725",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art179",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6705,7 +7701,11 @@
     "Número do Anexo": "91726",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art180",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "2",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "620",
@@ -6719,7 +7719,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "620007",
-    "Descrição do Código da Classificação Tributária": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
+    "Descrição do Código da Classificação Tributária": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Não",
@@ -6748,7 +7748,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art47",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "800",
@@ -6791,7 +7795,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art55",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "800",
@@ -6834,7 +7842,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art272",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "810",
@@ -6877,7 +7889,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art450",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "811",
@@ -6920,7 +7936,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art51",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "811",
@@ -6963,7 +7983,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art45",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "811",
@@ -7006,7 +8030,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art41",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7049,7 +8077,11 @@
     "Número do Anexo": "92341",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art234",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7063,7 +8095,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "820002",
-    "Descrição do Código da Classificação Tributária": "Documento com informações de fornecimento de serviços de planos de assinstência funerária, mas com tributação realizada por outro meio, observado o art. 236 da Lei Complementar nº 214, de 2025.",
+    "Descrição do Código da Classificação Tributária": "Documento com informações de fornecimento de serviços de planos de assistência funerária, mas com tributação realizada por outro meio, observado o art. 236 da Lei Complementar nº 214, de 2025.",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Não",
@@ -7092,7 +8124,11 @@
     "Número do Anexo": "92361",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art236",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7106,7 +8142,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "820003",
-    "Descrição do Código da Classificação Tributária": "Documento com informações de fornecimento de serviços de planos de assinstência à saúde de animais domésticos, mas com tributação realizada por outro meio, observado o art. 243 da Lei Complementar nº 214, de 2025.",
+    "Descrição do Código da Classificação Tributária": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos, mas com tributação realizada por outro meio, observado o art. 243 da Lei Complementar nº 214, de 2025.",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Não",
@@ -7135,7 +8171,11 @@
     "Número do Anexo": "92431",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art243",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7149,7 +8189,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "820004",
-    "Descrição do Código da Classificação Tributária": "Documento com informações de prestação de serviços de consursos de prognósticos, mas com tributação realizada por outro meio, observado o art. 248 da Lei Complementar nº 214, de 2025.",
+    "Descrição do Código da Classificação Tributária": "Documento com informações de prestação de serviços de concursos de prognósticos, mas com tributação realizada por outro meio, observado o art. 248 da Lei Complementar nº 214, de 2025.",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Não",
@@ -7178,7 +8218,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art248",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7221,7 +8265,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art254",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7264,7 +8312,11 @@
     "Número do Anexo": "90111",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art11",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7307,7 +8359,11 @@
     "Número do Anexo": "91811",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art181",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "9",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7350,7 +8406,11 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art10",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "820",
@@ -7393,7 +8453,58 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art60",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
+  },
+  {
+    "Código da Situação Tributária": "820",
+    "Descrição da Situação Tributária": "Tributação em documento específico",
+    "Exige Tributação": "Não",
+    "Redução BC CST": "Não",
+    "Redução de Alíquota": "Não",
+    "Transferência de Crédito": "Não",
+    "Diferimento": "Não",
+    "Monofásica": "Não",
+    "Crédito Presumido IBS Zona Franca de Manaus": "Não",
+    "Ajuste de Competência": "Não",
+    "Código da Classificação Tributária": "820010",
+    "Descrição do Código da Classificação Tributária": "Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte, com tributação declarada no documento fiscal do fornecedor, observado o art. 60 da Lei Complementar nº 214, de 2025.",
+    "Percentual Redução IBS": "0",
+    "Percentual Redução CBS": "0",
+    "Tributação Regular": "Não",
+    "Crédito Presumido": "Não",
+    "Estorno de Crédito": "Não",
+    "Tributação Monofásica Normal": "Não",
+    "Tributação Monofásica sujeita a retenção": "Não",
+    "Tributação Monofásica retida anteriormente": "Não",
+    "Tributação Monofásica de Combustível com diferimento": "Não",
+    "Tipo de Alíquota": "3 - Sem aliquota",
+    "NFe": "Sim",
+    "NFCe": "Não",
+    "CTe": "Não",
+    "CTe OS": "Não",
+    "BPe": "Não",
+    "NF3e": "Não",
+    "NFCom": "Não",
+    "NFSE": "Não",
+    "BPe TM": "Não",
+    "BPe TA": "Não",
+    "NFAg": "Não",
+    "NFSVIA": "Não",
+    "NFABI": "Não",
+    "NFGas": "Não",
+    "DERE": "Não",
+    "Número do Anexo": "",
+    "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art60",
+    "Início da vigência": "2026-01-01",
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   },
   {
     "Código da Situação Tributária": "830",
@@ -7407,7 +8518,7 @@
     "Crédito Presumido IBS Zona Franca de Manaus": "Não",
     "Ajuste de Competência": "Não",
     "Código da Classificação Tributária": "830001",
-    "Descrição do Código da Classificação Tributária": "Documento com exclusão da base de cálculo da CBS e do IBS refrente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme Art 28, parágrafos 3° e 4°.",
+    "Descrição do Código da Classificação Tributária": "Documento com exclusão da base de cálculo da CBS e do IBS referente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme Art. 28, parágrafos 3° e 4°.",
     "Percentual Redução IBS": "0",
     "Percentual Redução CBS": "0",
     "Tributação Regular": "Não",
@@ -7436,6 +8547,10 @@
     "Número do Anexo": "",
     "Url da Legislação": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art28",
     "Início da vigência": "2026-01-01",
-    "Fim da vigência": ""
+    "Fim da vigência": "",
+    "indDIR": "Não",
+    "indDUIMP": "Não",
+    "tpRBSN": "0",
+    "tpDoacao": "0"
   }
 ]

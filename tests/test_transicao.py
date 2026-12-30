@@ -59,7 +59,7 @@ def test_csv_atomico():
     nota = fiscal.criar_documento(*estado["empresas"][:2],
         {"quantidade": 1, "valor_unitario": 1000, "p_ibs_uf": 0.1, "p_cbs": 0.9},
         emissao=date(2026, 12, 10))
-    xml = fiscal.gerar_xml_rtc(nota).replace(b"</ide>", b"<tpAmb>2</tpAmb></ide>")
+    xml = fiscal.gerar_xml_rtc(nota)
     doc = fiscal.parse_xml_documento(xml, "nota.xml")
     estado["documentos"].append(doc)
     linha = f"{doc['chave']};{doc['ambiente']};REF1;2026-12-12;0,50;3,00\n"

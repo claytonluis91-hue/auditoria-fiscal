@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Calendário da reforma{% endblock %}
+{% block caminho %}Calendário{% endblock %}
+{% block content %}
+<header class="heading">
+  <div><h1>Calendário da reforma</h1><p>Datas de implantação e referências oficiais de IBS e CBS.</p></div>
+  <label id="year-filter" hidden>Ano<select><option value="">Todos os anos</option></select></label>
+</header>
+<section class="card">
+  <ol class="timeline">
+    {% for marco in marcos %}
+      <li data-year="{{ marco.dia|date:'Y' }}" {% if marco.situacao == 'Passado' %}class="past"{% endif %}>
+        <time datetime="{{ marco.dia|date:'Y-m-d' }}">{{ marco.dia|date:"d M Y" }}<small>{{ marco.situacao }}</small></time>
+        <div><h2>{{ marco.titulo }}</h2><p>{{ marco.acao }}</p>
+        {% if marco.fonte %}<a class="link" href="{{ marco.fonte }}" rel="noopener noreferrer" target="_blank">Fonte oficial <svg><use href="#external"/></svg></a>{% endif %}</div>
+      </li>
+    {% empty %}<li>Sem marcos cadastrados.</li>{% endfor %}
+  </ol>
+</section>
+{% endblock %}

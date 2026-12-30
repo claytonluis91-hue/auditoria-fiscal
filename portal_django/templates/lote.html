@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Resultado da auditoria{% endblock %}
+{% block caminho %}<a href="{% url 'auditoria' %}">Auditoria XML</a><span>/</span>Resultado{% endblock %}
+{% block content %}
+<header class="heading">
+  <div><h1>{{ lote.nome|default:"Resultado da auditoria" }}</h1><p>{% if lote.fluxo == "ENTRADA" %}Entradas{% else %}Saídas{% endif %} · {{ lote.criado_em|date:"d/m/Y · H:i" }}</p></div>
+  <a class="button primary" href="{% url 'relatorio' lote.pk %}"><svg><use href="#download"/></svg>Baixar relatório</a>
+</header>
+<div class="metrics">
+  <div><span>Notas fiscais</span><strong>{{ lote.notas }}</strong></div>
+  <div><span>Itens auditados</span><strong>{{ lote.itens }}</strong></div>
+  <div><span>Divergências</span><strong {% if lote.divergencias %}class="negative"{% endif %}>{{ lote.divergencias }}</strong></div>
+  <div><span>Atenção</span><strong>{{ lote.alertas }}</strong></div>
+</div>
+{% if resumo %}
+<details class="card">
+  <summary>Resumo das verificações</summary>
+  <div class="scroll">
+    <table><thead><tr><th>Controle</th><th>Registros</th><th>Notas</th><th>Orientação</th></tr></thead>
+    <tbody>{% for r in resumo %}<tr><td>{{ r.controle }}</td><td>{{ r.registros }}</td><td>{{ r.notas }}</td><td>{{ r.orientacao }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+</details>
+{% endif %}
+<section class="card">
+  <div class="section-title"><h2>Itens do lote</h2></div>
+  <form class="filters" method="get">
+    <label>Resultado<select name="resultado">
+      <option value="">Todos</option>
+      <option {% if filtro == 'Divergência' %}selected{% endif %}>Divergência</option>
+      <option {% if filtro == 'Atenção' %}selected{% endif %}>Atenção</option>
+      <option {% if filtro == 'Conferido' %}selected{% endif %}>Conferido</option>
+    </select></label>
+    <label class="grow">Buscar no lote<input type="search" name="q" value="{{ q }}" placeholder="Produto, nota ou código"></label>
+    <button class="button secondary"><svg><use href="#search"/></svg>Filtrar</button>
+    {% if q or filtro %}<a class="button" href="{% url 'lote' lote.pk %}">Limpar</a>{% endif %}
+  </form>
+  {% if linhas %}
+  <div class="scroll">
+    <table class="items">
+      <thead><tr><th>Nota / item</th><th>Produto</th><th>NCM / CFOP</th><th>CST / cClassTrib</th><th>IBS (R$)</th><th>CBS (R$)</th><th>Resultado</th></tr></thead>
+      <tbody>
+        {% for linha in linhas %}
+          <tr>
+            <td>{{ linha.nota }}<small>Item {{ linha.item }}</small></td>
+            <td class="product">{{ linha.produto }}</td>
+            <td>{{ linha.ncm }}<small>{{ linha.cfop }}</small></td>
+            <td>{{ linha.cst }}<small>{{ linha.classe }}</small></td>
+            <td>{{ linha.ibs|floatformat:2|default:"—" }}</td><td>{{ linha.cbs|floatformat:2|default:"—" }}</td>
+            <td><span class="badge {% if linha.resultado == 'Divergência' %}error{% elif linha.resultado == 'Conferido' %}success{% endif %}">{{ linha.resultado }}</span></td>
+          </tr>
+          {% if linha.achados %}<tr class="finding"><td colspan="7"><details><summary>Detalhes do item {{ linha.item }} · NF {{ linha.nota }}</summary><p>{{ linha.achados }}</p></details></td></tr>{% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'parciais/paginacao.html' %}
+  {% else %}<p class="empty">Nenhum item corresponde aos filtros.</p>{% endif %}
+</section>
+<details class="remove">
+  <summary>Excluir lote</summary>
+  <form action="{% url 'excluir_lote' lote.pk %}" method="post">{% csrf_token %}
+    <p>O lote e seu relatório serão removidos permanentemente do seu histórico.</p>
+    <label><input type="checkbox" required> Confirmo a exclusão deste lote.</label>
+    <button class="button danger">Excluir definitivamente</button>
+  </form>
+</details>
+{% endblock %}

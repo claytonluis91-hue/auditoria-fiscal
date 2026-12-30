@@ -23,6 +23,7 @@ SIMPLES = (
     "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/setembro/"
     "simples-nacional-2027-entenda-os-novos-prazos-e-faca-sua-escolha-com-consciencia-e-tranquilidade"
 )
+COMUNICADO = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs/"
 MARCOS = (
     Marco(date(2026, 1, 1), "Ano de teste",
           "No regime geral, confira IBS estadual de 0,1% e CBS de 0,9%. "
@@ -33,20 +34,22 @@ MARCOS = (
           "https://cgibs.gov.br/receita-federal-e-comite-gestor-do-ibs-esclarecem-adiamento-"
           "das-regras-de-validacao-dos-documentos-fiscais-eletronicos"),
     Marco(FASES_RTC[0], "NF-e e NFC-e · fase 1",
-          "Teste o XSD 010i v1.02 em produção. Consulte também o prazo do IPI abaixo.", SVRS),
+          "Teste o XSD 010i v1.02 em produção. Confira as validações da fase 1.", SVRS),
     Marco(date(2026, 12, 20), "Simples Nacional",
           "Último dia para cancelar o pedido de ingresso em 2027 ou a opção pelo IBS e CBS "
           "regulares do 1º semestre. São dois pedidos distintos.", SIMPLES),
-    Marco(date(2027, 1, 1), "CBS substitui PIS/Cofins",
-          "Em 2027, a CBS padrão é de 10,4%. Em 2027 e 2028, o IBS geral "
-          "se divide em 0,05% estadual e 0,05% municipal.", LEI),
-    Marco(date(2027, 1, 18), "Eventos RTC · primeira etapa",
-          "Confira os eventos aplicáveis a devoluções e créditos na NT 2026.011.", SVRS),
-    Marco(date(2027, 3, 1), "Pagamento antecipado",
-          "Confira o grupo ICMSPrevistoPagtoAntecip nas hipóteses da regra NB01-30 da NT 2026.008.", SVRS),
+    Marco(date(2027, 1, 1), "Destaque de teste · sem repasse",
+          "Regime geral: CBS 10,4% e IBS de 0,05% por esfera. PIS/Cofins e IPI continuam até 28/02. Verifique as exceções do Simples.", COMUNICADO),
+    Marco(date(2027, 1, 4), "Tabela cClassTrib 1.80", "Implantação prevista até esta data. Confira a vigência por código.", SVRS),
+    Marco(date(2027, 1, 18), "Eventos RTC e emitentes sem IE", "NT 2026.011 e 2026.007. Confira devoluções e importações.", SVRS),
+    Marco(date(2027, 1, 25), "Homologação · preço final e IS", "Teste os novos campos das NT 2026.012 e 013.", SVRS),
+    Marco(date(2027, 2, 2), "Campos do IS em produção", "A disponibilidade dos campos não antecipa a cobrança.", COMUNICADO),
+    Marco(date(2027, 2, 28), "Fim previsto dos testes", "Último dia da tolerância técnica das taxas de 2026.", COMUNICADO),
+    Marco(date(2027, 3, 1), "Início anunciado da cobrança", "IBS, CBS e IS. Conferir regime, IPI e transição de PIS/Cofins. Conferir NB01-30 nos pagamentos antecipados.", COMUNICADO),
+    Marco(date(2027, 3, 15), "Preço final e IS", "Conferir consistência dos valores e somatórios.", SVRS),
     Marco(FASES_RTC[1], "NF-e e NFC-e · fase 2",
           "Confira as regras da segunda etapa da NT 2025.002 em produção e repita os testes do emissor.", SVRS),
-    Marco(date(2027, 4, 5), "Eventos RTC · segunda etapa",
+    Marco(date(2027, 4, 5), "Eventos RTC e valores finais",
           "Confira os novos eventos de pagamento antecipado e estorno da NT 2026.011.", SVRS),
     Marco(FASES_RTC[2], "NF-e e NFC-e · fase 3",
           "Confira o total da nota (vNFTot) e a soma dos valores dos itens (vItem) em produção.", SVRS),

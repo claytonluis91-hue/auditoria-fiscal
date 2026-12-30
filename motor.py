@@ -270,7 +270,8 @@ def carregar_base_legal():
 
 def verificar_seletivo(ncm):
     ncm = str(ncm).replace('.', '')
-    return any(ncm.startswith(p) for p in ['2203','2204','2205','2206','2207','2208','24','87','93'])
+    from transicao_rtc import tabelas
+    return any(r["NCM"] == ncm for r in tabelas()["produtos"])
 
 def obter_cst_final(c_class_trib, df_json):
     c_class_trib = str(c_class_trib).strip()
