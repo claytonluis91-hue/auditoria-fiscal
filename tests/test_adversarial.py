@@ -221,14 +221,18 @@ class TestAdversarialCases(unittest.TestCase):
             {"ncm": "10063021", "cfop": "5102", "valor": 100.0}
         ]
         
-        loop = asyncio.new_event_loop()
-        try:
-            res = loop.run_until_complete(
-                motor.simular_calculadora_rtc_lote(itens, motor.URL_API_RTC_OFICIAL)
-            )
-        finally:
-            loop.close()
-            
+        for item in itens:
+            item["dataHoraEmissao"] = "2026-12-10T12:00:00-03:00"
+        with mock.patch.object(motor.requests, "post") as post:
+            post.return_value.json.return_value = {"itens": [
+                {"numero": numero, "cClassTrib": "200003",
+                 "tributacaoRegular": {"valorIbs": 0, "valorCbs": 0}}
+                for numero in (1, 2, 4, 5)
+            ]}
+            res = asyncio.run(motor.simular_calculadora_rtc_lote(itens, motor.URL_API_RTC_OFICIAL))
+            post.assert_called_once()
+            self.assertEqual([item["numero"] for item in post.call_args.kwargs["json"]["itens"]], [1, 2, 4, 5])
+
         # Fixed: The entire sub-lote does not fail. Only the malformed one has Erro de Parse.
         self.assertEqual(len(res), 5)
         self.assertIn("Erro de Parse", res[2]["Status_API"])

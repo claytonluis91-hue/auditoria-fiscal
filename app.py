@@ -5,6 +5,7 @@ from defusedxml.common import DefusedXmlException
 import io
 import math
 from datetime import date
+from pathlib import Path
 from inicio_streamlit import sincronizar_modulos
 
 sincronizar_modulos()
@@ -174,11 +175,21 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 # --- CACHE ---
-@st.cache_data
-def carregar_bases(): return motor.carregar_base_legal(), motor.carregar_json_regras()
+def versao_arquivo_local(*nomes):
+    for nome in nomes:
+        try:
+            info = Path(nome).stat()
+        except FileNotFoundError:
+            continue  # O motor tenta XLSX se o CSV estiver ausente.
+        return nome, info.st_size, info.st_mtime_ns
+    return None
+
 
 @st.cache_data
-def carregar_tipi_cache(file): return motor.carregar_tipi(file)
+def carregar_bases(versao_cadastro): return motor.carregar_base_legal(), motor.carregar_json_regras()
+
+@st.cache_data
+def carregar_tipi_cache(file, versao_arquivo): return motor.carregar_tipi(file)
 
 def buscar_descricao_tipi(ncm, df_tipi):
     if df_tipi.empty:
@@ -591,8 +602,10 @@ with st.sidebar:
             st.rerun()
 
     if modo_app in ("📊 Auditoria & Reforma", "🔍 Consultor de Classificação", "Bases e preferências", "Vínculos fiscais"):
-        mapa_lei, df_regras_json = carregar_bases()
-        df_tipi = carregar_tipi_cache(uploaded_tipi)
+        versao_cadastro = versao_arquivo_local("classificacao_tributaria.json")
+        versao_tabela = None if uploaded_tipi else versao_arquivo_local("tipi.csv", "tipi.xlsx")
+        mapa_lei, df_regras_json = carregar_bases(versao_cadastro)
+        df_tipi = carregar_tipi_cache(uploaded_tipi, versao_tabela)
 
 aliquotas_nominais_rtc = ()
 if modo_app in ("📊 Auditoria & Reforma",):
@@ -722,7 +735,8 @@ elif modo_app == "📊 Auditoria & Reforma":
         pacote_schema = st.selectbox("Pacote XSD", (None, *rtc_validacao.PACOTES_XSD),
                                      format_func=lambda p: p or "Automático por vigência em produção")
         conferir_ncm = bool(url_api_selecionada) and st.checkbox("Consultar aplicabilidade oficial de NCM e cClassTrib")
-    versao_tipi = (st.session_state.get("versao_bases", 0), calcular_fingerprint_uploads([uploaded_tipi]) if uploaded_tipi else None)
+    versao_tipi = (st.session_state.get("versao_bases", 0), versao_cadastro,
+                   calcular_fingerprint_uploads([uploaded_tipi]) if uploaded_tipi else versao_tabela)
     c_saida, c_entrada, c_sped = st.columns(3)
 
     with c_saida:

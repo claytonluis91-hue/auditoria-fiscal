@@ -156,6 +156,10 @@ app.st = mock_st
 
 NAMESPACE = {"ns": "http://www.portalfiscal.inf.br/nfe"}
 
+# Fixar o ano dos cenários anteriores à exigência de alíquotas nominais.
+EMISSAO_2026 = "2026-12-10T12:00:00-03:00"
+
+
 class TestE2EBase(unittest.TestCase):
     def setUp(self):
         # Patch sqlite to use a temporary db name instead of the production cache db
@@ -282,7 +286,7 @@ class TestTier1FeatureCoverage(TestE2EBase):
         try:
             res = loop.run_until_complete(
                 motor.simular_calculadora_rtc_lote(
-                    [{"ncm": "10063021", "cfop": "5102", "valor": 100.0}],
+                    [{"dataHoraEmissao": EMISSAO_2026, "ncm": "10063021", "cfop": "5102", "valor": 100.0}],
                     municipio=4314902, uf="RS"
                 )
             )
@@ -319,7 +323,7 @@ class TestTier1FeatureCoverage(TestE2EBase):
         os.environ["RTC_CLIENT_ID"] = "dummy_id"
         os.environ["RTC_CLIENT_SECRET"] = "dummy_secret"
 
-        df = pd.DataFrame([{"NCM": "10063021", "CFOP": "5102", "Valor": 100.0}])
+        df = pd.DataFrame([{"dhEmi": EMISSAO_2026, "NCM": "10063021", "CFOP": "5102", "Valor": 100.0}])
         res_df = motor.classificar_itens_lote(
             df, self.mapa_regras, self.df_json, self.df_tipi,
             self.aliq_ibs, self.aliq_cbs, crt="3", municipio=4314902, uf="RS"
@@ -505,7 +509,7 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         os.environ["RTC_CLIENT_ID"] = "dummy_id"
         os.environ["RTC_CLIENT_SECRET"] = "dummy_secret"
 
-        items = [{"ncm": "10063021", "cfop": "5102", "valor": 10.0} for _ in range(250)]
+        items = [{"dataHoraEmissao": EMISSAO_2026, "ncm": "10063021", "cfop": "5102", "valor": 10.0} for _ in range(250)]
         loop = asyncio.new_event_loop()
         try:
             res = loop.run_until_complete(motor.simular_calculadora_rtc_lote(items))
@@ -522,7 +526,7 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         loop = asyncio.new_event_loop()
         try:
             res = loop.run_until_complete(
-                motor.simular_calculadora_rtc_lote([{"ncm": "10063021", "cfop": "5102", "valor": 10.0}])
+                motor.simular_calculadora_rtc_lote([{"dataHoraEmissao": EMISSAO_2026, "ncm": "10063021", "cfop": "5102", "valor": 10.0}])
             )
         finally:
             loop.close()
@@ -536,7 +540,7 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         loop = asyncio.new_event_loop()
         try:
             res = loop.run_until_complete(
-                motor.simular_calculadora_rtc_lote([{"ncm": "10063021", "cfop": "5102", "valor": 10.0}])
+                motor.simular_calculadora_rtc_lote([{"dataHoraEmissao": EMISSAO_2026, "ncm": "10063021", "cfop": "5102", "valor": 10.0}])
             )
         finally:
             loop.close()
@@ -555,7 +559,7 @@ class TestTier2BoundaryCornerCases(TestE2EBase):
         loop = asyncio.new_event_loop()
         try:
             res = loop.run_until_complete(
-                motor.simular_calculadora_rtc_lote([{"ncm": "10063021", "cfop": "5102", "valor": 10.0}])
+                motor.simular_calculadora_rtc_lote([{"dataHoraEmissao": EMISSAO_2026, "ncm": "10063021", "cfop": "5102", "valor": 10.0}])
             )
         finally:
             loop.close()
@@ -756,11 +760,12 @@ class TestTier3CrossFeatureCombinations(TestE2EBase):
         os.environ["RTC_CLIENT_ID"] = "dummy_id"
         os.environ["RTC_CLIENT_SECRET"] = "dummy_secret"
         
-        df = pd.DataFrame([{"NCM": "10063021", "CFOP": "5102", "Valor": 100.0}])
+        df = pd.DataFrame([{"dhEmi": EMISSAO_2026, "NCM": "10063021", "CFOP": "5102", "Valor": 100.0}])
         res_df = motor.classificar_itens_lote(
             df, self.mapa_regras, self.df_json, self.df_tipi,
             self.aliq_ibs, self.aliq_cbs, crt="3", municipio=4314902, uf="RS"
         )
+        mock_post.assert_called_once()
         self.assertEqual(len(res_df), 1)
         # Should fallback to offline class code for rice
         self.assertEqual(res_df.iloc[0]["cClassTrib"], "200003")
@@ -785,7 +790,7 @@ class TestTier3CrossFeatureCombinations(TestE2EBase):
         os.environ["RTC_CLIENT_ID"] = "dummy_id"
         os.environ["RTC_CLIENT_SECRET"] = "dummy_secret"
 
-        df = pd.DataFrame([{"NCM": "34013000", "CFOP": "5102", "Valor": 100.0}])
+        df = pd.DataFrame([{"dhEmi": EMISSAO_2026, "NCM": "34013000", "CFOP": "5102", "Valor": 100.0}])
         # First call: hits API and saves to cache
         res_df1 = motor.classificar_itens_lote(
             df, self.mapa_regras, self.df_json, self.df_tipi,
@@ -979,7 +984,7 @@ class TestTier4RealWorldWorkloads(TestE2EBase):
         os.environ["RTC_CLIENT_ID"] = "dummy_id"
         os.environ["RTC_CLIENT_SECRET"] = "dummy_secret"
 
-        df = pd.DataFrame([{"NCM": "10063021", "CFOP": "5102", "Valor": 100.0} for _ in range(100)])
+        df = pd.DataFrame([{"dhEmi": EMISSAO_2026, "NCM": "10063021", "CFOP": "5102", "Valor": 100.0} for _ in range(100)])
         res_df = motor.classificar_itens_lote(
             df, self.mapa_regras, self.df_json, self.df_tipi,
             self.aliq_ibs, self.aliq_cbs, crt="3", municipio=4314902, uf="RS"

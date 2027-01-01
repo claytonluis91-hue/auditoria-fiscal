@@ -104,6 +104,8 @@ Os arquivos fiscais e os relatórios permanecem na sessão do Streamlit. Quando 
 ## Bases fiscais locais
 
 - `classificacao_tributaria.json` contém a tabela CST/cClassTrib do [IT 2025.002 v1.80, publicado em 23/12/2026 pela SVRS](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos). O aplicativo usa essa base no modo offline.
+- Em 01/01/2027, a revisão da [tabela 1.80](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twJ9haV4jgE%3D) corrigiu o indicador de redução de base de cálculo do CST 222 e do CST 620. O campo acompanha a coluna ind_RedutorBC da aba CST. Os percentuais de redução de alíquota permanecem inalterados.
+- A descrição de 3920.63.00 foi limpa de comentários editoriais do documento original, mantendo a alíquota de 9,75% da base de novembro. O Streamlit renova o cache das bases locais quando o tamanho ou a data de modificação do arquivo mudam.
 - `tipi.csv` foi extraído da [TIPI consolidada até novembro de 2026 pela Receita Federal](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/legislacao/tipi-tabela-de-incidencia-do-imposto-sobre-produtos-industrializados). Na raiz do projeto, o CSV tem prioridade sobre `tipi.xlsx`. O arquivo enviado na interface tem prioridade sobre ambos.
 - O [Anexo VIII v1.02.00 da NFS-e, de 26/10/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/rtc) é uma referência de correlação entre itens de serviço, NBS, cIndOp e cClassTrib.
 
