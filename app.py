@@ -18,7 +18,8 @@ import auditoria_xml as auditoria
 import transicao_rtc as tr
 import correcoes_xml
 import biblioteca_rtc
-from calendario_rtc import exibir_calendario
+import calendario_rtc
+from importlib import reload
 from decimal import Decimal
 import nota_fiscal
 import simulador_ui
@@ -176,6 +177,12 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 # --- CACHE ---
+@st.cache_resource(show_spinner=False)
+def calendario_da_versao(versao):
+    """Uma recarga por versão do arquivo, compartilhada entre sessões do Cloud."""
+    return reload(calendario_rtc).exibir_calendario
+
+
 def versao_arquivo_local(*nomes):
     for nome in nomes:
         try:
@@ -623,6 +630,7 @@ if pagina == inicio:
     for col, destino in zip(st.columns(3), (auditor, consultas, visualizador)):
         col.button(destino, on_click=navegar, args=(destino,), width="stretch",
                    type="primary" if destino == auditor else "secondary")
+    exibir_calendario = calendario_da_versao(versao_arquivo_local("calendario_rtc.py"))
     exibir_calendario()
     orientacoes_2027.exibir(st)
     st.caption("Bases de referência · CFOP 2.10 de 04/09/2026 · cClassTrib 1.80 de 23/12/2026 · TIPI de novembro de 2026")
