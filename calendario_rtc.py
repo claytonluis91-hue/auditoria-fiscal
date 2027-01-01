@@ -7,6 +7,7 @@ import streamlit as st
 from lxml import html
 
 from rtc_validacao import FASES_RTC
+from orientacoes_2027 import ATO_30
 
 
 class Marco(NamedTuple):
@@ -47,7 +48,9 @@ MARCOS = (
     Marco(date(2027, 2, 2), "Campos do IS em produção", "A disponibilidade dos campos não antecipa a cobrança.", COMUNICADO),
     Marco(date(2027, 2, 28), "Fim previsto dos testes e prazo de retificação",
           "Último dia da tolerância técnica das taxas de 2026. No Programa de Conformidade, retifique até esta data as inconsistências comunicadas pelo Fisco nos termos do Ato 5/2026. O Ato 28/2026 estende o programa enquanto vigorar a decisão judicial.", ATO_28),
-    Marco(date(2027, 3, 1), "Início anunciado da cobrança", "IBS, CBS e IS. Conferir regime, IPI e transição de PIS/Cofins. Conferir NB01-30 nos pagamentos antecipados.", COMUNICADO),
+    Marco(date(2027, 3, 1), "Cobrança e cadastro",
+          "IBS, CBS e IS. Confira regime, IPI, PIS/Cofins e NB01-30 nos pagamentos antecipados. "
+          "CNPJ para pessoa física contribuinte ou responsável abrangida pelo art. 6º do Ato 30.", ATO_30),
     Marco(date(2027, 3, 15), "Preço final e IS", "Conferir consistência dos valores e somatórios.", SVRS),
     Marco(FASES_RTC[1], "NF-e e NFC-e · fase 2",
           "Confira as regras da segunda etapa da NT 2025.002 em produção e repita os testes do emissor.", SVRS),
@@ -149,7 +152,7 @@ def exibir_calendario():
     </style>
     <section class="agenda-rtc" aria-label="Linha do tempo da reforma">
     """ + "".join(cards) + "</section>")
-    st.caption(f"Hoje em Brasília · {hoje:%d/%m/%Y}  ·  Fontes revisadas em 12/12/2026  ·  Vigências revisadas manualmente")
+    st.caption(f"Hoje em Brasília · {hoje:%d/%m/%Y}  ·  Revisão de transição em 01/01/2027  ·  Vigências revisadas manualmente")
 
     if hoje <= date(2026, 12, 14):
         from consulta_2027 import RECEITA

@@ -13,6 +13,7 @@ sincronizar_modulos()
 import motor
 import rtc_validacao
 import consulta_2027
+import orientacoes_2027
 import auditoria_xml as auditoria
 import transicao_rtc as tr
 import correcoes_xml
@@ -537,6 +538,8 @@ with st.sidebar:
                 cnpj_opcao = st.text_input("CNPJ do emitente com opção regular", max_chars=14).strip().upper()
                 ano_opcao = st.number_input("Ano da opção", min_value=2027, step=1)
                 semestre = st.selectbox("Semestre da opção", [1, 2])
+                if (ano_opcao, semestre) == (2027, 1):
+                    st.caption(orientacoes_2027.SIMPLES)
                 if len(cnpj_opcao) == 14 and cnpj_opcao.isascii() and cnpj_opcao.isalnum():
                     if st.checkbox("Confirmo a opção regular para este CNPJ e semestre",
                                    key=f"opcao_{cnpj_opcao}_{ano_opcao}_{semestre}"):
@@ -621,6 +624,7 @@ if pagina == inicio:
         col.button(destino, on_click=navegar, args=(destino,), width="stretch",
                    type="primary" if destino == auditor else "secondary")
     exibir_calendario()
+    orientacoes_2027.exibir(st)
     st.caption("Bases de referência · CFOP 2.10 de 04/09/2026 · cClassTrib 1.80 de 23/12/2026 · TIPI de novembro de 2026")
 elif modo_app == "Reforma Tributária Explicada":
     biblioteca_rtc.exibir_biblioteca(st)
@@ -879,16 +883,18 @@ elif modo_app == "📊 Auditoria & Reforma":
                 exibir_dataframe_paginado(retirados, "fora")
         origens = [d for d in (df_xml_v, df_xml_c) if not d.empty]
         if origens:
-            chave_revisao = ("biblioteca-v1", separar_proprias, conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
+            chave_revisao = ("transicao-atos-30-31", separar_proprias, conferir_ncm, url_api_selecionada, versao_api_rtc, pacote_schema, versao_tipi,
                              st.session_state.last_xml_vendas, st.session_state.last_xml_compras,
                              regime_tributario, semestre_hibrido, municipio_rtc, aliquotas_nominais_rtc, cenario, _aliq_key)
             if st.session_state.get("revisao_chave") != chave_revisao:
                 with st.spinner("Conferindo vínculos, XML e tributos..."):
                     st.session_state.revisao = pd.concat([
                         auditoria.relatorio_itens(d.iloc[i:i+500], df_regras_json, df_tipi,
-                            url_api_selecionada if conferir_ncm else None, versao_api_rtc, CAMPOS_ALIQUOTAS_RTC)
+                            url_api_selecionada if conferir_ncm else None, versao_api_rtc,
+                            (*CAMPOS_ALIQUOTAS_RTC, "Unidade Comercial"))
                         for d in origens for i in range(0, len(d), 500)
                     ], ignore_index=True)
+                    orientacoes_2027.anotar_relatorio(st.session_state.revisao)
                     st.session_state.revisao_chave = chave_revisao
             revisao = st.session_state.revisao
             contagem = revisao["Resultado"].value_counts()
@@ -1107,7 +1113,7 @@ elif modo_app == "🔍 Consultor de Classificação":
         st.caption("Estimativa pela TIPI e pelas regras locais. Para confrontar seu cadastro com a Receita, abra Vínculos fiscais.")
         cfops_consulta = auditoria.referencia()["cfop"]
         if regime_tributario.startswith("Simples Híbrido"):
-            st.info("A simulação considera o regime regular. Confirme a opção do emitente para o semestre da operação.")
+            st.info("Simulação de regime regular. " + orientacoes_2027.SIMPLES)
         c1, c2 = st.columns([1, 1])
         with c1: ncm_input = st.text_input("NCM do Produto:", placeholder="Ex: 1006.30.21", max_chars=10)
         with c2: cfop_input = st.text_input("CFOP da Operação:", value="5102", placeholder="Ex: 5102, 5910", max_chars=5)
