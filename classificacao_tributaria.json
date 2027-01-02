@@ -330,7 +330,7 @@
   },
   {
     "Código da Situação Tributária": "010",
-    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes - operações do FGTS",
+    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes - operações setor financeiro",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Não",
@@ -518,7 +518,7 @@
   },
   {
     "Código da Situação Tributária": "011",
-    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes reduzidas em 60%",
+    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -565,7 +565,7 @@
   },
   {
     "Código da Situação Tributária": "011",
-    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes reduzidas em 60%",
+    "Descrição da Situação Tributária": "Tributação com alíquotas uniformes reduzidas em 30%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1740,7 +1740,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota zero apenas CBS e reduzida em 60% para IBS",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1787,7 +1787,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 80%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1834,7 +1834,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 70%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1881,7 +1881,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1928,7 +1928,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -1975,7 +1975,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2022,7 +2022,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2069,7 +2069,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2116,7 +2116,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2163,7 +2163,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2210,7 +2210,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2257,7 +2257,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2304,7 +2304,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2351,7 +2351,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2398,7 +2398,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2445,7 +2445,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2492,7 +2492,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2539,7 +2539,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2586,7 +2586,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2633,7 +2633,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2680,7 +2680,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2727,7 +2727,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 50%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2774,7 +2774,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2821,7 +2821,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2868,7 +2868,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2915,7 +2915,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -2962,7 +2962,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 40%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -3009,7 +3009,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 30%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -3150,7 +3150,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 60%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",
@@ -3197,7 +3197,7 @@
   },
   {
     "Código da Situação Tributária": "200",
-    "Descrição da Situação Tributária": "Alíquota zero",
+    "Descrição da Situação Tributária": "Alíquota reduzida em 30%",
     "Exige Tributação": "Sim",
     "Redução BC CST": "Não",
     "Redução de Alíquota": "Sim",

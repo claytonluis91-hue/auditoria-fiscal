@@ -691,7 +691,10 @@ elif modo_app in ("Bases e preferências", "Vínculos fiscais"):
         if codigo and auditoria.CLASSE in df_regras_json:
             linha = df_regras_json[df_regras_json[auditoria.CLASSE] == codigo]
             if not linha.empty:
-                st.write(linha.iloc[0]["Descrição do Código da Classificação Tributária"])
+                registro = linha.iloc[0]
+                st.write(registro["Descrição do Código da Classificação Tributária"])
+                st.caption(f"Tabela 1.80 · CST {registro[auditoria.CST]} para cClassTrib {codigo} · "
+                           f"{registro['Descrição da Situação Tributária']}. Confira a vigência na emissão.")
         origem_vinculo = st.selectbox("Conferência de aplicabilidade RTC", [
             "Somente bases locais", "Dados abertos da Receita", "Calculadora oficial local"])
         url_vinculo, versao_vinculo = None, None
